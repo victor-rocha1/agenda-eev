@@ -261,8 +261,27 @@ export interface Database {
         Relationships: [];
       };
     };
-    Views: {};
-    Functions: {};
+    Views: {
+      agenda_publica: {
+        Row: {
+          data: string | null;
+          descricao: string | null;
+          hora_fim: string | null;
+          hora_inicio: string | null;
+          id: string | null;
+          local: string | null;
+          motivo_cancelamento: string | null;
+          status: Database['public']['Enums']['status_do_compromisso'] | null;
+          tipo: Database['public']['Enums']['tipo_de_compromisso'] | null;
+          titulo: string | null;
+        };
+        Relationships: [];
+      };
+    };
+    Functions: {
+      eh_admin: { Args: never; Returns: boolean };
+      eh_musico: { Args: never; Returns: boolean };
+    };
     Enums: {
       modelo_de_repertorio: 'missa' | 'noite_louvor';
       papel_de_usuario: 'eev02' | 'eevadm';
