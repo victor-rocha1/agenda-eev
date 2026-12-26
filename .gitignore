@@ -1,0 +1,10 @@
+node_modules
+dist
+
+# Segredos: só o .env.example, sem valores, entra no git.
+.env
+.env.*
+!.env.example
+
+.DS_Store
+*.log
