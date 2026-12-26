@@ -17,5 +17,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "ferramentas", "vite.config.ts"]
+  "include": ["src", "supabase", "ferramentas", "vite.config.ts"]
 }

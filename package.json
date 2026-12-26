@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
+    "tipos": "node --experimental-strip-types --no-warnings ferramentas/gerar-tipos.ts",
     "conferir": "tsc --noEmit && eslint . && prettier --check ."
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.39.5",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",

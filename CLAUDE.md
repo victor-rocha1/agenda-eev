@@ -10,7 +10,7 @@ Responda e escreva em português do Brasil, em frases simples.
 
 ## Comandos
 
-- `npm run dev`, `npm test`, `npm run conferir`, `npm run build`.
+- `npm run dev`, `npm test`, `npm run conferir`, `npm run tipos`, `npm run build`.
 - Um teste só: `npx vitest run src/datas/brasilia.test.ts`.
 
 ## Regras do produto
@@ -32,10 +32,18 @@ Responda e escreva em português do Brasil, em frases simples.
 - Estado sem desenho no Figma (foco, desligado, carregando, vazio, sem internet) usa as cores e os componentes que já existem.
 - As datas do Figma são do calendário de 2025. Para comparar telas, use o relógio em 26/12/2025.
 
+## Banco
+
+- Mudança no banco é sempre uma migração nova em `supabase/migrations`. Depois dela, rode `npm run tipos`.
+- O Supabase libera tudo que nasce em `public`. Toda tabela, visão ou função nova começa com `revoke all ... from public, anon, authenticated`, e só o necessário volta com `grant`.
+- Toda permissão nova ganha teste em `supabase/testes/permissoes.test.ts` para visitante, usuário comum, música e admin.
+- Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
+- Função com `security definer` leva `set search_path = ''`.
+
 ## Trabalho
 
-- Uma etapa por vez, em branch própria. No fim, mostre o resultado e espere o ok do Victor.
-- Commits em português: `tipo(escopo): descrição`.
+- Uma etapa por vez, em branch própria. No fim, mostre o resultado e siga para a próxima.
+- Nenhum commit sem o ok do Victor, e no máximo um por história. Em português: `tipo(escopo): descrição`.
 - Peça ok antes de fazer push, publicar, instalar programa no computador, mexer no Supabase de produção ou mudar o status das histórias no Notion.
 - Segredos só no `.env`. A chave de serviço do Supabase nunca vai para o navegador.
 - Confira cada tela no navegador em 390px e 1440px, nos dois temas, ao lado do Figma.

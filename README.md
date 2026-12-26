@@ -2,7 +2,7 @@
 
 Agenda pública do ministério, área da equipe de música e administração.
 
-Feito com React, Vite, TypeScript e Tailwind. O banco e o login (Supabase) entram nas próximas etapas.
+Feito com React, Vite, TypeScript, Tailwind e Supabase. A ligação do site com o Supabase entra nas próximas etapas.
 
 ## Começar
 
@@ -17,18 +17,34 @@ O site abre em http://localhost:5173. A página http://localhost:5173/conferenci
 
 ## Comandos
 
-| Comando            | O que faz                               |
-| ------------------ | --------------------------------------- |
-| `npm run dev`      | Sobe o projeto                          |
-| `npm test`         | Roda os testes                          |
-| `npm run conferir` | Confere os tipos e o padrão de código   |
-| `npm run build`    | Monta a versão de publicação, em `dist` |
+| Comando            | O que faz                                     |
+| ------------------ | --------------------------------------------- |
+| `npm run dev`      | Sobe o projeto                                |
+| `npm test`         | Roda os testes                                |
+| `npm run conferir` | Confere os tipos e o padrão de código         |
+| `npm run tipos`    | Gera os tipos do TypeScript a partir do banco |
+| `npm run build`    | Monta a versão de publicação, em `dist`       |
 
 ## Segredos
 
 Copie `.env.example` com o nome `.env` e preencha lá. O `.env` fica fora do git.
 
 Tudo que começa com `VITE_` vai para o navegador. A chave de serviço do Supabase nunca entra nele, e a montagem para com erro se encontrar uma.
+
+## Banco
+
+As migrações ficam em `supabase/migrations` e rodam em ordem, em um banco vazio. O `npm test` aplica todas em um Postgres na memória, que vem com o `npm install`. Nenhum teste encosta no Supabase de verdade.
+
+`supabase/seed.sql` tem dados de exemplo, só para o ambiente local. Ele se recusa a rodar em um banco que já tem compromissos.
+
+### Liberar o acesso de uma pessoa
+
+1. A pessoa entra no site uma vez com o Google.
+2. No painel do Supabase, abra a tabela `usuarios` e ache a linha pelo e-mail.
+3. Preencha `papel`: `eev02` para música, `eevadm` para admin, ou vazio para tirar o acesso.
+4. A pessoa recarrega a página.
+
+O primeiro admin é liberado do mesmo jeito. O banco recusa trocar o papel ou apagar o último admin.
 
 ## Pastas
 
@@ -40,4 +56,6 @@ Tudo que começa com `VITE_` vai para o navegador. A chave de serviço do Supaba
 | `src/tema`        | Tema escuro e claro                                      |
 | `src/conferencia` | Página local para conferir os componentes                |
 | `ferramentas`     | Checagens da montagem                                    |
+| `src/banco`       | Tipos gerados a partir do banco                          |
+| `supabase`        | Migrações, dados de exemplo e testes do banco            |
 | `docs/requisitos` | Cópia dos requisitos e das histórias que estão no Notion |
