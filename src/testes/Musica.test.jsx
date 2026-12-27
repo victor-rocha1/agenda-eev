@@ -171,9 +171,10 @@ describe('repertório', () => {
     expect(link.getAttribute('target')).toBe('_blank');
   });
 
-  it('pula, traz de volta, cria e reordena, e o texto segue a mesma ordem', async () => {
+  it('tira, traz de volta, cria e reordena, e o texto segue a mesma ordem', async () => {
     const { usuario } = await abrirMissa();
-    await usuario.click(botao('Pular Acendimento da Vela'));
+    await usuario.click(botao('Não vai ter Acendimento da Vela'));
+    expect(screen.getByRole('heading', { name: 'Não vai ter neste dia' })).toBeTruthy();
     await usuario.click(botao('Trazer Antífona de comunhão de volta'));
     await usuario.click(botao('Adicionar bloco'));
     let tela = await janela('Adicionar bloco');

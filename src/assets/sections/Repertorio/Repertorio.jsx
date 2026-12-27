@@ -69,7 +69,7 @@ export default function Repertorio({ controlador, podeMudar }) {
 
       {podeMudar && pulados.length > 0 && (
         <>
-          <h3 className="tipo-rotulo text-texto-secundario">Blocos pulados</h3>
+          <h3 className="tipo-rotulo text-texto-secundario">Não vai ter neste dia</h3>
           <Lista>
             {pulados.map((bloco) => (
               <BlocoPulado
@@ -137,10 +137,10 @@ function BlocoDoRepertorio({ bloco, podeMudar, aoAdicionar, aoEditar, aoPular })
             <Button
               variante="discreto"
               tamanho="compacto"
-              aria-label={`Pular ${nome}`}
+              aria-label={`Não vai ter ${nome}`}
               onClick={aoPular}
             >
-              Pular
+              Não vai ter
             </Button>
           </div>
         )}

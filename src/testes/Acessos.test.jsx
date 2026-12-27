@@ -154,7 +154,15 @@ it('quem só vê a Música lê a escala e o repertório, sem nada para editar', 
   expect(screen.getByText('Lucas')).toBeTruthy();
   expect(screen.getByText('Kyrie')).toBeTruthy();
   expect(screen.getByRole('button', { name: /Copiar escala e repertório/ })).toBeTruthy();
-  for (const nome of [/Salvar/, /Tirar/, /Editar/, /Adicionar/, /Pular/, /Reordenar/, /Trazer/])
+  for (const nome of [
+    /Salvar/,
+    /Tirar/,
+    /Editar/,
+    /Adicionar/,
+    /Não vai ter/,
+    /Reordenar/,
+    /Trazer/,
+  ])
     expect(screen.queryByRole('button', { name: nome })).toBeNull();
   expect(screen.queryByRole('textbox')).toBeNull();
 });
