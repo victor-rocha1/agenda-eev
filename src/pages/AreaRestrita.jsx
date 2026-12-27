@@ -1,14 +1,19 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router';
-import { usePodeAbrir, useSessao } from '../data/sessao';
+import { usePode, useSessao } from '../data/sessao';
 import { ENDERECOS } from '../utils/enderecos';
 
 /**
- * Quem não tem o papel volta para a agenda. É só conforto: quem protege os dados é o banco, que
+ * Quem não tem a permissão volta para a agenda. É só conforto: quem protege os dados é o banco, que
  * recusa a leitura mesmo que alguém burle a tela.
  */
-export default function AreaRestrita({ area }) {
-  return usePodeAbrir(area) ? <Outlet /> : <Navigate to={ENDERECOS.agenda} replace />;
+export default function AreaRestrita({ permissao }) {
+  return usePode(permissao) ? <Outlet /> : <Navigate to={ENDERECOS.agenda} replace />;
+}
+
+/** Páginas de qualquer pessoa que entrou. */
+export function SoQuemEntrou() {
+  return useSessao().pessoa ? <Outlet /> : <Navigate to={ENDERECOS.agenda} replace />;
 }
 
 /**

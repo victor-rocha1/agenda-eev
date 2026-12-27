@@ -14,6 +14,7 @@ export const ENDERECOS = {
   lideranca: '/lideranca',
   novo: '/lideranca/novo',
   edicao: '/lideranca/compromisso/:id',
+  acessos: '/lideranca/acessos',
 };
 
 /** Endereço de um compromisso em uma das telas que abrem um só. */

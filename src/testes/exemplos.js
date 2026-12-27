@@ -1,5 +1,4 @@
 import { mudarBanco } from '../data/bancoLocal';
-import { MUSICOS_DE_EXEMPLO } from '../data/perfisDeTeste';
 import { diaEMes, hojeEmBrasilia, somarDias } from '../utils/datas';
 
 /** Só para os testes: os compromissos das telas do Figma, contados a partir de hoje. */
@@ -101,6 +100,13 @@ export function compromissosDeExemplo() {
   ];
 }
 
+const ESCALADOS = [
+  { usuario_id: 'ana', nome: 'Ana' },
+  { usuario_id: 'lucas', nome: 'Lucas' },
+  { usuario_id: 'pedro', nome: 'Pedro' },
+  { usuario_id: 'victor', nome: 'Victor' },
+];
+
 /** Escala e repertório da tela 09 do Figma. */
 export function musicaDeExemplo() {
   const bloco = (nome, musicas = []) => ({
@@ -117,7 +123,7 @@ export function musicaDeExemplo() {
       versao: 1,
       salvo_por: 'Ana',
       salvo_em: new Date().toISOString(),
-      escala: MUSICOS_DE_EXEMPLO.map(({ id, nome }) => ({ usuario_id: id, nome })),
+      escala: ESCALADOS,
       link_cifra: 'https://cifraclub.com.br/lista',
       modelo: 'missa',
       blocos: [
@@ -137,7 +143,7 @@ export function musicaDeExemplo() {
       versao: 1,
       salvo_por: 'Ana',
       salvo_em: new Date().toISOString(),
-      escala: MUSICOS_DE_EXEMPLO.map(({ id, nome }) => ({ usuario_id: id, nome })),
+      escala: ESCALADOS,
       link_cifra: 'https://cifraclub.com.br/lista',
       modelo: 'noite_louvor',
       blocos: [

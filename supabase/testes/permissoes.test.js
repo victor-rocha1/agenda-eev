@@ -105,11 +105,13 @@ describe('toda tabela', () => {
        order by p.proname`,
     );
     expect(rows).toEqual([
-      { proname: 'eh_admin', papel: 'authenticated' },
-      { proname: 'eh_musico', papel: 'authenticated' },
       { proname: 'excluir_minha_conta', papel: 'authenticated' },
       { proname: 'listar_musicos', papel: 'authenticated' },
+      { proname: 'meu_acesso', papel: 'authenticated' },
+      { proname: 'mudar_papel', papel: 'authenticated' },
+      { proname: 'pode', papel: 'authenticated' },
       { proname: 'salvar_musica', papel: 'authenticated' },
+      { proname: 'salvar_permissoes', papel: 'authenticated' },
     ]);
   });
 });
@@ -189,43 +191,27 @@ describe.each(DA_MUSICA)('%s', (tabela) => {
     await expect(linhas('visitante', `select * from ${tabela}`)).rejects.toThrow(SEM_PERMISSAO);
   });
 
-  it('o usuário comum não vê nem apaga nada', async () => {
+  it('o usuário comum não vê nada', async () => {
     expect(await linhas('comum', `select * from ${tabela}`)).toEqual([]);
-    expect(await mudou('comum', `delete from ${tabela}`)).toBe(0);
   });
 
   it.each(['musica', 'admin'])(
-    '%s vê e altera só o que é de Missa, Noite de Louvor ou Missão',
+    '%s vê só o que é de Missa, Noite de Louvor ou Missão',
     async (pessoa) => {
       expect(await linhas(pessoa, `select * from ${tabela}`)).toHaveLength(1);
-      expect(await mudou(pessoa, `delete from ${tabela}`)).toBe(1);
     },
   );
-});
 
-describe('escala e repertório', () => {
-  const incluirNaEscala = (pessoa, titulo) =>
-    mudou(pessoa, `insert into escala (compromisso_id, nome, ordem) values ($1, 'Beto', 2)`, [
-      ids[titulo],
-    ]);
-
-  it('a música monta a escala da Missa', async () => {
-    expect(await incluirNaEscala('musica', 'Missa')).toBe(1);
-  });
-
-  it('o usuário comum não escreve na escala', async () => {
-    await expect(incluirNaEscala('comum', 'Missa')).rejects.toThrow(RECUSADO_PELA_REGRA);
-  });
-
-  it.each(['Ensaio', 'Reunião da administração'])('ninguém monta escala em %s', async (titulo) => {
-    for (const pessoa of ['musica', 'admin'])
-      await expect(incluirNaEscala(pessoa, titulo)).rejects.toThrow(RECUSADO_PELA_REGRA);
-  });
-
-  it('a música não leva a escala para um compromisso em que ela não existe', async () => {
-    await expect(
-      mudou('musica', 'update escala set compromisso_id = $1', [ids.Ensaio]),
-    ).rejects.toThrow(RECUSADO_PELA_REGRA);
+  it.each(['comum', 'musica', 'admin'])('%s só grava por salvar_musica', async (pessoa) => {
+    for (const sql of [
+      `insert into ${tabela} default values`,
+      `update ${tabela} set compromisso_id = null`.replace(
+        'compromisso_id',
+        tabela === 'musicas' ? 'nome' : 'compromisso_id',
+      ),
+      `delete from ${tabela}`,
+    ])
+      await expect(linhas(pessoa, sql)).rejects.toThrow(SEM_PERMISSAO);
   });
 });
 
@@ -234,7 +220,15 @@ describe('usuarios', () => {
     await expect(linhas('visitante', 'select * from usuarios')).rejects.toThrow(SEM_PERMISSAO);
   });
 
-  it.each(['comum', 'musica', 'admin'])('%s só vê o próprio e-mail', async (pessoa) => {
+  it('quem gerencia acessos vê o nome, o e-mail e o papel de todos', async () => {
+    expect(await linhas('admin', 'select email, papel from usuarios order by email')).toEqual([
+      { email: 'admin@exemplo.com', papel: 'eevadm' },
+      { email: 'comum@exemplo.com', papel: null },
+      { email: 'musica@exemplo.com', papel: 'eev02' },
+    ]);
+  });
+
+  it.each(['comum', 'musica'])('%s só vê o próprio e-mail', async (pessoa) => {
     expect(await linhas(pessoa, 'select email from usuarios')).toEqual([
       { email: `${pessoa}@exemplo.com` },
     ]);

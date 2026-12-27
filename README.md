@@ -47,12 +47,13 @@ As migrações ficam em `supabase/migrations` e rodam em ordem, em um banco vazi
 
 ### Liberar o acesso de uma pessoa
 
-1. A pessoa entra no site uma vez com o Google.
-2. No painel do Supabase, abra a tabela `usuarios` e ache a linha pelo e-mail.
-3. Preencha `papel`: `eev02` para música, `eevadm` para liderança, ou vazio para tirar o acesso.
-4. A pessoa recarrega a página.
+1. A pessoa entra no site uma vez com o Google. Ela começa como Membro.
+2. Alguém da Liderança abre Liderança, aba Acessos, e toca em "Mudar acesso" na linha dela.
+3. A pessoa recarrega a página.
 
-A primeira pessoa da liderança é liberada do mesmo jeito. O banco recusa tirar o papel ou apagar a última.
+Na mesma aba fica a tabela com o que cada acesso pode fazer.
+
+A primeira pessoa da Liderança é a única liberada direto no banco: no painel do Supabase, abra a tabela `usuarios`, ache a linha pelo e-mail e escreva `eevadm` em `papel`. O banco recusa tirar o acesso ou apagar a última.
 
 ## Publicar, voltar e fazer backup
 

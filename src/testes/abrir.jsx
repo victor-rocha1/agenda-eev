@@ -3,11 +3,22 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import App from '../App';
+import { acessoDe } from '../data/acessos';
+import { PERMISSOES, PESSOAS } from '../data/acessosIniciais';
 import { ContextoDaSessao, VISITANTE } from '../data/sessao';
 
-export const joao = { nome: 'João', email: 'joao@exemplo.com', papel: null };
-export const ana = { nome: 'Ana', email: 'ana@exemplo.com', papel: 'eev02' };
-export const victor = { nome: 'Victor', email: 'victor@exemplo.com', papel: 'eevadm' };
+const [victor, , ana, , , joao] = PESSOAS.map((pessoa) => acessoDe(pessoa, PERMISSOES));
+export { ana, joao, victor };
+
+/** Alguém de um acesso criado depois, só com estas permissões. */
+export const comPermissoes = (...permissoes) => ({
+  id: 'rita',
+  nome: 'Rita',
+  email: 'rita@exemplo.com',
+  papel: 'regente',
+  nome_do_papel: 'Regente',
+  permissoes,
+});
 
 /** Só para os testes: abre o site em um endereço, como visitante ou como a pessoa dada. */
 export function abrir(inicio, pessoa = null, outros = {}) {

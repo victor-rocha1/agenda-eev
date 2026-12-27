@@ -58,12 +58,16 @@ const CONTROLE =
 const FOCO =
   'peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--foco,var(--texto-principal))';
 
-export function Checkbox({ rotulo, marcado, aoMudar }) {
+/** Com "soCaixa", o rótulo fica só para o leitor de tela, como em uma tabela. */
+export function Checkbox({ rotulo, marcado, aoMudar, soCaixa = false, disabled = false }) {
   return (
-    <label className="relative flex h-11 w-fit cursor-pointer items-center gap-2.5">
+    <label
+      className={`flex w-fit cursor-pointer items-center gap-2.5 has-disabled:cursor-not-allowed has-disabled:opacity-50 ${soCaixa ? 'toque' : 'relative h-11'}`}
+    >
       <input
         type="checkbox"
         checked={marcado}
+        disabled={disabled}
         onChange={(evento) => aoMudar(evento.target.checked)}
         className={CONTROLE}
       />
@@ -72,7 +76,7 @@ export function Checkbox({ rotulo, marcado, aoMudar }) {
       >
         <Icon nome="check" />
       </span>
-      <span className="tipo-rotulo">{rotulo}</span>
+      <span className={soCaixa ? 'sr-only' : 'tipo-rotulo'}>{rotulo}</span>
     </label>
   );
 }

@@ -44,7 +44,16 @@ describe('usuarios', () => {
 
   it.each(['admin', 'EEVADM', ''])('recusa o papel "%s"', async (papel) => {
     await criarConta('ana@exemplo.com');
-    await expect(banco.query('update usuarios set papel = $1', [papel])).rejects.toThrow(/enum/);
+    await expect(banco.query('update usuarios set papel = $1', [papel])).rejects.toThrow(
+      'usuarios_papel_fkey',
+    );
+  });
+
+  it('guarda Membro só como papel vazio', async () => {
+    await criarConta('ana@exemplo.com');
+    await expect(banco.query(`update usuarios set papel = 'membro'`)).rejects.toThrow(
+      'membro_e_vazio',
+    );
   });
 
   it('recusa nome vazio', async () => {
@@ -54,7 +63,7 @@ describe('usuarios', () => {
 });
 
 describe('último admin', () => {
-  const ERRO = 'O último admin não pode perder o papel nem ser apagado.';
+  const ERRO = 'A última pessoa da liderança não pode perder o acesso nem ser apagada.';
 
   it.each([
     ['esvaziar o papel', 'update usuarios set papel = null'],

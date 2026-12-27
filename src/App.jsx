@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
+import Acessos from './pages/Acessos';
 import Agenda from './pages/Agenda';
-import AreaRestrita, { Saida } from './pages/AreaRestrita';
+import AreaRestrita, { Saida, SoQuemEntrou } from './pages/AreaRestrita';
 import Conta from './pages/Conta';
 import Entrar from './pages/Entrar';
 import Lideranca from './pages/Lideranca';
@@ -16,29 +17,32 @@ export default function App() {
       <Route element={<Agenda />}>
         <Route path={ENDERECOS.agenda} element={null} />
         <Route path={ENDERECOS.compromisso} element={null} />
-        <Route element={<AreaRestrita area="lideranca" />}>
+        <Route element={<AreaRestrita permissao="cadastrar_compromissos" />}>
           <Route path={ENDERECOS.novoNaAgenda} element={null} />
         </Route>
       </Route>
       <Route path={ENDERECOS.entrar} element={<Entrar />} />
       <Route path={ENDERECOS.sair} element={<Saida />} />
       <Route path={ENDERECOS.privacidade} element={<Privacidade />} />
-      <Route element={<AreaRestrita area="conta" />}>
+      <Route element={<SoQuemEntrou />}>
         <Route path={ENDERECOS.conta} element={<Conta />} />
       </Route>
-      <Route element={<AreaRestrita area="musica" />}>
+      <Route element={<AreaRestrita permissao="ver_musica" />}>
         <Route element={<Musica />}>
           <Route path={ENDERECOS.musica} element={null} />
           <Route path={ENDERECOS.detalheDaMusica} element={null} />
         </Route>
         <Route path={ENDERECOS.repertorio} element={<RepertorioDoCompromisso />} />
       </Route>
-      <Route element={<AreaRestrita area="lideranca" />}>
+      <Route element={<AreaRestrita permissao="cadastrar_compromissos" />}>
         <Route element={<Lideranca />}>
           <Route path={ENDERECOS.lideranca} element={null} />
           <Route path={ENDERECOS.novo} element={null} />
           <Route path={ENDERECOS.edicao} element={null} />
         </Route>
+      </Route>
+      <Route element={<AreaRestrita permissao="gerenciar_acessos" />}>
+        <Route path={ENDERECOS.acessos} element={<Acessos />} />
       </Route>
       <Route path="*" element={<Navigate to={ENDERECOS.agenda} replace />} />
     </Routes>

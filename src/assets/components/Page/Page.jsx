@@ -43,6 +43,16 @@ export function InfoItem({ icone, children }) {
   );
 }
 
+/** Título de uma parte da página, com uma linha que explica. */
+export function SectionTitle({ titulo, children }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <h2 className="tipo-secao">{titulo}</h2>
+      <p className="tipo-apoio text-texto-secundario">{children}</p>
+    </div>
+  );
+}
+
 /** Título e texto. Some por inteiro quando não há texto. */
 export function TextBlock({ titulo, texto }) {
   if (!texto?.trim()) return null;

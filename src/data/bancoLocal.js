@@ -1,3 +1,4 @@
+import { PERMISSOES, PESSOAS } from './acessosIniciais';
 import { calendarioDe2027 } from './calendario2027';
 
 /*
@@ -10,8 +11,8 @@ const CHAVE = 'agenda-eev:calendario-2027';
 
 export function lerBanco() {
   const guardado = localStorage.getItem(CHAVE);
-  if (guardado) return JSON.parse(guardado);
-  return { compromissos: calendarioDe2027(), musica: {} };
+  if (guardado) return { ...comecoDosAcessos(), ...JSON.parse(guardado) };
+  return { ...comecoDosAcessos(), compromissos: calendarioDe2027(), musica: {} };
 }
 
 export function mudarBanco(mudar) {
@@ -19,6 +20,11 @@ export function mudarBanco(mudar) {
   const resultado = mudar(banco);
   localStorage.setItem(CHAVE, JSON.stringify(banco));
   return resultado;
+}
+
+/** Uma cópia nova a cada vez, para ninguém mudar a original sem querer. */
+function comecoDosAcessos() {
+  return structuredClone({ pessoas: PESSOAS, permissoes: PERMISSOES });
 }
 
 export function recomecarBanco() {

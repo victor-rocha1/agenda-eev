@@ -14,6 +14,7 @@ import Repertorio from '../assets/sections/Repertorio/Repertorio';
 import useRepertorio from '../assets/sections/Repertorio/useRepertorio';
 import Topo from '../assets/sections/Topo/Topo';
 import { lerMusica } from '../data/musica';
+import { usePode } from '../data/sessao';
 import NaoEncontrado from './NaoEncontrado';
 import { horarioELocal } from '../utils/compromissos';
 import { formatarData } from '../utils/datas';
@@ -55,6 +56,8 @@ export default function RepertorioDoCompromisso() {
 function Conteudo({ dados }) {
   const { compromisso, musicos } = dados;
   const { titulo, tipo, data, exige_preparo } = compromisso;
+  // Quem só vê a Música lê tudo, e o banco recusa a gravação.
+  const podeMontar = usePode('montar_musica');
   const cancelado = compromisso.status === 'cancelado';
   const controlador = useRepertorio(dados);
   const { rascunho } = controlador;
@@ -89,15 +92,21 @@ function Conteudo({ dados }) {
                 Copiar escala e repertório<span className="hidden xl:inline"> para WhatsApp</span>
               </span>
             </Button>
-            <Escala escala={rascunho.escala} musicos={musicos} aoMudar={controlador.mudarEscala} />
+            <Escala
+              escala={rascunho.escala}
+              musicos={musicos}
+              podeMudar={podeMontar}
+              aoMudar={controlador.mudarEscala}
+            />
             <Cifra
               digitado={rascunho.link_cifra}
               erro={controlador.erros.link_cifra}
+              podeMudar={podeMontar}
               aoMudar={controlador.mudarCifra}
               aoCopiar={controlador.avisar}
             />
           </div>
-          <Repertorio controlador={controlador} />
+          <Repertorio controlador={controlador} podeMudar={podeMontar} />
         </div>
       </Page>
 

@@ -3,7 +3,7 @@ import { useMatch, useSearchParams } from 'react-router';
 import { useToast } from '../assets/components/Message/Message';
 import { useCloseModal } from '../assets/components/Modal/Modal';
 import { lerAgendaPublica, lerQuaisExigemPreparo } from '../data/compromissos';
-import { usePodeAbrir } from '../data/sessao';
+import { usePode } from '../data/sessao';
 import { futuros, proximo } from '../utils/compromissos';
 import { ENDERECOS } from '../utils/enderecos';
 import { rascunhoVazio } from '../utils/formulario';
@@ -12,7 +12,7 @@ import { useAgora, useLeitura } from '../utils/hooks';
 /** Estado e ações da página da agenda. As seções só mostram o que recebem daqui. */
 export default function useAgenda() {
   const agora = useAgora();
-  const ehDaEquipe = usePodeAbrir('musica');
+  const ehDaEquipe = usePode('ver_musica');
   const { leitura, atualizar, tentarDeNovo } = useLeitura(
     useCallback(() => lerAgenda(ehDaEquipe), [ehDaEquipe]),
   );
@@ -20,7 +20,7 @@ export default function useAgenda() {
   const [resumoAberto, setResumoAberto] = useState(false);
   const idAberto = useMatch(ENDERECOS.compromisso)?.params.id;
   const cadastroAberto = useMatch(ENDERECOS.novoNaAgenda) !== null;
-  const podeCadastrar = usePodeAbrir('lideranca');
+  const podeCadastrar = usePode('cadastrar_compromissos');
   const [busca] = useSearchParams();
   const { mensagem, avisar } = useToast();
   const fecharJanela = useCloseModal(ENDERECOS.agenda);

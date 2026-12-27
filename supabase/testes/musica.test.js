@@ -215,7 +215,7 @@ describe('salvar_musica', () => {
 
   it('recusa usuário comum e visitante', async () => {
     await como(banco, pessoas.comum, async (consultar) => {
-      await expect(salvar(consultar, 0)).rejects.toThrow(/Só a equipe de música/);
+      await expect(salvar(consultar, 0)).rejects.toThrow(/não pode mudar escala/);
     });
     await como(banco, null, async (consultar) => {
       await expect(salvar(consultar, 0)).rejects.toThrow(/permission denied/);

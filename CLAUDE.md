@@ -15,15 +15,17 @@ Responda e escreva em português do Brasil, em frases simples.
 
 ## Regras do produto
 
-- `papel` aceita só vazio (usuário comum), `eev02` (música) ou `eevadm` (liderança). A liderança abre tudo. Só muda direto no banco, e o último `eevadm` é protegido.
-- Na tela, os nomes do acesso são Membro, Músico e Liderança. Nenhum texto manda a pessoa pedir acesso.
-- Esconder o menu não basta: a permissão vale no banco (RLS), com teste para visitante, usuário comum, música e liderança.
+- `papel` vazio é Membro, `eev02` é Músico e `eevadm` é Liderança. A lista fica na tabela `papeis`, e o que cada um pode fazer fica em `permissoes`.
+- O papel e as permissões mudam na aba Acessos da Liderança. A Liderança nunca perde `gerenciar_acessos`, e a última pessoa dela é protegida pelo banco. Decisão do Victor em 27/12/2026, que muda a regra antiga do Notion.
+- A tela pergunta pela permissão (`usePode('montar_musica')`), nunca pelo papel.
+- Nenhum texto manda a pessoa pedir acesso.
+- Esconder o menu não basta: a permissão vale no banco (RLS), com teste para visitante, Membro, Músico e Liderança.
 - O público lê só a visão `agenda_publica`, que nunca traz `exige_preparo`.
 - Toda conta com data ou hora passa por `src/utils/datas.js`. Não use `new Date()` com o fuso do aparelho.
 - HU19: o status aparece em cada item também no celular, mesmo que o Figma marque só os cancelados.
 - Toda página usa `Title`, com a parte leve em itálico e a forte em negrito, como na agenda.
 - Texto do próximo compromisso no computador: "às 19h00, Salão Paroquial", sem "no" ou "na".
-- Por enquanto não há login (Victor, 27/12/2026: "podemos construir tudo e depois separar os acessos"). O ambiente local abre como Liderança e troca de perfil no rodapé (`src/data/SessaoDeTeste.jsx`). As telas usam só `useSessao`, então ligar o Google é trocar quem preenche essa sessão.
+- Por enquanto não há login (Victor, 27/12/2026: "podemos construir tudo e depois separar os acessos"). O ambiente local abre como Victor, da Liderança, e troca de pessoa no rodapé (`src/data/SessaoDeTeste.jsx`). As telas usam só `useSessao` e `usePode`, então ligar o Google é trocar quem preenche essa sessão.
 
 ## Regras do código
 
@@ -54,7 +56,7 @@ Responda e escreva em português do Brasil, em frases simples.
 
 - Mudança no banco é sempre uma migração nova em `supabase/migrations`. Ela diz com `comment on` para que serve cada tabela, coluna e função nova. Depois dela, rode `npm run banco`, que refaz `docs/banco.md`.
 - O Supabase libera tudo que nasce em `public`. Toda tabela, visão ou função nova começa com `revoke all ... from public, anon, authenticated`, e só o necessário volta com `grant`.
-- Toda permissão nova ganha teste em `supabase/testes/permissoes.test.js` para visitante, usuário comum, música e liderança.
+- Regra de acesso no banco chama `public.pode('codigo')`, e não compara papel. Permissão nova entra em `funcionalidades` e em `src/data/acessosIniciais.js`, e ganha teste em `supabase/testes` para visitante, Membro, Músico e Liderança.
 - Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
 - Horário e local podem ficar vazios: a tela mostra "a confirmar". Nunca inventar o que falta.
 - A missa da escala é só da equipe de música (`participantes` = `musica`). A de todos, como Páscoa e tríduos, fica com o campo vazio e aparece na agenda pública. Pedido do Victor em 27/12/2026.

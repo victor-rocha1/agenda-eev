@@ -1,0 +1,172 @@
+// @vitest-environment node
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { criarBanco } from './banco';
+
+const SEM_PERMISSAO = /permission denied/;
+const DEPOIS = 'depois';
+const pessoas = {};
+let banco;
+
+beforeAll(async () => {
+  banco = await criarBanco();
+  // "regente" é um acesso criado depois, só com permissões próprias.
+  await banco.exec(`insert into papeis (codigo, nome, explicacao, ordem)
+    values ('regente', 'Regente', 'Monta a escala.', 4)`);
+  for (const [pessoa, papel] of [
+    ['membro', null],
+    ['musico', 'eev02'],
+    ['lider', 'eevadm'],
+    ['regente', 'regente'],
+  ]) {
+    const { rows } = await banco.query('insert into auth.users (email) values ($1) returning id', [
+      `${pessoa}@exemplo.com`,
+    ]);
+    pessoas[pessoa] = rows[0].id;
+    await banco.query('update usuarios set papel = $1 where id = $2', [papel, rows[0].id]);
+  }
+  await banco.exec(`insert into compromissos (titulo, tipo, participantes, data) values
+    ('Missa', 'missa', null, '2027-01-10'),
+    ('Ensaio', 'ensaio', null, '2027-01-11'),
+    ('Coordenação', 'reuniao', 'administracao', '2027-01-12')`);
+}, 60_000);
+afterAll(() => banco.close());
+beforeEach(() => banco.exec('begin'));
+afterEach(() => banco.exec('rollback'));
+
+/** Como o site, mas na mesma transação do teste, para ver o efeito de uma mudança na outra pessoa. */
+async function como(pessoa, sql, valores) {
+  await banco.exec(`savepoint ${DEPOIS}`);
+  await banco.query(`select set_config('request.jwt.claims', $1, true)`, [
+    pessoa === 'visitante' ? '' : JSON.stringify({ sub: pessoas[pessoa], role: 'authenticated' }),
+  ]);
+  await banco.exec(`set local role ${pessoa === 'visitante' ? 'anon' : 'authenticated'}`);
+  try {
+    return (await banco.query(sql, valores)).rows;
+  } catch (erro) {
+    await banco.exec(`rollback to ${DEPOIS}`);
+    throw erro;
+  } finally {
+    await banco.exec('reset role');
+  }
+}
+
+const titulos = async (pessoa) =>
+  (await como(pessoa, 'select titulo from compromissos order by titulo')).map((c) => c.titulo);
+const mudarPapel = (quem, pessoa, papel) =>
+  como(quem, 'select mudar_papel($1, $2)', [pessoas[pessoa], papel]);
+const papelDe = async (pessoa) =>
+  (await banco.query('select papel from usuarios where id = $1', [pessoas[pessoa]])).rows[0].papel;
+const lerPermissoes = async () =>
+  (await banco.query('select papel, funcionalidade from permissoes order by 1, 2')).rows;
+const salvarPermissoes = (quem, lista) =>
+  como(quem, 'select salvar_permissoes($1)', [JSON.stringify(lista)]);
+
+describe('o que cada acesso pode no começo', () => {
+  it.each([
+    ['membro', 'Membro', []],
+    ['musico', 'Músico', ['montar_musica', 'ver_musica']],
+    [
+      'lider',
+      'Liderança',
+      [
+        'cadastrar_compromissos',
+        'gerenciar_acessos',
+        'gerenciar_cadastros',
+        'montar_musica',
+        'mudar_textos',
+        'ver_musica',
+      ],
+    ],
+  ])('%s', async (pessoa, nome, permissoes) => {
+    const [{ meu_acesso }] = await como(pessoa, 'select meu_acesso()');
+    expect(meu_acesso).toMatchObject({
+      nome: pessoa,
+      email: `${pessoa}@exemplo.com`,
+      nome_do_papel: nome,
+      permissoes,
+    });
+  });
+});
+
+describe('mudar o acesso de uma pessoa', () => {
+  it('a liderança muda, e vale na consulta seguinte', async () => {
+    expect(await titulos('membro')).toEqual([]);
+    await mudarPapel('lider', 'membro', 'eev02');
+    expect(await titulos('membro')).toEqual(['Ensaio', 'Missa']);
+    await mudarPapel('lider', 'membro', 'membro');
+    expect(await papelDe('membro')).toBeNull();
+    expect(await titulos('membro')).toEqual([]);
+  });
+
+  it.each(['membro', 'musico', 'regente'])('%s não muda nem o próprio acesso', async (pessoa) => {
+    await expect(mudarPapel(pessoa, pessoa, 'eevadm')).rejects.toThrow('não pode mudar acessos');
+  });
+
+  it('o visitante não chama a função', async () => {
+    await expect(mudarPapel('visitante', 'membro', 'eevadm')).rejects.toThrow(SEM_PERMISSAO);
+  });
+
+  it('recusa acesso que não existe e pessoa que não existe', async () => {
+    await expect(mudarPapel('lider', 'membro', 'chefe')).rejects.toThrow('usuarios_papel_fkey');
+    await expect(como('lider', `select mudar_papel(gen_random_uuid(), 'eev02')`)).rejects.toThrow(
+      'Pessoa não encontrada',
+    );
+  });
+
+  it('a última pessoa da liderança não sai', async () => {
+    await expect(mudarPapel('lider', 'lider', 'eev02')).rejects.toMatchObject({
+      hint: 'ultimo_admin',
+    });
+    await mudarPapel('lider', 'membro', 'eevadm');
+    await mudarPapel('lider', 'lider', 'eev02');
+    expect(await papelDe('lider')).toBe('eev02');
+  });
+});
+
+describe('mudar o que cada acesso pode', () => {
+  it('vale para as pessoas na consulta seguinte', async () => {
+    const antes = await lerPermissoes();
+    await salvarPermissoes('lider', [
+      ...antes.filter(({ papel }) => papel !== 'eev02'),
+      { papel: 'regente', funcionalidade: 'cadastrar_compromissos' },
+    ]);
+    expect(await titulos('musico')).toEqual([]);
+    expect(await titulos('regente')).toEqual(['Coordenação', 'Ensaio', 'Missa']);
+    await como(
+      'regente',
+      `insert into compromissos (titulo, tipo, data) values ('Luau', 'evento', '2027-10-23')`,
+    );
+  });
+
+  it('quem monta a escala também ganha ver a Música', async () => {
+    const antes = await lerPermissoes();
+    await salvarPermissoes('lider', [
+      ...antes,
+      { papel: 'regente', funcionalidade: 'montar_musica' },
+    ]);
+    expect(await titulos('regente')).toEqual(['Ensaio', 'Missa']);
+    const musicos = await como('regente', 'select nome from listar_musicos()');
+    expect(musicos.map(({ nome }) => nome)).toEqual(['lider', 'musico', 'regente']);
+  });
+
+  it('não tira da liderança a permissão de gerenciar acessos, e não muda nada', async () => {
+    const antes = await lerPermissoes();
+    await expect(salvarPermissoes('lider', [])).rejects.toMatchObject({
+      hint: 'lideranca_gerencia_acessos',
+    });
+    expect(await lerPermissoes()).toEqual(antes);
+  });
+
+  it.each(['membro', 'musico', 'regente'])('%s não muda', async (pessoa) => {
+    await expect(salvarPermissoes(pessoa, [])).rejects.toThrow('não pode mudar permissões');
+  });
+
+  it.each(['papeis', 'funcionalidades', 'permissoes'])(
+    '%s: quem entrou lê, e ninguém escreve direto',
+    async (tabela) => {
+      expect((await como('membro', `select * from ${tabela}`)).length).toBeGreaterThan(0);
+      await expect(como('visitante', `select * from ${tabela}`)).rejects.toThrow(SEM_PERMISSAO);
+      await expect(como('lider', `delete from ${tabela}`)).rejects.toThrow(SEM_PERMISSAO);
+    },
+  );
+});

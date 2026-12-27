@@ -1,5 +1,6 @@
 import { lerBanco, mudarBanco } from './bancoLocal';
-import { lerPessoa, MUSICOS_DE_EXEMPLO } from './perfisDeTeste';
+import { lerPessoa } from './pessoaDeTeste';
+import { codigoDoPapel, temPermissao } from '../utils/acessos';
 import { ehDaMusica, temRepertorio } from '../utils/compromissos';
 
 /** Os compromissos que envolvem a equipe de música. */
@@ -9,10 +10,13 @@ export async function lerCompromissosDaMusica() {
 
 /** Devolve null quando o compromisso não existe ou não tem escala e repertório. */
 export async function lerMusica(id) {
-  const { compromissos, musica } = lerBanco();
+  const { compromissos, musica, pessoas, permissoes } = lerBanco();
   const compromisso = compromissos.find((c) => c.id === id && temRepertorio(c.tipo));
   if (!compromisso) return null;
-  return { compromisso, salva: musica[id] ?? null, musicos: MUSICOS_DE_EXEMPLO };
+  const musicos = pessoas
+    .filter(({ papel }) => temPermissao(permissoes, codigoDoPapel(papel), 'ver_musica'))
+    .map(({ id: idDaPessoa, nome }) => ({ id: idDaPessoa, nome }));
+  return { compromisso, salva: musica[id] ?? null, musicos };
 }
 
 /**

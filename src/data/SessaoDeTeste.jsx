@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { recomecarBanco } from './bancoLocal';
+import { ehUnicoLider } from './acessos';
+import { PESSOAS } from './acessosIniciais';
+import { lerBanco, mudarBanco, recomecarBanco } from './bancoLocal';
 import {
+  entrarComo,
   guardarNome,
-  guardarPerfil,
-  lerPerfil,
   lerPessoa,
-  PERFIS,
-  recomecarPerfis,
-} from './perfisDeTeste';
+  recomecarPessoa,
+  virarVisitante,
+} from './pessoaDeTeste';
 import { ContextoDaSessao } from './sessao';
 
 /*
@@ -15,31 +16,39 @@ import { ContextoDaSessao } from './sessao';
  * para dar para usar a Música e a Liderança. Não vai para a versão publicada.
  */
 export function SessaoDeTeste({ children }) {
-  const [perfil, setPerfil] = useState(lerPerfil);
-  const [pessoa, setPessoa] = useState(() => lerPessoa());
-  const trocar = (novo) => {
-    guardarPerfil(novo);
-    setPerfil(novo);
-    setPessoa(lerPessoa(novo));
+  const [pessoa, setPessoa] = useState(lerPessoa);
+  const atualizar = () => setPessoa(lerPessoa());
+  const trocar = (id) => {
+    entrarComo(id);
+    atualizar();
   };
-  const recomecar = () => {
-    recomecarBanco();
-    recomecarPerfis();
-    window.location.reload();
+  const sair = async () => {
+    virarVisitante();
+    atualizar();
   };
 
   const sessao = {
     pessoa,
-    // Quem entra pela primeira vez é usuário comum.
-    entrar: async () => trocar('Membro'),
-    sair: async () => trocar('Visitante'),
+    atualizar,
+    // Quem entra pela primeira vez é Membro.
+    entrar: async () => {
+      const joao = PESSOAS.find(({ id }) => id === 'joao');
+      mudarBanco(({ pessoas }) => {
+        if (!pessoas.some(({ id }) => id === joao.id)) pessoas.push(joao);
+      });
+      trocar(joao.id);
+    },
+    sair,
     mudarNome: async (nome) => {
       guardarNome(nome);
-      setPessoa(lerPessoa());
+      atualizar();
     },
     excluirConta: async () => {
-      if (perfil === 'Liderança') return 'unico-lider';
-      trocar('Visitante');
+      if (ehUnicoLider(lerBanco().pessoas, pessoa.id)) return 'unico-lider';
+      mudarBanco((banco) => {
+        banco.pessoas = banco.pessoas.filter(({ id }) => id !== pessoa.id);
+      });
+      await sair();
       return 'excluida';
     },
   };
@@ -47,26 +56,40 @@ export function SessaoDeTeste({ children }) {
   return (
     <ContextoDaSessao value={sessao}>
       {children}
-      <aside
-        aria-label="Perfil de teste"
-        className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-dashed border-borda-controle px-5 py-3 tipo-apoio text-texto-secundario"
-      >
-        <label className="flex items-center gap-2">
-          Só no ambiente local. Ver como
-          <select
-            value={perfil}
-            onChange={(evento) => trocar(evento.target.value)}
-            className="h-11 rounded-controle border border-borda-controle bg-fundo-base px-2 text-texto-principal"
-          >
-            {PERFIS.map((nome) => (
-              <option key={nome}>{nome}</option>
-            ))}
-          </select>
-        </label>
-        <button type="button" onClick={recomecar} className="h-11 underline underline-offset-4">
-          Recomeçar os dados
-        </button>
-      </aside>
+      <VerComo atual={pessoa?.id} aoTrocar={trocar} />
     </ContextoDaSessao>
+  );
+}
+
+function VerComo({ atual = 'visitante', aoTrocar }) {
+  const recomecar = () => {
+    recomecarBanco();
+    recomecarPessoa();
+    window.location.reload();
+  };
+  return (
+    <aside
+      aria-label="Pessoa de teste"
+      className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-dashed border-borda-controle px-5 py-3 tipo-apoio text-texto-secundario"
+    >
+      <label className="flex items-center gap-2">
+        Só no ambiente local. Ver como
+        <select
+          value={atual}
+          onChange={(evento) => aoTrocar(evento.target.value)}
+          className="h-11 rounded-controle border border-borda-controle bg-fundo-base px-2 text-texto-principal"
+        >
+          <option value="visitante">Visitante</option>
+          {lerBanco().pessoas.map(({ id, nome }) => (
+            <option key={id} value={id}>
+              {nome}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" onClick={recomecar} className="h-11 underline underline-offset-4">
+        Recomeçar os dados
+      </button>
+    </aside>
   );
 }

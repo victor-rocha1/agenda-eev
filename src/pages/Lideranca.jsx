@@ -7,6 +7,7 @@ import { Toast, useToast } from '../assets/components/Message/Message';
 import { useCloseModal, useOpenModal } from '../assets/components/Modal/Modal';
 import Page from '../assets/components/Page/Page';
 import { OPCOES_DE_TIPO } from '../assets/components/Tag/Tag';
+import AbasDaLideranca from '../assets/sections/AbasDaLideranca/AbasDaLideranca';
 import EdicaoDeCompromisso from '../assets/sections/FormularioDeCompromisso/EdicaoDeCompromisso';
 import FormularioDeCompromisso from '../assets/sections/FormularioDeCompromisso/FormularioDeCompromisso';
 import { Carregamento } from '../assets/sections/ListaDeCompromissos/ListaDeCompromissos';
@@ -33,7 +34,10 @@ export default function Lideranca() {
       </Topo>
 
       <Page>
-        <Acoes aoAbrirResumo={resumo.abrir} desligadas={leitura.situacao !== 'pronta'} />
+        <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-3">
+          <AbasDaLideranca atual={ENDERECOS.lideranca} />
+          <Acoes aoAbrirResumo={resumo.abrir} desligadas={leitura.situacao !== 'pronta'} />
+        </div>
         <Filtros filtros={lideranca.filtros} aoMudar={lideranca.mudarFiltros} />
         <Carregamento
           leitura={leitura}
@@ -77,7 +81,7 @@ export default function Lideranca() {
 function Acoes({ aoAbrirResumo, desligadas }) {
   const abrirJanela = useOpenModal();
   return (
-    <div className="flex flex-col gap-2.5 lg:flex-row-reverse lg:gap-3">
+    <div className="flex flex-col gap-2.5 lg:ml-auto lg:flex-row-reverse lg:gap-3">
       <Button icone="mais" disabled={desligadas} onClick={() => abrirJanela(ENDERECOS.novo)}>
         Novo compromisso
       </Button>

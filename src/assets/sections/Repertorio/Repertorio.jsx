@@ -9,7 +9,7 @@ const OPCOES_DE_MODELO = Object.keys(MODELOS).map((valor) => ({
   rotulo: MODELOS[valor].rotulo,
 }));
 
-export default function Repertorio({ controlador }) {
+export default function Repertorio({ controlador, podeMudar }) {
   const { rascunho, erros, abrirJanela, mudarBlocos } = controlador;
   const { modelo, blocos } = rascunho;
   const naTela = blocos.filter((bloco) => !bloco.pulado);
@@ -20,25 +20,29 @@ export default function Repertorio({ controlador }) {
     <section className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="tipo-secao">Repertório</h2>
-        <div className="xl:ml-auto">
-          <Button
-            variante="discreto"
-            tamanho="compacto"
-            icone="lista"
-            disabled={naTela.length === 0}
-            onClick={() => abrirJanela({ qual: 'ordem' })}
-          >
-            Reordenar
-          </Button>
-        </div>
-        <div className="w-full xl:w-auto">
-          <Options
-            rotulo="Modelo do repertório"
-            opcoes={OPCOES_DE_MODELO}
-            valor={modelo}
-            aoMudar={controlador.escolherModelo}
-          />
-        </div>
+        {podeMudar && (
+          <>
+            <div className="xl:ml-auto">
+              <Button
+                variante="discreto"
+                tamanho="compacto"
+                icone="lista"
+                disabled={naTela.length === 0}
+                onClick={() => abrirJanela({ qual: 'ordem' })}
+              >
+                Reordenar
+              </Button>
+            </div>
+            <div className="w-full xl:w-auto">
+              <Options
+                rotulo="Modelo do repertório"
+                opcoes={OPCOES_DE_MODELO}
+                valor={modelo}
+                aoMudar={controlador.escolherModelo}
+              />
+            </div>
+          </>
+        )}
       </div>
       {erros.modelo && <ErrorText>{erros.modelo}</ErrorText>}
 
@@ -48,6 +52,7 @@ export default function Repertorio({ controlador }) {
             <BlocoDoRepertorio
               key={bloco.id}
               bloco={bloco}
+              podeMudar={podeMudar}
               aoAdicionar={() => abrirJanela({ qual: 'musica', bloco, musica: null })}
               aoEditar={(musica) => abrirJanela({ qual: 'musica', bloco, musica })}
               aoPular={() => mudarPulo(bloco.id, true)}
@@ -56,11 +61,13 @@ export default function Repertorio({ controlador }) {
         </Lista>
       ) : (
         <p className="tipo-apoio text-texto-secundario">
-          Escolha Missa ou Noite de Louvor para começar com as partes prontas.
+          {podeMudar
+            ? 'Escolha Missa ou Noite de Louvor para começar com as partes prontas.'
+            : 'O repertório ainda não foi montado.'}
         </p>
       )}
 
-      {pulados.length > 0 && (
+      {podeMudar && pulados.length > 0 && (
         <>
           <h3 className="tipo-rotulo text-texto-secundario">Blocos pulados</h3>
           <Lista>
@@ -75,7 +82,7 @@ export default function Repertorio({ controlador }) {
         </>
       )}
 
-      {modelo && (
+      {podeMudar && modelo && (
         <Button
           variante="secundario"
           icone="mais"
@@ -86,16 +93,18 @@ export default function Repertorio({ controlador }) {
         </Button>
       )}
       {controlador.erroAoSalvar && <ErrorText>{controlador.erroAoSalvar}</ErrorText>}
-      <Button
-        variante="secundario"
-        icone="check"
-        larguraTotal
-        disabled={!controlador.mudou}
-        carregando={controlador.salvando}
-        onClick={() => controlador.salvar()}
-      >
-        Salvar alterações
-      </Button>
+      {podeMudar && (
+        <Button
+          variante="secundario"
+          icone="check"
+          larguraTotal
+          disabled={!controlador.mudou}
+          carregando={controlador.salvando}
+          onClick={() => controlador.salvar()}
+        >
+          Salvar alterações
+        </Button>
+      )}
     </section>
   );
 }
@@ -106,7 +115,7 @@ function Lista({ children }) {
 
 const MOLDURA = 'animate-entrar rounded-card border border-borda-sutil bg-fundo-superficie p-2';
 
-function BlocoDoRepertorio({ bloco, aoAdicionar, aoEditar, aoPular }) {
+function BlocoDoRepertorio({ bloco, podeMudar, aoAdicionar, aoEditar, aoPular }) {
   const { nome, musicas } = bloco;
   return (
     <li className={`${MOLDURA} flex flex-col gap-1.5 xl:flex-row xl:gap-4 xl:p-3`}>
@@ -114,30 +123,36 @@ function BlocoDoRepertorio({ bloco, aoAdicionar, aoEditar, aoPular }) {
         <h3 className="flex min-w-0">
           <NomeDoBloco bloco={bloco} />
         </h3>
-        <div className="ml-auto flex xl:-ml-3.5">
-          <Button
-            variante="discreto"
-            tamanho="compacto"
-            icone="mais"
-            aria-label={`Adicionar música em ${nome}`}
-            onClick={aoAdicionar}
-          >
-            Música
-          </Button>
-          <Button
-            variante="discreto"
-            tamanho="compacto"
-            aria-label={`Pular ${nome}`}
-            onClick={aoPular}
-          >
-            Pular
-          </Button>
-        </div>
+        {podeMudar && (
+          <div className="ml-auto flex xl:-ml-3.5">
+            <Button
+              variante="discreto"
+              tamanho="compacto"
+              icone="mais"
+              aria-label={`Adicionar música em ${nome}`}
+              onClick={aoAdicionar}
+            >
+              Música
+            </Button>
+            <Button
+              variante="discreto"
+              tamanho="compacto"
+              aria-label={`Pular ${nome}`}
+              onClick={aoPular}
+            >
+              Pular
+            </Button>
+          </div>
+        )}
       </div>
       {musicas.length > 0 && (
         <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
           {musicas.map((musica) => (
-            <LinhaDaMusica key={musica.id} musica={musica} aoEditar={() => aoEditar(musica)} />
+            <LinhaDaMusica
+              key={musica.id}
+              musica={musica}
+              aoEditar={podeMudar && (() => aoEditar(musica))}
+            />
           ))}
         </ul>
       )}
@@ -165,7 +180,7 @@ function LinhaDaMusica({ musica, aoEditar }) {
       </div>
       <div className="flex">
         {link && <IconLink icone="abrir" rotulo={`Abrir ${chamada} em outra aba`} para={link} />}
-        <IconButton icone="editar" rotulo={`Editar ${chamada}`} onClick={aoEditar} />
+        {aoEditar && <IconButton icone="editar" rotulo={`Editar ${chamada}`} onClick={aoEditar} />}
       </div>
     </li>
   );

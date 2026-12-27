@@ -6,7 +6,7 @@ import { ErrorText, Toast, useToast } from '../assets/components/Message/Message
 import { ConfirmModal, ModalActions } from '../assets/components/Modal/Modal';
 import Page, { CenterCard } from '../assets/components/Page/Page';
 import Topo from '../assets/sections/Topo/Topo';
-import { nomeDoPapel, useSessao } from '../data/sessao';
+import { useSessao } from '../data/sessao';
 import { useAcao } from '../utils/hooks';
 
 export default function Conta() {
@@ -104,7 +104,7 @@ function SecaoDosDados({ pessoa, controlador }) {
         </Informacao>
         <Informacao titulo="Acesso">
           <p className="my-1 w-fit rounded-tag bg-texto-principal px-2 py-1 tipo-badge text-texto-invertido">
-            {nomeDoPapel(pessoa.papel)}
+            {pessoa.nome_do_papel}
           </p>
         </Informacao>
         {controlador.erroAoSalvar && <ErrorText>{controlador.erroAoSalvar}</ErrorText>}

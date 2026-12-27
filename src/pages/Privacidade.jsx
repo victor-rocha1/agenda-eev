@@ -17,7 +17,7 @@ const PARTES = [
   {
     titulo: 'Para que serve',
     texto:
-      'Para saber quem é da equipe de música ou da liderança, e para montar as escalas. Nada é usado para outro fim.',
+      'Para saber quem é da equipe de música ou da liderança, e para montar as escalas. Quem gerencia os acessos vê o seu nome e o seu e-mail. Nada é usado para outro fim.',
   },
   {
     titulo: 'Como apagar',

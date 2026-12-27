@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useLocation } from 'react-router';
 import Icon from '../../components/Icon/Icon';
-import { podeAbrir, useSessao } from '../../../data/sessao';
+import { pode, useSessao } from '../../../data/sessao';
 import { ENDERECOS } from '../../../utils/enderecos';
 import { aplicarTema, comTransicaoDeTema, temaAtual } from '../../../utils/tema';
 
-/** Cabeçalho com o menu que o papel da pessoa permite. */
+/** Cabeçalho com o menu que as permissões da pessoa deixam. */
 export default function NavBar() {
   const { pessoa } = useSessao();
   const { pathname } = useLocation();
@@ -14,10 +14,15 @@ export default function NavBar() {
     return <Cabecalho {...(pathname !== ENDERECOS.entrar && { hrefDeEntrar: ENDERECOS.entrar })} />;
   }
 
+  const cadastra = pode(pessoa, 'cadastrar_compromissos');
   const areas = [
     { rotulo: 'Agenda', href: ENDERECOS.agenda, aberta: true },
-    { rotulo: 'Música', href: ENDERECOS.musica, aberta: podeAbrir('musica', pessoa) },
-    { rotulo: 'Liderança', href: ENDERECOS.lideranca, aberta: podeAbrir('lideranca', pessoa) },
+    { rotulo: 'Música', href: ENDERECOS.musica, aberta: pode(pessoa, 'ver_musica') },
+    {
+      rotulo: 'Liderança',
+      href: cadastra ? ENDERECOS.lideranca : ENDERECOS.acessos,
+      aberta: cadastra || pode(pessoa, 'gerenciar_acessos'),
+    },
   ];
   // O começo do endereço diz a área. O que não é de nenhuma outra é da agenda.
   const daArea =

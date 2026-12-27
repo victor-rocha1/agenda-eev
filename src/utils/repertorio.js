@@ -26,7 +26,7 @@ let ultimoId = 0;
 const novoId = () => `item-${++ultimoId}`;
 
 /** Compara nomes sem ligar para maiúsculas, acentos e espaços a mais. */
-const simplificar = (texto) =>
+export const simplificar = (texto) =>
   texto.trim().replace(/\s+/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 const criarBloco = (nome, extra) => ({

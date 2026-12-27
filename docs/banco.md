@@ -78,18 +78,15 @@ Partes do repertório, como Entrada e Comunhão.
 
 **O que cada um pode tentar**
 
-| Quem        | Ação    | Só nestas colunas |
-| ----------- | ------- | ----------------- |
-| Quem entrou | excluir |                   |
-| Quem entrou | criar   |                   |
-| Quem entrou | ler     |                   |
-| Quem entrou | alterar |                   |
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
 
 **Em quais linhas vale**
 
-| Regra              | Quem        | Ação | Condição para ler                                                                        | Condição para gravar |
-| ------------------ | ----------- | ---- | ---------------------------------------------------------------------------------------- | -------------------- |
-| Música lê e altera | Quem entrou | tudo | `(EXISTS ( SELECT FROM repertorios r WHERE (r.compromisso_id = blocos.compromisso_id)))` |                      |
+| Regra               | Quem        | Ação | Condição para ler                                                                        | Condição para gravar |
+| ------------------- | ----------- | ---- | ---------------------------------------------------------------------------------------- | -------------------- |
+| Quem vê a Música lê | Quem entrou | ler  | `(EXISTS ( SELECT FROM repertorios r WHERE (r.compromisso_id = blocos.compromisso_id)))` |                      |
 
 ### compromissos
 
@@ -142,12 +139,12 @@ Tudo que entra na agenda, público ou interno.
 
 **Em quais linhas vale**
 
-| Regra                                     | Quem        | Ação    | Condição para ler                                                                                                                                           | Condição para gravar               |
-| ----------------------------------------- | ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Admin altera                              | Quem entrou | alterar | `( SELECT eh_admin() AS eh_admin)`                                                                                                                          | `( SELECT eh_admin() AS eh_admin)` |
-| Admin cria                                | Quem entrou | criar   |                                                                                                                                                             | `( SELECT eh_admin() AS eh_admin)` |
-| Admin exclui                              | Quem entrou | excluir | `( SELECT eh_admin() AS eh_admin)`                                                                                                                          |                                    |
-| Música lê, menos reunião da administração | Quem entrou | ler     | `(( SELECT eh_admin() AS eh_admin) OR (( SELECT eh_musico() AS eh_musico) AND (participantes IS DISTINCT FROM 'administracao'::participantes_da_reuniao)))` |                                    |
+| Regra                                           | Quem        | Ação    | Condição para ler                                                                                                                                                                         | Condição para gravar                                     |
+| ----------------------------------------------- | ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Quem cadastra altera                            | Quem entrou | alterar | `( SELECT pode('cadastrar_compromissos'::text) AS pode)`                                                                                                                                  | `( SELECT pode('cadastrar_compromissos'::text) AS pode)` |
+| Quem cadastra cria                              | Quem entrou | criar   |                                                                                                                                                                                           | `( SELECT pode('cadastrar_compromissos'::text) AS pode)` |
+| Quem cadastra exclui                            | Quem entrou | excluir | `( SELECT pode('cadastrar_compromissos'::text) AS pode)`                                                                                                                                  |                                                          |
+| Quem vê a Música lê, menos reunião da liderança | Quem entrou | ler     | `(( SELECT pode('cadastrar_compromissos'::text) AS pode) OR (( SELECT pode('ver_musica'::text) AS pode) AND (participantes IS DISTINCT FROM 'administracao'::participantes_da_reuniao)))` |                                                          |
 
 **Gatilhos**
 
@@ -188,18 +185,47 @@ Quem serve em cada compromisso.
 
 **O que cada um pode tentar**
 
-| Quem        | Ação    | Só nestas colunas |
-| ----------- | ------- | ----------------- |
-| Quem entrou | excluir |                   |
-| Quem entrou | criar   |                   |
-| Quem entrou | ler     |                   |
-| Quem entrou | alterar |                   |
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
 
 **Em quais linhas vale**
 
-| Regra              | Quem        | Ação | Condição para ler                                                                                                                                                                                                                                     | Condição para gravar |
-| ------------------ | ----------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Música lê e altera | Quem entrou | tudo | `(( SELECT eh_musico() AS eh_musico) AND (EXISTS ( SELECT FROM compromissos c WHERE ((c.id = escala.compromisso_id) AND (c.tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'missao'::tipo_de_compromisso]))))))` |                      |
+| Regra               | Quem        | Ação | Condição para ler                                                                                                                                                                                                                                             | Condição para gravar |
+| ------------------- | ----------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Quem vê a Música lê | Quem entrou | ler  | `(( SELECT pode('ver_musica'::text) AS pode) AND (EXISTS ( SELECT FROM compromissos c WHERE ((c.id = escala.compromisso_id) AND (c.tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'missao'::tipo_de_compromisso]))))))` |                      |
+
+### funcionalidades
+
+O que dá para permitir. Só muda junto com o código, porque cada linha é uma parte do site.
+
+**Colunas**
+
+| Coluna       | Tipo    | Obrigatória | Padrão | Para que serve            |
+| ------------ | ------- | ----------- | ------ | ------------------------- |
+| `codigo`     | text    | Sim         |        | O nome usado em pode().   |
+| `nome`       | text    | Sim         |        | Nome que aparece na tela. |
+| `explicacao` | text    | Sim         |        | O que a permissão libera. |
+| `ordem`      | integer | Sim         |        | Posição na tela.          |
+
+**Chaves e regras**
+
+| O que é        | Nome                       | Regra                  |
+| -------------- | -------------------------- | ---------------------- |
+| Chave primária | `funcionalidades_pkey`     | `PRIMARY KEY (codigo)` |
+| Não repete     | `funcionalidades_nome_key` | `UNIQUE (nome)`        |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
+
+**Em quais linhas vale**
+
+| Regra          | Quem        | Ação | Condição para ler | Condição para gravar |
+| -------------- | ----------- | ---- | ----------------- | -------------------- |
+| Quem entrou lê | Quem entrou | ler  | `true`            |                      |
 
 ### musicas
 
@@ -233,18 +259,85 @@ Músicas de cada bloco. Tem nome, link ou os dois.
 
 **O que cada um pode tentar**
 
-| Quem        | Ação    | Só nestas colunas |
-| ----------- | ------- | ----------------- |
-| Quem entrou | excluir |                   |
-| Quem entrou | criar   |                   |
-| Quem entrou | ler     |                   |
-| Quem entrou | alterar |                   |
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
 
 **Em quais linhas vale**
 
-| Regra              | Quem        | Ação | Condição para ler                                                  | Condição para gravar |
-| ------------------ | ----------- | ---- | ------------------------------------------------------------------ | -------------------- |
-| Música lê e altera | Quem entrou | tudo | `(EXISTS ( SELECT FROM blocos b WHERE (b.id = musicas.bloco_id)))` |                      |
+| Regra               | Quem        | Ação | Condição para ler                                                  | Condição para gravar |
+| ------------------- | ----------- | ---- | ------------------------------------------------------------------ | -------------------- |
+| Quem vê a Música lê | Quem entrou | ler  | `(EXISTS ( SELECT FROM blocos b WHERE (b.id = musicas.bloco_id)))` |                      |
+
+### papeis
+
+Os acessos que uma pessoa pode ter.
+
+**Colunas**
+
+| Coluna       | Tipo    | Obrigatória | Padrão | Para que serve                                                      |
+| ------------ | ------- | ----------- | ------ | ------------------------------------------------------------------- |
+| `codigo`     | text    | Sim         |        | Usado só pelo sistema. membro é quem tem o papel vazio em usuarios. |
+| `nome`       | text    | Sim         |        | Nome que aparece na tela.                                           |
+| `explicacao` | text    | Sim         |        | Frase que ajuda a escolher o acesso.                                |
+| `ordem`      | integer | Sim         |        | Posição na tela.                                                    |
+
+**Chaves e regras**
+
+| O que é        | Nome              | Regra                             |
+| -------------- | ----------------- | --------------------------------- |
+| Chave primária | `papeis_pkey`     | `PRIMARY KEY (codigo)`            |
+| Não repete     | `papeis_nome_key` | `UNIQUE (nome)`                   |
+| Conferência    | `nome_preenchido` | `CHECK (btrim(nome) <> ''::text)` |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
+
+**Em quais linhas vale**
+
+| Regra          | Quem        | Ação | Condição para ler | Condição para gravar |
+| -------------- | ----------- | ---- | ----------------- | -------------------- |
+| Quem entrou lê | Quem entrou | ler  | `true`            |                      |
+
+### permissoes
+
+O que cada acesso pode fazer. Se a linha existe, pode.
+
+**Colunas**
+
+| Coluna           | Tipo | Obrigatória | Padrão | Para que serve |
+| ---------------- | ---- | ----------- | ------ | -------------- |
+| `papel`          | text | Sim         |        | Quem pode.     |
+| `funcionalidade` | text | Sim         |        | O que pode.    |
+
+**Chaves e regras**
+
+| O que é        | Nome                             | Regra                                                                               |
+| -------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
+| Chave primária | `permissoes_pkey`                | `PRIMARY KEY (papel, funcionalidade)`                                               |
+| Ligação        | `permissoes_funcionalidade_fkey` | `FOREIGN KEY (funcionalidade) REFERENCES funcionalidades(codigo) ON DELETE CASCADE` |
+| Ligação        | `permissoes_papel_fkey`          | `FOREIGN KEY (papel) REFERENCES papeis(codigo) ON DELETE CASCADE`                   |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
+
+**Em quais linhas vale**
+
+| Regra          | Quem        | Ação | Condição para ler | Condição para gravar |
+| -------------- | ----------- | ---- | ----------------- | -------------------- |
+| Quem entrou lê | Quem entrou | ler  | `true`            |                      |
+
+**Gatilhos**
+
+| Nome                           | Função                         |
+| ------------------------------ | ------------------------------ |
+| `proteger_acesso_da_lideranca` | `proteger_acesso_da_lideranca` |
 
 ### registros
 
@@ -297,18 +390,15 @@ Repertório de um compromisso. Cada compromisso tem no máximo um.
 
 **O que cada um pode tentar**
 
-| Quem        | Ação    | Só nestas colunas |
-| ----------- | ------- | ----------------- |
-| Quem entrou | excluir |                   |
-| Quem entrou | criar   |                   |
-| Quem entrou | ler     |                   |
-| Quem entrou | alterar |                   |
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
 
 **Em quais linhas vale**
 
-| Regra              | Quem        | Ação | Condição para ler                                                                                                                                                                                                                                          | Condição para gravar |
-| ------------------ | ----------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Música lê e altera | Quem entrou | tudo | `(( SELECT eh_musico() AS eh_musico) AND (EXISTS ( SELECT FROM compromissos c WHERE ((c.id = repertorios.compromisso_id) AND (c.tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'missao'::tipo_de_compromisso]))))))` |                      |
+| Regra               | Quem        | Ação | Condição para ler                                                                                                                                                                                                                                                  | Condição para gravar |
+| ------------------- | ----------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| Quem vê a Música lê | Quem entrou | ler  | `(( SELECT pode('ver_musica'::text) AS pode) AND (EXISTS ( SELECT FROM compromissos c WHERE ((c.id = repertorios.compromisso_id) AND (c.tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'missao'::tipo_de_compromisso]))))))` |                      |
 
 **Gatilhos**
 
@@ -322,22 +412,24 @@ Quem entrou com o Google. Nasce como usuário comum.
 
 **Colunas**
 
-| Coluna      | Tipo                     | Obrigatória | Padrão  | Para que serve                                                                            |
-| ----------- | ------------------------ | ----------- | ------- | ----------------------------------------------------------------------------------------- |
-| `id`        | uuid                     | Sim         |         | A mesma identificação da conta no login do Supabase.                                      |
-| `email`     | text                     | Sim         |         | E-mail da conta Google.                                                                   |
-| `nome`      | text                     | Sim         |         | Nome que a pessoa pode mudar em Minha conta.                                              |
-| `papel`     | papel_de_usuario         | Não         |         | Vazio: usuário comum. eev02: música. eevadm: admin, que abre tudo. Só muda aqui no banco. |
-| `criado_em` | timestamp with time zone | Sim         | `now()` | Quando entrou pela primeira vez.                                                          |
+| Coluna      | Tipo                     | Obrigatória | Padrão  | Para que serve                                                 |
+| ----------- | ------------------------ | ----------- | ------- | -------------------------------------------------------------- |
+| `id`        | uuid                     | Sim         |         | A mesma identificação da conta no login do Supabase.           |
+| `email`     | text                     | Sim         |         | E-mail da conta Google.                                        |
+| `nome`      | text                     | Sim         |         | Nome que a pessoa pode mudar em Minha conta.                   |
+| `papel`     | text                     | Não         |         | Vazio é Membro. Só muda por mudar_papel ou no painel do banco. |
+| `criado_em` | timestamp with time zone | Sim         | `now()` | Quando entrou pela primeira vez.                               |
 
 **Chaves e regras**
 
-| O que é        | Nome                 | Regra                                                          |
-| -------------- | -------------------- | -------------------------------------------------------------- |
-| Chave primária | `usuarios_pkey`      | `PRIMARY KEY (id)`                                             |
-| Ligação        | `usuarios_id_fkey`   | `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE` |
-| Não repete     | `usuarios_email_key` | `UNIQUE (email)`                                               |
-| Conferência    | `nome_preenchido`    | `CHECK (btrim(nome) <> ''::text)`                              |
+| O que é        | Nome                  | Regra                                                          |
+| -------------- | --------------------- | -------------------------------------------------------------- |
+| Chave primária | `usuarios_pkey`       | `PRIMARY KEY (id)`                                             |
+| Ligação        | `usuarios_id_fkey`    | `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE` |
+| Ligação        | `usuarios_papel_fkey` | `FOREIGN KEY (papel) REFERENCES papeis(codigo)`                |
+| Não repete     | `usuarios_email_key`  | `UNIQUE (email)`                                               |
+| Conferência    | `membro_e_vazio`      | `CHECK (papel <> 'membro'::text)`                              |
+| Conferência    | `nome_preenchido`     | `CHECK (btrim(nome) <> ''::text)`                              |
 
 **O que cada um pode tentar**
 
@@ -348,10 +440,10 @@ Quem entrou com o Google. Nasce como usuário comum.
 
 **Em quais linhas vale**
 
-| Regra                              | Quem        | Ação    | Condição para ler                    | Condição para gravar                 |
-| ---------------------------------- | ----------- | ------- | ------------------------------------ | ------------------------------------ |
-| Cada pessoa altera a própria linha | Quem entrou | alterar | `(id = ( SELECT auth.uid() AS uid))` | `(id = ( SELECT auth.uid() AS uid))` |
-| Cada pessoa lê a própria linha     | Quem entrou | ler     | `(id = ( SELECT auth.uid() AS uid))` |                                      |
+| Regra                                            | Quem        | Ação    | Condição para ler                                                                           | Condição para gravar                 |
+| ------------------------------------------------ | ----------- | ------- | ------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Cada pessoa altera a própria linha               | Quem entrou | alterar | `(id = ( SELECT auth.uid() AS uid))`                                                        | `(id = ( SELECT auth.uid() AS uid))` |
+| Lê a própria linha, ou todas se gerencia acessos | Quem entrou | ler     | `((id = ( SELECT auth.uid() AS uid)) OR ( SELECT pode('gerenciar_acessos'::text) AS pode))` |                                      |
 
 **Gatilhos**
 
@@ -364,21 +456,23 @@ Quem entrou com o Google. Nasce como usuário comum.
 | Função                                                               | Devolve                     | Quem pode chamar | Com a permissão  | Para que serve                                                                      |
 | -------------------------------------------------------------------- | --------------------------- | ---------------- | ---------------- | ----------------------------------------------------------------------------------- |
 | `criar_usuario()`                                                    | `trigger`                   | Só o banco       | Do dono do banco | Cria a linha em usuarios quando alguém entra pela primeira vez.                     |
-| `eh_admin()`                                                         | `boolean`                   | Quem entrou      | Do dono do banco | Diz se quem chama é admin.                                                          |
-| `eh_musico()`                                                        | `boolean`                   | Quem entrou      | Do dono do banco | Diz se quem chama é da música. O admin também conta.                                |
 | `excluir_minha_conta()`                                              | `void`                      | Quem entrou      | Do dono do banco | Apaga a conta de quem chama.                                                        |
 | `listar_musicos()`                                                   | `TABLE(id uuid, nome text)` | Quem entrou      | Do dono do banco | Nomes para sugerir na escala, sem mostrar e-mails.                                  |
 | `marcar_atualizacao()`                                               | `trigger`                   | Só o banco       | De quem chama    | Preenche atualizado_em.                                                             |
-| `proteger_ultimo_admin()`                                            | `trigger`                   | Só o banco       | Do dono do banco | Impede que o sistema fique sem nenhum admin.                                        |
+| `meu_acesso()`                                                       | `jsonb`                     | Quem entrou      | Do dono do banco | Quem chama: nome, e-mail, acesso e permissões.                                      |
+| `mudar_papel(p_usuario uuid, p_papel text)`                          | `void`                      | Quem entrou      | Do dono do banco | Muda o acesso de uma pessoa. Só para quem gerencia acessos.                         |
+| `pode(p_funcionalidade text)`                                        | `boolean`                   | Quem entrou      | Do dono do banco | Diz se quem chama tem a permissão. Todas as regras usam esta função.                |
+| `proteger_acesso_da_lideranca()`                                     | `trigger`                   | Só o banco       | De quem chama    | Impede tirar da liderança a permissão de gerenciar acessos.                         |
+| `proteger_ultimo_admin()`                                            | `trigger`                   | Só o banco       | Do dono do banco | Impede que o sistema fique sem ninguém na liderança.                                |
 | `registrar_acao()`                                                   | `trigger`                   | Só o banco       | Do dono do banco | Anota em registros cada mudança em compromissos.                                    |
 | `salvar_musica(p_compromisso uuid, p_versao integer, p_dados jsonb)` | `jsonb`                     | Quem entrou      | Do dono do banco | Salva escala e repertório de uma vez, ou nada. Recusa se outra pessoa salvou antes. |
+| `salvar_permissoes(p_permissoes jsonb)`                              | `void`                      | Quem entrou      | Do dono do banco | Troca a tabela inteira de permissões, ou nada. Só para quem gerencia acessos.       |
 
 ## Listas de valores
 
 | Nome                       | Valores                                                           |
 | -------------------------- | ----------------------------------------------------------------- |
 | `modelo_de_repertorio`     | missa, noite_louvor                                               |
-| `papel_de_usuario`         | eev02, eevadm                                                     |
 | `participantes_da_reuniao` | todos, musica, administracao                                      |
 | `status_do_compromisso`    | ativo, cancelado                                                  |
 | `tipo_de_compromisso`      | missa, noite_louvor, intercessao, evento, missao, ensaio, reuniao |
@@ -399,3 +493,4 @@ Rodam nesta ordem, em um banco vazio.
 10. `20261227160000_tipo_evento.sql`
 11. `20261227160100_horario_e_local_a_confirmar.sql`
 12. `20261227163000_missa_so_da_musica.sql`
+13. `20261227170000_acessos.sql`

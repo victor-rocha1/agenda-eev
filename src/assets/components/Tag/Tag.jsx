@@ -60,6 +60,19 @@ export function CanceledTag() {
   );
 }
 
+const CORES_DO_ACESSO = {
+  eevadm: 'bg-texto-principal text-texto-invertido',
+  eev02: 'bg-tag-ensaio-fundo text-tag-ensaio-texto',
+};
+
+/** Acesso de uma pessoa: Membro, Músico, Liderança. */
+export function AccessTag({ codigo, nome }) {
+  const cores = CORES_DO_ACESSO[codigo] ?? 'bg-fundo-elevado text-texto-secundario';
+  return (
+    <span className={`rounded-tag px-2 py-1 tipo-badge whitespace-nowrap ${cores}`}>{nome}</span>
+  );
+}
+
 /** Só para a equipe. A agenda pública nunca recebe essa informação do banco. */
 export function PrepTag() {
   return (
