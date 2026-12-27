@@ -32,12 +32,6 @@ export default function Entrar() {
             carregando={entrada.executando || conferindo}
             onClick={() => entrada.executar(entrar)}
           />
-          <p className="tipo-apoio text-texto-secundario">
-            Salvamos só o nome e o e-mail da sua conta Google. Nenhuma senha fica guardada aqui.{' '}
-            <Link to={ENDERECOS.privacidade} className="underline underline-offset-2">
-              Privacidade
-            </Link>
-          </p>
           <ButtonLink variante="discreto" larguraTotal para={ENDERECOS.agenda}>
             Voltar para a agenda
           </ButtonLink>
