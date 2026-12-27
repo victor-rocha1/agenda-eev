@@ -22,6 +22,7 @@ Responda e escreva em português do Brasil, em frases simples.
 - Toda conta com data ou hora passa por `src/datas/brasilia.ts`. Não use `new Date()` com o fuso do aparelho.
 - HU19: o status aparece em cada item também no celular, mesmo que o Figma marque só os cancelados.
 - Texto do próximo compromisso no computador: "às 19h00, Salão Paroquial", sem "no" ou "na".
+- Por enquanto não há login (Victor, 27/12/2026: "podemos construir tudo e depois separar os acessos"). O ambiente local abre como Admin e troca de perfil no rodapé.
 
 ## Regras do código
 
@@ -39,9 +40,11 @@ Responda e escreva em português do Brasil, em frases simples.
 - `App.tsx` só liga endereço e página. Página só junta seções e janelas. Seção só mostra o que recebe.
 - Estado, busca e ações ficam em um controlador: `use...` em `controladores/`, sem nada de visual.
 - Regra sem tela fica em função pura, com teste, como em `regras.ts`.
-- Cada área tem a sua pasta, com as mesmas divisões de `src/agenda`. O que serve a mais de uma área vai para `src/componentes`.
+- Cada área (`agenda`, `musica`, `administracao`) tem as mesmas divisões. O que é de compromisso e serve a mais de uma vai para `src/compromissos`, e peça sem assunto vai para `src/componentes`.
+- Só `dados/fonte.ts` busca ou grava dados. Hoje fala com o banco de mentira de `src/banco/local.ts`, e na etapa do login passa para o Supabase sem mudar as telas.
 - Antes de criar uma peça, procure em `src/componentes`. Se um bloco de classes aparecer duas vezes, vira componente.
 - Endereço de página só em `src/enderecos.ts`. Janela com endereço próprio usa `LinkDeJanela`.
+- Ação que vai ao banco usa `useAcao`. Tela com o que salvar usa `useMudancasNaoSalvas` e `JanelaDeSaida`.
 - Movimento só pelas classes `animate-*` de `src/estilos/movimento.css`, que respeitam quem pede menos movimento.
 
 ## Banco
@@ -51,6 +54,7 @@ Responda e escreva em português do Brasil, em frases simples.
 - Toda permissão nova ganha teste em `supabase/testes/permissoes.test.ts` para visitante, usuário comum, música e admin.
 - Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
 - Intercessão é vermelha e pública, como a Missa. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
+- A Música só grava pela função `salvar_musica`, que salva tudo ou nada e recusa versão velha.
 - Função com `security definer` leva `set search_path = ''`.
 
 ## Trabalho

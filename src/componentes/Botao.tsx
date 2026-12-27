@@ -59,6 +59,9 @@ export function Botao({
   );
 }
 
+/** Para links de fora: a tela continua aberta, com o que a pessoa estava fazendo. */
+export const NOVA_ABA = { target: '_blank', rel: 'noreferrer' };
+
 /** Link com cara de botão, para quando a ação é ir a outra página. */
 export function LinkBotao({
   children,
@@ -67,10 +70,12 @@ export function LinkBotao({
   icone,
   larguraTotal = false,
   para,
-}: Aparencia & { para: string }) {
+  novaAba = false,
+}: Aparencia & { para: string; novaAba?: boolean }) {
   return (
     <Link
       to={para}
+      {...(novaAba && NOVA_ABA)}
       className={`${BASE} ${VARIANTES[variante].replace('enabled:', '')} ${TAMANHOS[tamanho]} ${larguraTotal ? 'w-full' : ''}`}
     >
       {icone && <Icone nome={icone} />}

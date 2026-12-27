@@ -126,3 +126,10 @@ export function formatarHora(hora: string): string {
 export function formatarPeriodo(inicio: string, fim: string | null): string {
   return fim === null ? formatarHora(inicio) : `${formatarHora(inicio)} às ${formatarHora(fim)}`;
 }
+
+/** Um momento do banco vira "às 20h14" se foi hoje, ou "em 26/12, às 20h14". */
+export function formatarMomento(momento: string, agora: Date = new Date()): string {
+  const [data = '', hora = ''] = agoraEmBrasilia(new Date(momento)).split('T');
+  const horario = `às ${formatarHora(hora)}`;
+  return data === hojeEmBrasilia(agora) ? horario : `em ${diaEMes(data)}, ${horario}`;
+}

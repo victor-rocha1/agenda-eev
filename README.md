@@ -15,7 +15,11 @@ npm run dev
 
 O site abre em http://localhost:5173. A página http://localhost:5173/conferencia mostra todos os componentes e só existe no ambiente local.
 
-Por enquanto a agenda usa os dados de exemplo de `src/agenda/dados/exemplos.ts`, contados a partir de hoje.
+### Antes do login e do Supabase
+
+Por enquanto o site usa os dados de exemplo de `src/banco/exemplos.ts`, contados a partir de hoje. O que você cadastra fica guardado só no seu navegador, e "Recomeçar os exemplos", no rodapé, volta ao começo.
+
+No mesmo rodapé, "Ver como" troca de pessoa sem senha: Visitante, Membro, Músico ou Admin. O site abre como Admin, com tudo liberado. Cada aba guarda a sua pessoa, então duas abas servem para testar duas pessoas ao mesmo tempo. O rodapé não existe na versão publicada.
 
 ## Comandos
 
@@ -52,23 +56,24 @@ O primeiro admin é liberado do mesmo jeito. O banco recusa trocar o papel ou ap
 
 O caminho de uma tela é sempre o mesmo: `App.tsx` escolhe a página, a página monta as seções, o controlador guarda o estado, e as seções só mostram o que recebem.
 
-| Pasta                      | O que tem                                                      |
-| -------------------------- | -------------------------------------------------------------- |
-| `src/App.tsx`              | Os endereços do site e a página de cada um                     |
-| `src/paginas`              | Páginas. Cada uma só junta seções e janelas                    |
-| `src/agenda/secoes`        | Partes da página da agenda: topo, ações, lista e calendário    |
-| `src/agenda/janelas`       | Detalhe do compromisso e resumo                                |
-| `src/agenda/controladores` | Estado e ações da agenda, sem nada de visual                   |
-| `src/agenda/componentes`   | Peças usadas só na agenda                                      |
-| `src/agenda/dados`         | De onde vêm os compromissos                                    |
-| `src/agenda/regras.ts`     | Ordem, próximo compromisso, meses e dias do calendário         |
-| `src/componentes`          | Peças de todo o site: botões, campos, cartões, avisos e janela |
-| `src/whatsapp`             | Textos e cópia para o WhatsApp                                 |
-| `src/datas`                | Regra única de datas e horários de Brasília                    |
-| `src/estilos`              | Cores, textos, fontes e movimentos                             |
-| `src/tema`                 | Tema escuro e claro                                            |
-| `src/banco`                | Tipos gerados a partir do banco                                |
-| `src/conferencia`          | Página local para conferir os componentes                      |
-| `ferramentas`              | Checagens da montagem                                          |
-| `supabase`                 | Migrações, dados de exemplo e testes do banco                  |
-| `docs/requisitos`          | Cópia dos requisitos e das histórias que estão no Notion       |
+| Pasta               | O que tem                                                          |
+| ------------------- | ------------------------------------------------------------------ |
+| `src/App.tsx`       | Os endereços do site e a página de cada um                         |
+| `src/paginas`       | Páginas. Cada uma só junta seções e janelas                        |
+| `src/agenda`        | Agenda pública: topo, lista e calendário                           |
+| `src/musica`        | Equipe de Música: lista, escala, repertório e cifra                |
+| `src/administracao` | Lista com filtros, cadastro, edição, cancelamento e exclusão       |
+| `src/compromissos`  | O que as três áreas usam: tipos, ordem, quem vê, cartões e detalhe |
+| `src/sessao`        | Quem está usando o site, o menu de cada papel e o perfil de teste  |
+| `src/componentes`   | Peças de todo o site: botões, campos, avisos e janelas             |
+| `src/whatsapp`      | Textos e cópia para o WhatsApp                                     |
+| `src/datas`         | Regra única de datas e horários de Brasília                        |
+| `src/estilos`       | Cores, textos, fontes e movimentos                                 |
+| `src/tema`          | Tema escuro e claro                                                |
+| `src/banco`         | Tipos gerados a partir do banco e os dados de exemplo              |
+| `src/conferencia`   | Página local para conferir os componentes                          |
+| `ferramentas`       | Checagens da montagem                                              |
+| `supabase`          | Migrações, dados de exemplo e testes do banco                      |
+| `docs/requisitos`   | Cópia dos requisitos e das histórias que estão no Notion           |
+
+Dentro de cada área, as divisões são as mesmas: `secoes` (partes da página), `janelas`, `componentes` (peças só dali), `controladores` (estado e ações, sem nada de visual), `dados/fonte.ts` (de onde vêm os dados) e as regras em arquivos soltos, com teste.

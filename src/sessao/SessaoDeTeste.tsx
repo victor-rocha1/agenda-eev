@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { recomecarBanco } from '../banco/local';
-import type { Pessoa } from './papel';
+import { guardarPerfil, lerPerfil, PERFIS } from './perfis-de-teste';
 import { ContextoDaSessao } from './sessao';
 
 /*
@@ -8,19 +8,10 @@ import { ContextoDaSessao } from './sessao';
  * para dar para usar a Música e a Administração. Não vai para a versão publicada.
  */
 
-const CHAVE = 'agenda-eev:perfil';
-
-const PERFIS: Record<string, Pessoa | null> = {
-  Visitante: null,
-  Membro: { nome: 'João', papel: null },
-  Músico: { nome: 'Ana', papel: 'eev02' },
-  Admin: { nome: 'Victor', papel: 'eevadm' },
-};
-
 export function SessaoDeTeste({ children }: { children: ReactNode }) {
-  const [perfil, setPerfil] = useState(() => localStorage.getItem(CHAVE) ?? 'Admin');
+  const [perfil, setPerfil] = useState(lerPerfil);
   const trocar = (novo: string) => {
-    localStorage.setItem(CHAVE, novo);
+    guardarPerfil(novo);
     setPerfil(novo);
   };
   const recomecar = () => {

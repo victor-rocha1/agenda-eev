@@ -1,6 +1,6 @@
 import {
   useId,
-  type InputHTMLAttributes,
+  type ComponentProps,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -32,7 +32,7 @@ export function Campo({
 }: Comum & {
   /** Desenho no fim do campo de data ou de hora, no lugar do que vem do navegador. */
   icone?: NomeDoIcone;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id'>) {
+} & Omit<ComponentProps<'input'>, 'className' | 'id'>) {
   const ids = useIds(erro ?? aviso, Boolean(erro));
   const final = carregando ? <Girando /> : icone && <Icone nome={icone} />;
   return (

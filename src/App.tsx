@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ENDERECOS } from './enderecos';
 import { PaginaDaAdministracao } from './paginas/PaginaDaAdministracao';
 import { PaginaDaAgenda } from './paginas/PaginaDaAgenda';
+import { PaginaDaMusica } from './paginas/PaginaDaMusica';
+import { PaginaDoRepertorio } from './paginas/PaginaDoRepertorio';
 import { AreaRestrita } from './sessao/AreaRestrita';
 
 // Só existe no ambiente local e não entra na versão publicada.
@@ -19,6 +21,13 @@ export function App() {
           <Route element={<AreaRestrita area="admin" />}>
             <Route path={ENDERECOS.novoNaAgenda} element={null} />
           </Route>
+        </Route>
+        <Route element={<AreaRestrita area="musica" />}>
+          <Route element={<PaginaDaMusica />}>
+            <Route path={ENDERECOS.musica} element={null} />
+            <Route path={ENDERECOS.detalheDaMusica} element={null} />
+          </Route>
+          <Route path={ENDERECOS.repertorio} element={<PaginaDoRepertorio />} />
         </Route>
         <Route element={<AreaRestrita area="admin" />}>
           <Route element={<PaginaDaAdministracao />}>

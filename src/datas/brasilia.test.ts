@@ -3,6 +3,7 @@ import {
   agoraEmBrasilia,
   formatarData,
   formatarHora,
+  formatarMomento,
   formatarPeriodo,
   jaTerminou,
   nomeDoDia,
@@ -100,6 +101,13 @@ describe('textos', () => {
     expect(formatarPeriodo('19:00', '21:00')).toBe('19h00 às 21h00');
     expect(formatarPeriodo('19:00', null)).toBe('19h00');
   });
+});
+
+it('escreve o momento do salvamento em Brasília, com o dia só quando não é hoje', () => {
+  const agora = new Date('2025-12-27T23:30:00-03:00');
+  expect(formatarMomento('2025-12-27T23:14:00Z', agora)).toBe('às 20h14');
+  // No aparelho em UTC já seria dia 27.
+  expect(formatarMomento('2025-12-27T02:14:00Z', agora)).toBe('em 26/12, às 23h14');
 });
 
 it('soma dias atravessando mês e ano', () => {

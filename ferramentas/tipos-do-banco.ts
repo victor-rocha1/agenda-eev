@@ -25,6 +25,8 @@ const TIPOS: Record<string, string> = {
   bool: 'boolean',
   int4: 'number',
   int8: 'number',
+  // O conteúdo não está descrito no banco. Quem usa confere ou dá o tipo.
+  jsonb: 'unknown',
   date: 'string',
   text: 'string',
   time: 'string',
@@ -61,12 +63,35 @@ const ENUMERADOS = `
   from pg_type t join pg_enum e on e.enumtypid = t.oid
   where t.typnamespace = 'public'::regnamespace group by t.typname order by t.typname`;
 
+/* "colunas" são as de "returns table". Sem elas, a função devolve um valor só. */
 const FUNCOES = `
-  select p.proname as nome, t.typname as retorno, p.pronargs as argumentos
+  with campos as (
+    select p.oid, coalesce(p.proargmodes[i], 'i') as modo, i, p.proargnames[i] as nome, t.typname as tipo
+    from pg_proc p,
+      unnest(coalesce(p.proallargtypes, p.proargtypes::oid[])) with ordinality a (tipo, i),
+      pg_type t
+    where t.oid = a.tipo
+  )
+  select p.proname as nome, t.typname as retorno,
+    (select coalesce(json_agg(json_build_object('nome', c.nome, 'tipo', c.tipo) order by c.i), '[]')
+      from campos c where c.oid = p.oid and c.modo = 'i') as argumentos,
+    (select coalesce(json_agg(json_build_object('nome', c.nome, 'tipo', c.tipo) order by c.i), '[]')
+      from campos c where c.oid = p.oid and c.modo = 't') as colunas
   from pg_proc p join pg_type t on t.oid = p.prorettype
   where p.pronamespace = 'public'::regnamespace and t.typname <> 'trigger'
     and has_function_privilege('authenticated', p.oid, 'execute')
   order by p.proname`;
+
+interface Funcao {
+  nome: string;
+  retorno: string;
+  argumentos: Campo[];
+  colunas: Campo[];
+}
+interface Campo {
+  nome: string;
+  tipo: string;
+}
 
 function tipoDoTypeScript(nome: string, enumerado = false): string {
   if (enumerado) return `Database['public']['Enums']['${nome}']`;
@@ -101,19 +126,19 @@ function descreverTabela(colunas: Coluna[], ligacoes: Ligacao[]): string {
   return objeto([...partes, `Relationships: [${relacoes.join(', ')}]`]);
 }
 
+function descreverFuncao({ retorno, argumentos, colunas }: Funcao): string {
+  const campos = (lista: Campo[]) =>
+    objeto(lista.map(({ nome, tipo }) => `${nome}: ${tipoDoTypeScript(tipo)}`));
+  const args = argumentos.length ? campos(argumentos) : 'never';
+  return `{ Args: ${args}; Returns: ${colunas.length ? `${campos(colunas)}[]` : tipoDoTypeScript(retorno)} }`;
+}
+
 /** Descreve o banco no formato que o cliente do Supabase espera. */
 export async function gerarTipos(banco: PGlite, destino: string): Promise<string> {
   const colunas = (await banco.query<Coluna>(COLUNAS)).rows;
   const ligacoes = (await banco.query<Ligacao>(LIGACOES)).rows;
   const enumerados = (await banco.query<{ nome: string; valores: string[] }>(ENUMERADOS)).rows;
-  const funcoes = (
-    await banco.query<{ nome: string; retorno: string; argumentos: number }>(FUNCOES)
-  ).rows;
-
-  const comArgumentos = funcoes.find((funcao) => funcao.argumentos > 0);
-  if (comArgumentos) {
-    throw new Error(`Falta ensinar o gerador a descrever os argumentos de ${comArgumentos.nome}.`);
-  }
+  const funcoes = (await banco.query<Funcao>(FUNCOES)).rows;
 
   const descrever = (visao: boolean) => {
     const nomes = new Set(colunas.filter((c) => c.visao === visao).map((c) => c.tabela));
@@ -134,7 +159,7 @@ export async function gerarTipos(banco: PGlite, destino: string): Promise<string
       public: {
         Tables: ${descrever(false)};
         Views: ${descrever(true)};
-        Functions: ${objeto(funcoes.map((f) => `${f.nome}: { Args: never; Returns: ${tipoDoTypeScript(f.retorno)} }`))};
+        Functions: ${objeto(funcoes.map((f) => `${f.nome}: ${descreverFuncao(f)}`))};
         Enums: ${objeto(enumerados.map((e) => `${e.nome}: ${e.valores.map((v) => `'${v}'`).join(' | ')}`))};
         CompositeTypes: Record<never, never>;
       };

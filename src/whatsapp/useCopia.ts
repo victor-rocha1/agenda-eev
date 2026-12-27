@@ -4,7 +4,8 @@ import { flushSync } from 'react-dom';
 function selecionar(elemento: HTMLElement | null) {
   if (!elemento) return;
   elemento.focus();
-  window.getSelection()?.selectAllChildren(elemento);
+  if (elemento instanceof HTMLInputElement) elemento.select();
+  else window.getSelection()?.selectAllChildren(elemento);
 }
 
 /**
@@ -14,16 +15,20 @@ function selecionar(elemento: HTMLElement | null) {
 export function useCopia(texto: string | null, previa: RefObject<HTMLElement | null>) {
   const [situacao, setSituacao] = useState<'parado' | 'copiado' | 'bloqueado'>('parado');
 
-  const copiar = async () => {
-    if (texto === null) return;
+  /** Devolve se copiou. */
+  const copiar = async (): Promise<boolean> => {
+    if (texto === null) return false;
     try {
       await navigator.clipboard.writeText(texto);
       setSituacao('copiado');
+      return true;
     } catch {
       // A prévia pode só aparecer agora, então a tela precisa ser atualizada antes de selecionar.
       flushSync(() => setSituacao('bloqueado'));
       selecionar(previa.current);
-      if (document.execCommand('copy')) setSituacao('copiado');
+      const copiou = document.execCommand('copy');
+      if (copiou) setSituacao('copiado');
+      return copiou;
     }
   };
 

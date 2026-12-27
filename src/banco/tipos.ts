@@ -281,6 +281,11 @@ export interface Database {
     Functions: {
       eh_admin: { Args: never; Returns: boolean };
       eh_musico: { Args: never; Returns: boolean };
+      listar_musicos: { Args: never; Returns: { id: string; nome: string }[] };
+      salvar_musica: {
+        Args: { p_compromisso: string; p_versao: number; p_dados: unknown };
+        Returns: unknown;
+      };
     };
     Enums: {
       modelo_de_repertorio: 'missa' | 'noite_louvor';
