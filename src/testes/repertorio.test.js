@@ -4,6 +4,7 @@ import {
   adicionarBloco,
   adicionarNome,
   encurtarLink,
+  estaNaEscala,
   guardarMusica,
   lerLink,
   lerMusicaDigitada,
@@ -11,6 +12,7 @@ import {
   moverMusica,
   paraSalvar,
   pular,
+  quemEstaNasEscalas,
   removerMusica,
   saoIguais,
   sugerir,
@@ -211,5 +213,35 @@ describe('músicas', () => {
     expect(lerMusicaDigitada('Kyrie', 'errado')).toMatchObject({
       erros: { link: expect.any(String) },
     });
+  });
+});
+
+describe('filtro da escala', () => {
+  const escalas = [
+    [
+      { usuario_id: '1', nome: 'Ana' },
+      { usuario_id: null, nome: 'Zeca' },
+    ],
+    [
+      { usuario_id: null, nome: ' zeca ' },
+      // Digitado antes de o João ter conta.
+      { usuario_id: null, nome: 'joao pedro' },
+      // Já saiu da equipe, mas continua nas escalas antigas.
+      { usuario_id: '9', nome: 'Bia' },
+    ],
+  ];
+  const quem = quemEstaNasEscalas(escalas, MUSICOS);
+  const valorDe = (nome) => quem.find((pessoa) => pessoa.nome === nome).valor;
+  const onde = (valor) => escalas.map((escala) => estaNaEscala(escala, valor, MUSICOS));
+
+  it('junta quem é da equipe e quem só aparece nas escalas, em ordem e sem repetir', () => {
+    expect(quem.map(({ nome }) => nome)).toEqual(['Ana', 'Bia', 'João Pedro', 'Zeca']);
+  });
+
+  it('acha cada um nas escalas dele, com ou sem conta', () => {
+    expect(onde(valorDe('Ana'))).toEqual([true, false]);
+    expect(onde(valorDe('Bia'))).toEqual([false, true]);
+    expect(onde(valorDe('João Pedro'))).toEqual([false, true]);
+    expect(onde(valorDe('Zeca'))).toEqual([true, true]);
   });
 });

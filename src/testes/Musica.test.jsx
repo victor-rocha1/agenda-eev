@@ -84,6 +84,57 @@ describe('lista', () => {
     expect(screen.getByText('Nenhum compromisso com esses filtros')).toBeTruthy();
   });
 
+  it('filtra pela escala: eu, outra pessoa ou todos', async () => {
+    mudarBanco(({ musica }) => {
+      const escala = [
+        { usuario_id: 'lucas', nome: 'Lucas' },
+        { usuario_id: null, nome: 'Zeca' },
+      ];
+      musica['missao-na-comunidade'] = { ...musica.missa, escala };
+    });
+    const { usuario } = abrir('/musica', ana);
+    await screen.findByText('Missa da Juventude');
+    const lista = screen.getByRole('combobox', { name: 'Quem está na escala' });
+    const opcoes = within(lista).getAllByRole('option');
+    expect(opcoes.map(({ textContent }) => textContent)).toEqual([
+      'Todos',
+      'Eu',
+      'Lucas',
+      'Maria',
+      'Pedro',
+      'Victor',
+      'Zeca',
+    ]);
+    const titulos = () => screen.queryAllByRole('listitem').map((item) => item.textContent);
+    await usuario.selectOptions(lista, 'Eu');
+    expect(titulos()).toHaveLength(2);
+    expect(titulos().join()).not.toContain('Missão');
+    await usuario.selectOptions(lista, 'Zeca');
+    expect(titulos()).toHaveLength(1);
+    expect(titulos()[0]).toContain('Missão na Comunidade');
+    await usuario.selectOptions(lista, 'Maria');
+    expect(screen.getByText('Nenhum compromisso com esses filtros')).toBeTruthy();
+    await usuario.selectOptions(lista, 'Todos');
+    expect(titulos().length).toBeGreaterThan(5);
+  });
+
+  it('o filtro da escala vale junto com os outros e fica no endereço', async () => {
+    const { usuario } = abrir('/musica?escala=eu&tipo=missa', ana);
+    await screen.findByText('Missa 27/12');
+    expect(itens()).toHaveLength(1);
+    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Período' }), 'anteriores');
+    expect(screen.getByText('Nenhum compromisso com esses filtros')).toBeTruthy();
+  });
+
+  it('um nome que não existe mais no endereço vale como Todos', async () => {
+    abrir('/musica?escala=ninguem', ana);
+    await screen.findByText('Missa da Juventude');
+    expect(screen.getByRole('combobox', { name: 'Quem está na escala' })).toHaveProperty(
+      'value',
+      'todos',
+    );
+  });
+
   it('ensaio abre só o detalhe, e a volta mantém o filtro', async () => {
     const { usuario } = abrir('/musica?tipo=ensaio', ana);
     await usuario.click(await screen.findByRole('link', { name: /Ensaio Geral/ }));

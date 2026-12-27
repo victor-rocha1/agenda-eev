@@ -3,20 +3,31 @@ import { lerPessoa } from './pessoaDeTeste';
 import { pessoaPode } from '../utils/acessos';
 import { ehDaMusica, temRepertorio } from '../utils/compromissos';
 
-/** Os compromissos que envolvem a equipe de música. */
+/** Os compromissos que envolvem a equipe de música, cada um com a sua escala, e quem é da equipe. */
 export async function lerCompromissosDaMusica() {
-  return lerBanco().compromissos.filter(ehDaMusica);
+  const { compromissos, musica, ...acessos } = lerBanco();
+  return {
+    musicos: listarMusicos(acessos),
+    compromissos: compromissos.filter(ehDaMusica).map((compromisso) => ({
+      ...compromisso,
+      escala: (temRepertorio(compromisso.tipo) && musica[compromisso.id]?.escala) || [],
+    })),
+  };
+}
+
+/** Quem pode ver a Música. */
+function listarMusicos({ pessoas, permissoes }) {
+  return pessoas
+    .filter((pessoa) => pessoaPode(pessoa, permissoes, 'ver_musica'))
+    .map(({ id, nome }) => ({ id, nome }));
 }
 
 /** Devolve null quando o compromisso não existe ou não tem escala e repertório. */
 export async function lerMusica(id) {
-  const { compromissos, musica, pessoas, permissoes } = lerBanco();
+  const { compromissos, musica, ...acessos } = lerBanco();
   const compromisso = compromissos.find((c) => c.id === id && temRepertorio(c.tipo));
   if (!compromisso) return null;
-  const musicos = pessoas
-    .filter((pessoa) => pessoaPode(pessoa, permissoes, 'ver_musica'))
-    .map((pessoa) => ({ id: pessoa.id, nome: pessoa.nome }));
-  return { compromisso, salva: musica[id] ?? null, musicos };
+  return { compromisso, salva: musica[id] ?? null, musicos: listarMusicos(acessos) };
 }
 
 /**

@@ -103,6 +103,28 @@ export function sugerir(musicos, escala, digitado) {
   );
 }
 
+/* Quem não tem conta é achado pelo nome. Quem criou a conta depois é a mesma pessoa. */
+const valorNaEscala = ({ usuario_id, nome }, musicos) =>
+  usuario_id ??
+  musicos.find((musico) => simplificar(musico.nome) === simplificar(nome))?.id ??
+  simplificar(nome);
+
+export function estaNaEscala(escala, valor, musicos) {
+  return escala.some((item) => valorNaEscala(item, musicos) === valor);
+}
+
+/** Uma opção para cada músico e para cada nome que só aparece nas escalas, em ordem alfabética. */
+export function quemEstaNasEscalas(escalas, musicos) {
+  const nomes = new Map(musicos.map(({ id, nome }) => [id, nome]));
+  for (const item of escalas.flat()) {
+    const valor = valorNaEscala(item, musicos);
+    if (!nomes.has(valor)) nomes.set(valor, item.nome);
+  }
+  return [...nomes]
+    .map(([valor, nome]) => ({ valor, nome }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
 /* Blocos */
 
 export const temMusicas = (blocos) => blocos.some(({ musicas }) => musicas.length > 0);
