@@ -51,10 +51,10 @@ export const PERMISSOES = [
 
 /** Pessoas de mentira, as mesmas do Figma. Saem quando o login com Google entrar. */
 export const PESSOAS = [
-  { id: 'victor', nome: 'Victor', email: 'victor@exemplo.com', papel: 'eevadm' },
-  { id: 'maria', nome: 'Maria', email: 'maria@exemplo.com', papel: 'eevadm' },
-  { id: 'ana', nome: 'Ana', email: 'ana@exemplo.com', papel: 'eev02' },
-  { id: 'lucas', nome: 'Lucas', email: 'lucas@exemplo.com', papel: 'eev02' },
-  { id: 'pedro', nome: 'Pedro', email: 'pedro@exemplo.com', papel: 'eev02' },
-  { id: 'joao', nome: 'João', email: 'joao@exemplo.com', papel: null },
+  { id: 'victor', nome: 'Victor', email: 'victor@exemplo.com', papeis: ['eev02', 'eevadm'] },
+  { id: 'maria', nome: 'Maria', email: 'maria@exemplo.com', papeis: ['eevadm'] },
+  { id: 'ana', nome: 'Ana', email: 'ana@exemplo.com', papeis: ['eev02'] },
+  { id: 'lucas', nome: 'Lucas', email: 'lucas@exemplo.com', papeis: ['eev02'] },
+  { id: 'pedro', nome: 'Pedro', email: 'pedro@exemplo.com', papeis: ['eev02'] },
+  { id: 'joao', nome: 'João', email: 'joao@exemplo.com', papeis: [] },
 ];

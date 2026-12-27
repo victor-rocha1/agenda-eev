@@ -103,9 +103,16 @@ function SecaoDosDados({ pessoa, controlador }) {
           <p className="break-words">{pessoa.email}</p>
         </Informacao>
         <Informacao titulo="Acesso">
-          <p className="my-1 w-fit rounded-tag bg-texto-principal px-2 py-1 tipo-badge text-texto-invertido">
-            {pessoa.nome_do_papel}
-          </p>
+          <div className="my-1 flex flex-wrap gap-2">
+            {pessoa.acessos.map((acesso) => (
+              <span
+                key={acesso}
+                className="rounded-tag bg-texto-principal px-2 py-1 tipo-badge text-texto-invertido"
+              >
+                {acesso}
+              </span>
+            ))}
+          </div>
         </Informacao>
         {controlador.erroAoSalvar && <ErrorText>{controlador.erroAoSalvar}</ErrorText>}
         <Button type="submit" larguraTotal carregando={controlador.salvando}>

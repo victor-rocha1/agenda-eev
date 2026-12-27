@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import Button from '../../components/Button/Button';
-import { RadioGroup } from '../../components/Choice/Choice';
+import { CheckboxGroup } from '../../components/Choice/Choice';
 import { ErrorText } from '../../components/Message/Message';
 import Modal from '../../components/Modal/Modal';
-import { mudarPapel } from '../../../data/acessos';
-import { codigoDoPapel } from '../../../utils/acessos';
+import { mudarPapeis } from '../../../data/acessos';
 import { useAcao } from '../../../utils/hooks';
 
 export default function MudarAcesso({ pessoa, papeis, aoSalvar, aoFechar }) {
-  const [papel, setPapel] = useState(codigoDoPapel(pessoa.papel));
+  const [marcados, setMarcados] = useState(pessoa.papeis);
+  const outros = papeis.filter(({ codigo }) => codigo !== 'membro');
   const [recusa, setRecusa] = useState();
   const envio = useAcao('Não foi possível salvar. Confira a internet e tente de novo.');
 
   const salvar = () =>
     envio.executar(async () => {
-      if ((await mudarPapel(pessoa.id, papel)) === 'unico-lider') {
+      if ((await mudarPapeis(pessoa.id, marcados)) === 'unico-lider') {
         setRecusa('A agenda precisa de pelo menos uma pessoa na Liderança.');
         return;
       }
@@ -27,17 +27,18 @@ export default function MudarAcesso({ pessoa, papeis, aoSalvar, aoFechar }) {
       <p className="break-words text-texto-secundario">
         {pessoa.nome}, {pessoa.email}
       </p>
-      <RadioGroup
+      <CheckboxGroup
         rotulo="Acesso"
-        opcoes={papeis.map(({ codigo, nome, explicacao }) => ({
+        explicacao="Todo mundo que entra é Membro. Marque o que esta pessoa também é."
+        opcoes={outros.map(({ codigo, nome, explicacao }) => ({
           valor: codigo,
           rotulo: nome,
           explicacao,
         }))}
-        valor={papel}
+        valores={marcados}
         erro={recusa}
-        aoMudar={(novo) => {
-          setPapel(novo);
+        aoMudar={(novos) => {
+          setMarcados(novos);
           setRecusa(undefined);
         }}
       />

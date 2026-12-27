@@ -71,11 +71,7 @@ export function Checkbox({ rotulo, marcado, aoMudar, soCaixa = false, disabled =
         onChange={(evento) => aoMudar(evento.target.checked)}
         className={CONTROLE}
       />
-      <span
-        className={`flex size-6 items-center justify-center rounded-tag border transition duration-200 ${FOCO} ${marcado ? 'border-texto-principal bg-texto-principal text-texto-invertido' : 'border-borda-controle bg-fundo-base text-transparent'}`}
-      >
-        <Icon nome="check" />
-      </span>
+      <Caixa marcada={marcado} className={FOCO} />
       <span className={soCaixa ? 'sr-only' : 'tipo-rotulo'}>{rotulo}</span>
     </label>
   );
@@ -113,7 +109,34 @@ export function Switch({ rotulo, explicacao, marcado, aoMudar }) {
 }
 
 /** Uma escolha entre poucas, cada uma com a sua explicação. */
-export function RadioGroup({ rotulo, opcoes, valor, erro, aoMudar }) {
+export function RadioGroup({ valor, aoMudar, ...grupo }) {
+  return (
+    <CardGroup
+      {...grupo}
+      tipo="radio"
+      estaMarcada={(opcao) => opcao === valor}
+      aoTocar={(opcao) => aoMudar(opcao)}
+    />
+  );
+}
+
+/** Dá para marcar mais de uma, ou nenhuma. "aoMudar" recebe a lista inteira, na ordem das opções. */
+export function CheckboxGroup({ valores, aoMudar, ...grupo }) {
+  const trocar = (tocada) =>
+    grupo.opcoes
+      .map(({ valor }) => valor)
+      .filter((valor) => valores.includes(valor) !== (valor === tocada));
+  return (
+    <CardGroup
+      {...grupo}
+      tipo="checkbox"
+      estaMarcada={(opcao) => valores.includes(opcao)}
+      aoTocar={(opcao) => aoMudar(trocar(opcao))}
+    />
+  );
+}
+
+function CardGroup({ rotulo, explicacao, opcoes, erro, tipo, estaMarcada, aoTocar }) {
   const id = useId();
   return (
     <fieldset
@@ -121,28 +144,23 @@ export function RadioGroup({ rotulo, opcoes, valor, erro, aoMudar }) {
       className="animate-entrar flex flex-col gap-2"
     >
       <legend className="mb-2 tipo-rotulo">{rotulo}</legend>
+      {explicacao && <p className="mb-1 tipo-apoio text-texto-secundario">{explicacao}</p>}
       {opcoes.map((opcao) => {
-        const marcada = opcao.valor === valor;
+        const marcada = estaMarcada(opcao.valor);
         return (
           <label
             key={opcao.rotulo}
             className={`relative flex cursor-pointer gap-3 rounded-grupo border bg-fundo-base px-3.5 py-3 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-texto-principal ${marcada ? 'border-texto-principal' : erro ? 'border-estado-erro' : 'border-borda-controle'}`}
           >
             <input
-              type="radio"
+              type={tipo}
               name={id}
               checked={marcada}
               data-invalido={erro ? true : undefined}
-              onChange={() => aoMudar(opcao.valor)}
+              onChange={() => aoTocar(opcao.valor)}
               className={CONTROLE}
             />
-            <span
-              className={`flex size-6 shrink-0 items-center justify-center rounded-full border ${marcada ? 'border-texto-principal' : 'border-borda-controle'}`}
-            >
-              <span
-                className={`size-3 rounded-full bg-texto-principal transition-transform duration-200 ${marcada ? '' : 'scale-0'}`}
-              />
-            </span>
+            {tipo === 'radio' ? <Bolinha marcada={marcada} /> : <Caixa marcada={marcada} />}
             <span className="flex flex-col gap-0.5">
               <span className="tipo-forte">{opcao.rotulo}</span>
               <span className="tipo-apoio text-texto-secundario">{opcao.explicacao}</span>
@@ -156,5 +174,27 @@ export function RadioGroup({ rotulo, opcoes, valor, erro, aoMudar }) {
         </p>
       )}
     </fieldset>
+  );
+}
+
+function Bolinha({ marcada }) {
+  return (
+    <span
+      className={`flex size-6 shrink-0 items-center justify-center rounded-full border ${marcada ? 'border-texto-principal' : 'border-borda-controle'}`}
+    >
+      <span
+        className={`size-3 rounded-full bg-texto-principal transition-transform duration-200 ${marcada ? '' : 'scale-0'}`}
+      />
+    </span>
+  );
+}
+
+function Caixa({ marcada, className = '' }) {
+  return (
+    <span
+      className={`flex size-6 shrink-0 items-center justify-center rounded-tag border transition duration-200 ${marcada ? 'border-texto-principal bg-texto-principal text-texto-invertido' : 'border-borda-controle bg-fundo-base text-transparent'} ${className}`}
+    >
+      <Icon nome="check" />
+    </span>
   );
 }

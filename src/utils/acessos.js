@@ -1,14 +1,27 @@
 import { simplificar } from './repertorio';
 
-/* No banco, Membro é o papel vazio. Nas permissões ele tem código, como os outros. */
-export const codigoDoPapel = (papel) => papel ?? 'membro';
+/*
+ * Uma pessoa pode ter vários papéis, e pode tudo o que eles podem. Membro não fica guardado nela:
+ * todo mundo que entrou é.
+ */
+
+/** Os acessos que aparecem na tela para uma pessoa. Sem nenhum papel, aparece Membro. */
+export function acessosDe({ papeis }, todos) {
+  const codigos = papeis.length > 0 ? papeis : ['membro'];
+  return todos.filter(({ codigo }) => codigos.includes(codigo));
+}
+
+export function pessoaPode({ papeis }, permissoes, funcionalidade) {
+  return ['membro', ...papeis].some((papel) => temPermissao(permissoes, papel, funcionalidade));
+}
 
 /** Acha por nome ou e-mail, sem ligar para acento nem maiúscula. */
 export function filtrarPessoas(pessoas, { busca, papel }) {
   const procurado = simplificar(busca);
   return pessoas.filter(
     (pessoa) =>
-      (papel === 'todos' || papel === codigoDoPapel(pessoa.papel)) &&
+      (papel === 'todos' ||
+        (papel === 'membro' ? pessoa.papeis.length === 0 : pessoa.papeis.includes(papel))) &&
       [pessoa.nome, pessoa.email].some((texto) => simplificar(texto).includes(procurado)),
   );
 }

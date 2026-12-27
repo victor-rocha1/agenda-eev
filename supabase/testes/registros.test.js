@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { como, criarBanco } from './banco';
+import { como, criarBanco, darPapeis } from './banco';
 
 let banco;
 let admin = '';
@@ -10,7 +10,7 @@ beforeAll(async () => {
     `insert into auth.users (email) values ('admin@exemplo.com') returning id`,
   );
   admin = rows[0]?.id ?? '';
-  await banco.query(`update usuarios set papel = 'eevadm'`);
+  await darPapeis(banco, admin, 'eevadm');
 }, 60_000);
 afterAll(() => banco.close());
 

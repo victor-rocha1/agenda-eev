@@ -15,7 +15,7 @@ Responda e escreva em português do Brasil, em frases simples.
 
 ## Regras do produto
 
-- `papel` vazio é Membro, `eev02` é Músico e `eevadm` é Liderança. A lista fica na tabela `papeis`, e o que cada um pode fazer fica em `permissoes`.
+- Uma pessoa pode ter mais de um papel e pode tudo o que eles podem: `eev02` é Músico e `eevadm` é Liderança. Todo mundo que entra é Membro, e isso não fica guardado. A lista fica na tabela `papeis`, os de cada pessoa em `usuarios_papeis`, e o que cada um pode em `permissoes`.
 - O papel e as permissões mudam na aba Acessos da Liderança. A Liderança nunca perde `gerenciar_acessos`, e a última pessoa dela é protegida pelo banco. Decisão do Victor em 27/12/2026, que muda a regra antiga do Notion.
 - A tela pergunta pela permissão (`usePode('montar_musica')`), nunca pelo papel.
 - Nenhum texto manda a pessoa pedir acesso.

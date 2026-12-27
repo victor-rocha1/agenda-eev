@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { como, criarBanco } from './banco';
+import { como, criarBanco, darPapeis } from './banco';
 
 let banco;
 const pessoas = { visitante: null, comum: '', musica: '', admin: '' };
@@ -11,16 +11,16 @@ const ids = {};
 
 beforeAll(async () => {
   banco = await criarBanco();
-  for (const [pessoa, papel] of [
-    ['comum', null],
-    ['musica', 'eev02'],
-    ['admin', 'eevadm'],
+  for (const [pessoa, papeis] of [
+    ['comum', []],
+    ['musica', ['eev02']],
+    ['admin', ['eevadm']],
   ]) {
     const { rows } = await banco.query(`insert into auth.users (email) values ($1) returning id`, [
       `${pessoa}@exemplo.com`,
     ]);
     pessoas[pessoa] = rows[0]?.id ?? '';
-    await banco.query('update usuarios set papel = $1 where id = $2', [papel, pessoas[pessoa]]);
+    await darPapeis(banco, pessoas[pessoa], ...papeis);
   }
   for (const [titulo, tipo, participantes] of [
     ['Missa', 'missa', null],
@@ -108,7 +108,7 @@ describe('toda tabela', () => {
       { proname: 'excluir_minha_conta', papel: 'authenticated' },
       { proname: 'listar_musicos', papel: 'authenticated' },
       { proname: 'meu_acesso', papel: 'authenticated' },
-      { proname: 'mudar_papel', papel: 'authenticated' },
+      { proname: 'mudar_papeis', papel: 'authenticated' },
       { proname: 'pode', papel: 'authenticated' },
       { proname: 'salvar_musica', papel: 'authenticated' },
       { proname: 'salvar_permissoes', papel: 'authenticated' },
@@ -220,12 +220,23 @@ describe('usuarios', () => {
     await expect(linhas('visitante', 'select * from usuarios')).rejects.toThrow(SEM_PERMISSAO);
   });
 
-  it('quem gerencia acessos vê o nome, o e-mail e o papel de todos', async () => {
-    expect(await linhas('admin', 'select email, papel from usuarios order by email')).toEqual([
+  it('quem gerencia acessos vê o nome, o e-mail e os papéis de todos', async () => {
+    const lista = await linhas(
+      'admin',
+      `select email, papel from usuarios left join usuarios_papeis on usuario_id = id order by email`,
+    );
+    expect(lista).toEqual([
       { email: 'admin@exemplo.com', papel: 'eevadm' },
       { email: 'comum@exemplo.com', papel: null },
       { email: 'musica@exemplo.com', papel: 'eev02' },
     ]);
+  });
+
+  it('os outros só veem os próprios papéis, e o visitante nenhum', async () => {
+    const sql = 'select papel from usuarios_papeis';
+    expect(await linhas('comum', sql)).toEqual([]);
+    expect(await linhas('musica', sql)).toEqual([{ papel: 'eev02' }]);
+    await expect(linhas('visitante', sql)).rejects.toThrow(SEM_PERMISSAO);
   });
 
   it.each(['comum', 'musica'])('%s só vê o próprio e-mail', async (pessoa) => {
@@ -239,11 +250,11 @@ describe('usuarios', () => {
     async (pessoa) => {
       expect(await mudou(pessoa, `update usuarios set nome = 'Novo'`)).toBe(1);
       for (const sql of [
-        `update usuarios set papel = 'eevadm'`,
-        'update usuarios set papel = null',
-        `update usuarios set nome = 'Novo', papel = 'eevadm'`,
+        `insert into usuarios_papeis (usuario_id, papel) select id, 'eevadm' from usuarios`,
+        `update usuarios_papeis set papel = 'eevadm'`,
+        'delete from usuarios_papeis',
         `update usuarios set email = 'x@exemplo.com'`,
-        `insert into usuarios (id, email, nome, papel) values (gen_random_uuid(), 'x', 'x', 'eevadm')`,
+        `insert into usuarios (id, email, nome) values (gen_random_uuid(), 'x', 'x')`,
         'delete from usuarios',
       ])
         await expect(mudou(pessoa, sql)).rejects.toThrow(SEM_PERMISSAO);
@@ -265,9 +276,9 @@ describe('registros', () => {
 
 describe('mudança de papel', () => {
   it('vale na consulta seguinte, sem novo login', async () => {
-    await banco.query('update usuarios set papel = null where id = $1', [pessoas.musica]);
+    await banco.query('delete from usuarios_papeis where usuario_id = $1', [pessoas.musica]);
     expect(await titulos('musica', 'compromissos')).toEqual([]);
-    await banco.query(`update usuarios set papel = 'eev02' where id = $1`, [pessoas.musica]);
+    await darPapeis(banco, pessoas.musica, 'eev02');
     expect(await titulos('musica', 'compromissos')).toHaveLength(9);
   });
 });

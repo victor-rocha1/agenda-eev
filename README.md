@@ -53,7 +53,14 @@ As migrações ficam em `supabase/migrations` e rodam em ordem, em um banco vazi
 
 Na mesma aba fica a tabela com o que cada acesso pode fazer.
 
-A primeira pessoa da Liderança é a única liberada direto no banco: no painel do Supabase, abra a tabela `usuarios`, ache a linha pelo e-mail e escreva `eevadm` em `papel`. O banco recusa tirar o acesso ou apagar a última.
+A primeira pessoa da Liderança é a única liberada direto no banco: no painel do Supabase, abra o SQL Editor e rode, com o e-mail dela:
+
+```sql
+insert into usuarios_papeis (usuario_id, papel)
+select id, 'eevadm' from usuarios where email = 'pessoa@exemplo.com';
+```
+
+O banco recusa tirar o acesso ou apagar a última.
 
 ## Publicar, voltar e fazer backup
 

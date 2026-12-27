@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it } from 'vitest';
-import { aplicarExemplos, criarBanco } from './banco';
+import { aplicarExemplos, criarBanco, darPapeis } from './banco';
 
 let banco;
 beforeAll(async () => {
@@ -33,7 +33,9 @@ const contar = async (tabela) =>
 describe('usuarios', () => {
   it('o primeiro login cria a pessoa com nome e e-mail, sem papel', async () => {
     await criarConta('ana@exemplo.com', { full_name: 'Ana Lima', papel: 'eevadm' });
-    const { rows } = await banco.query('select email, nome, papel from usuarios');
+    const { rows } = await banco.query(
+      'select email, nome, papel from usuarios left join usuarios_papeis on usuario_id = id',
+    );
     expect(rows).toEqual([{ email: 'ana@exemplo.com', nome: 'Ana Lima', papel: null }]);
   });
 
@@ -43,17 +45,20 @@ describe('usuarios', () => {
   });
 
   it.each(['admin', 'EEVADM', ''])('recusa o papel "%s"', async (papel) => {
-    await criarConta('ana@exemplo.com');
-    await expect(banco.query('update usuarios set papel = $1', [papel])).rejects.toThrow(
-      'usuarios_papel_fkey',
-    );
+    const ana = await criarConta('ana@exemplo.com');
+    await expect(darPapeis(banco, ana, papel)).rejects.toThrow('usuarios_papeis_papel_fkey');
   });
 
-  it('guarda Membro só como papel vazio', async () => {
-    await criarConta('ana@exemplo.com');
-    await expect(banco.query(`update usuarios set papel = 'membro'`)).rejects.toThrow(
-      'membro_e_vazio',
-    );
+  it('uma pessoa pode ter mais de um papel, sem repetir', async () => {
+    const ana = await criarConta('ana@exemplo.com');
+    await darPapeis(banco, ana, 'eev02', 'eevadm');
+    expect(await contar('usuarios_papeis')).toBe(2);
+    await expect(darPapeis(banco, ana, 'eev02')).rejects.toThrow('usuarios_papeis_pkey');
+  });
+
+  it('não guarda Membro, porque todo mundo é', async () => {
+    const ana = await criarConta('ana@exemplo.com');
+    await expect(darPapeis(banco, ana, 'membro')).rejects.toThrow('todos_sao_membros');
   });
 
   it('recusa nome vazio', async () => {
@@ -66,36 +71,39 @@ describe('último admin', () => {
   const ERRO = 'A última pessoa da liderança não pode perder o acesso nem ser apagada.';
 
   it.each([
-    ['esvaziar o papel', 'update usuarios set papel = null'],
-    ['trocar para música', `update usuarios set papel = 'eev02'`],
+    ['tirar o papel', `delete from usuarios_papeis where papel = 'eevadm'`],
+    ['trocar para música', `update usuarios_papeis set papel = 'eev02'`],
     ['apagar a linha', 'delete from usuarios'],
     ['apagar o login', 'delete from auth.users'],
   ])('recusa %s', async (_acao, sql) => {
-    await criarConta('ana@exemplo.com');
-    await banco.query(`update usuarios set papel = 'eevadm'`);
+    await darPapeis(banco, await criarConta('ana@exemplo.com'), 'eevadm');
     await expect(banco.query(sql)).rejects.toThrow(ERRO);
   });
 
   it('recusa tirar todos os admins de uma vez', async () => {
-    await criarConta('ana@exemplo.com');
-    await criarConta('beto@exemplo.com');
-    await banco.query(`update usuarios set papel = 'eevadm'`);
-    await expect(banco.query('update usuarios set papel = null')).rejects.toThrow(ERRO);
+    await darPapeis(banco, await criarConta('ana@exemplo.com'), 'eevadm');
+    await darPapeis(banco, await criarConta('beto@exemplo.com'), 'eevadm');
+    await expect(banco.query('delete from usuarios_papeis')).rejects.toThrow(ERRO);
+  });
+
+  it('deixa tirar outro papel do último admin', async () => {
+    await darPapeis(banco, await criarConta('ana@exemplo.com'), 'eevadm', 'eev02');
+    await banco.query(`delete from usuarios_papeis where papel = 'eev02'`);
+    expect(await contar('usuarios_papeis')).toBe(1);
   });
 
   it('com outro admin, deixa trocar o papel e apagar', async () => {
     const ana = await criarConta('ana@exemplo.com');
     const beto = await criarConta('beto@exemplo.com');
-    await criarConta('caio@exemplo.com');
-    await banco.query(`update usuarios set papel = 'eevadm'`);
-    await banco.query('update usuarios set papel = null where id = $1', [ana]);
+    const caio = await criarConta('caio@exemplo.com');
+    for (const pessoa of [ana, beto, caio]) await darPapeis(banco, pessoa, 'eevadm');
+    await banco.query('delete from usuarios_papeis where usuario_id = $1', [ana]);
     await banco.query('delete from auth.users where id = $1', [beto]);
     expect(await contar('usuarios')).toBe(2);
   });
 
   it('não atrapalha mudar o nome do último admin', async () => {
-    await criarConta('ana@exemplo.com');
-    await banco.query(`update usuarios set papel = 'eevadm'`);
+    await darPapeis(banco, await criarConta('ana@exemplo.com'), 'eevadm');
     await expect(banco.query(`update usuarios set nome = 'Ana'`)).resolves.toBeDefined();
   });
 });

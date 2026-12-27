@@ -11,7 +11,12 @@ const CHAVE = 'agenda-eev:calendario-2027';
 
 export function lerBanco() {
   const guardado = localStorage.getItem(CHAVE);
-  if (guardado) return { ...comecoDosAcessos(), ...JSON.parse(guardado) };
+  if (guardado) {
+    const banco = { ...comecoDosAcessos(), ...JSON.parse(guardado) };
+    // Quem já usava antes tem um papel só guardado no navegador.
+    for (const pessoa of banco.pessoas) pessoa.papeis ??= pessoa.papel ? [pessoa.papel] : [];
+    return banco;
+  }
   return { ...comecoDosAcessos(), compromissos: calendarioDe2027(), musica: {} };
 }
 

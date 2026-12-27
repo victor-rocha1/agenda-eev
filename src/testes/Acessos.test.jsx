@@ -16,7 +16,7 @@ afterEach(() => {
 
 const janela = async (nome) => within(await screen.findByRole('dialog', { name: nome }));
 const linha = (nome) => within(screen.getByRole('row', { name: new RegExp(nome) }));
-const papelDe = (id) => lerBanco().pessoas.find((pessoa) => pessoa.id === id).papel;
+const papeisDe = (id) => lerBanco().pessoas.find((pessoa) => pessoa.id === id).papeis;
 const caixa = (acesso, permissao) =>
   screen.getByRole('checkbox', { name: `${acesso}: ${permissao}` });
 
@@ -84,24 +84,36 @@ describe('pessoas', () => {
     await usuario.click(linha('João').getByRole('button', { name: 'Mudar acesso de João' }));
     const tela = await janela('Mudar acesso');
     expect(tela.getByText('João, joao@exemplo.com')).toBeTruthy();
-    expect(tela.getByRole('radio', { name: /Membro/ })).toHaveProperty('checked', true);
-    await usuario.click(tela.getByRole('radio', { name: /Músico/ }));
+    expect(tela.queryByRole('checkbox', { checked: true })).toBeNull();
+    await usuario.click(tela.getByRole('checkbox', { name: /Músico/ }));
     await usuario.click(tela.getByRole('button', { name: 'Salvar acesso' }));
     expect(await screen.findByText('Acesso salvo.')).toBeTruthy();
     await waitFor(() => expect(linha('João').getByText('Músico')).toBeTruthy());
-    expect(papelDe('joao')).toBe('eev02');
+    expect(papeisDe('joao')).toEqual(['eev02']);
+  });
+
+  it('uma pessoa pode ter mais de um papel', async () => {
+    const { usuario } = abrir('/lideranca/acessos', victor);
+    await screen.findByRole('row', { name: /Ana/ });
+    await usuario.click(linha('Ana').getByRole('button', { name: 'Mudar acesso de Ana' }));
+    const tela = await janela('Mudar acesso');
+    await usuario.click(tela.getByRole('checkbox', { name: /Liderança/ }));
+    await usuario.click(tela.getByRole('button', { name: 'Salvar acesso' }));
+    await waitFor(() => expect(linha('Ana').getByText('Liderança')).toBeTruthy());
+    expect(linha('Ana').getByText('Músico')).toBeTruthy();
+    expect(papeisDe('ana')).toEqual(['eev02', 'eevadm']);
   });
 
   it('não deixa a agenda sem ninguém na liderança', async () => {
-    mudarBanco(({ pessoas }) => (pessoas.find(({ id }) => id === 'maria').papel = null));
+    mudarBanco(({ pessoas }) => (pessoas.find(({ id }) => id === 'maria').papeis = []));
     const { usuario } = abrir('/lideranca/acessos', victor);
     await screen.findByRole('row', { name: /Victor/ });
     await usuario.click(linha('Victor').getByRole('button', { name: /Mudar acesso/ }));
     const tela = await janela('Mudar acesso');
-    await usuario.click(tela.getByRole('radio', { name: /Membro/ }));
+    await usuario.click(tela.getByRole('checkbox', { name: /Liderança/ }));
     await usuario.click(tela.getByRole('button', { name: 'Salvar acesso' }));
     expect(await tela.findByText(/A agenda precisa de pelo menos uma pessoa/)).toBeTruthy();
-    expect(papelDe('victor')).toBe('eevadm');
+    expect(papeisDe('victor')).toContain('eevadm');
   });
 
   it('quem tira o próprio acesso sai da área na hora', async () => {
@@ -109,7 +121,7 @@ describe('pessoas', () => {
     await screen.findByRole('row', { name: /Victor/ });
     await usuario.click(linha('Victor').getByRole('button', { name: /Mudar acesso/ }));
     const tela = await janela('Mudar acesso');
-    await usuario.click(tela.getByRole('radio', { name: /Membro/ }));
+    await usuario.click(tela.getByRole('checkbox', { name: /Liderança/ }));
     await usuario.click(tela.getByRole('button', { name: 'Salvar acesso' }));
     await waitFor(() => expect(roteador.state.location.pathname).toBe('/'));
     expect(screen.queryByRole('link', { name: 'Liderança' })).toBeNull();

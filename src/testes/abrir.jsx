@@ -15,8 +15,7 @@ export const comPermissoes = (...permissoes) => ({
   id: 'rita',
   nome: 'Rita',
   email: 'rita@exemplo.com',
-  papel: 'regente',
-  nome_do_papel: 'Regente',
+  acessos: ['Regente'],
   permissoes,
 });
 

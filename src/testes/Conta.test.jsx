@@ -65,6 +65,7 @@ describe('minha conta', () => {
   it.each([
     [joao, 'Membro'],
     [ana, 'Músico'],
+    [victor, 'Músico'],
     [victor, 'Liderança'],
   ])('tocar no nome mostra os dados de %o', async (pessoa, acesso) => {
     const { usuario } = abrir('/', pessoa);

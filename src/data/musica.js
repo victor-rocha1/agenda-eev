@@ -1,6 +1,6 @@
 import { lerBanco, mudarBanco } from './bancoLocal';
 import { lerPessoa } from './pessoaDeTeste';
-import { codigoDoPapel, temPermissao } from '../utils/acessos';
+import { pessoaPode } from '../utils/acessos';
 import { ehDaMusica, temRepertorio } from '../utils/compromissos';
 
 /** Os compromissos que envolvem a equipe de música. */
@@ -14,8 +14,8 @@ export async function lerMusica(id) {
   const compromisso = compromissos.find((c) => c.id === id && temRepertorio(c.tipo));
   if (!compromisso) return null;
   const musicos = pessoas
-    .filter(({ papel }) => temPermissao(permissoes, codigoDoPapel(papel), 'ver_musica'))
-    .map(({ id: idDaPessoa, nome }) => ({ id: idDaPessoa, nome }));
+    .filter((pessoa) => pessoaPode(pessoa, permissoes, 'ver_musica'))
+    .map((pessoa) => ({ id: pessoa.id, nome: pessoa.nome }));
   return { compromisso, salva: musica[id] ?? null, musicos };
 }
 

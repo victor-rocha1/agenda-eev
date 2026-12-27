@@ -40,3 +40,11 @@ export async function como(banco, pessoa, acao) {
     await banco.exec('rollback');
   }
 }
+
+/** Dá papéis a uma pessoa, direto na tabela. Quem não tem nenhum é Membro. */
+export async function darPapeis(banco, pessoa, ...papeis) {
+  await banco.query(
+    'insert into usuarios_papeis (usuario_id, papel) select $1, unnest($2::text[])',
+    [pessoa, papeis],
+  );
+}

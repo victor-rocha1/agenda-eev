@@ -7,21 +7,20 @@ import { SectionTitle } from '../../components/Page/Page';
 import Table, { Cell, Heading, Row } from '../../components/Table/Table';
 import { AccessTag } from '../../components/Tag/Tag';
 import { useSessao } from '../../../data/sessao';
-import { codigoDoPapel, filtrarPessoas } from '../../../utils/acessos';
+import { acessosDe, filtrarPessoas } from '../../../utils/acessos';
 
 /** Quem já entrou no site, com o acesso de cada um. "aoMudar" recebe a pessoa escolhida. */
 export default function Pessoas({ pessoas, papeis, aoMudar }) {
   const [filtros, setFiltros] = useState({ busca: '', papel: 'todos' });
   const mudar = (novos) => setFiltros((atuais) => ({ ...atuais, ...novos }));
   const { pessoa: eu } = useSessao();
-  const linhas = filtrarPessoas(pessoas, filtros).map((pessoa) => {
-    const codigo = codigoDoPapel(pessoa.papel);
-    return {
-      pessoa,
-      ehVoce: pessoa.id === eu?.id,
-      acesso: <AccessTag codigo={codigo} nome={papeis.find((p) => p.codigo === codigo).nome} />,
-    };
-  });
+  const linhas = filtrarPessoas(pessoas, filtros).map((pessoa) => ({
+    pessoa,
+    ehVoce: pessoa.id === eu?.id,
+    acessos: acessosDe(pessoa, papeis).map(({ codigo, nome }) => (
+      <AccessTag key={codigo} codigo={codigo} nome={nome} />
+    )),
+  }));
 
   return (
     <section className="flex flex-col gap-3 lg:gap-4">
@@ -68,13 +67,13 @@ export default function Pessoas({ pessoas, papeis, aoMudar }) {
 
 const Voce = () => <span className="tipo-apoio text-texto-secundario">Você</span>;
 
-function Cartao({ pessoa, ehVoce, acesso, aoMudar }) {
+function Cartao({ pessoa, ehVoce, acessos, aoMudar }) {
   return (
     <li className="animate-entrar flex items-center gap-3 rounded-card border border-borda-sutil bg-fundo-superficie p-3.5">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="min-w-0 tipo-card break-words">{pessoa.nome}</span>
-          {acesso}
+          {acessos}
           {ehVoce && <Voce />}
         </div>
         <span className="tipo-apoio break-words text-texto-secundario">{pessoa.email}</span>
@@ -106,14 +105,14 @@ function Tabela({ linhas, aoMudar }) {
         </>
       }
     >
-      {linhas.map(({ pessoa, ehVoce, acesso }) => (
+      {linhas.map(({ pessoa, ehVoce, acessos }) => (
         <Row key={pessoa.id} medidas={`${MEDIDAS} py-3`}>
           <Cell className="flex flex-wrap items-center gap-2.5">
             <span className="min-w-0 tipo-forte break-words">{pessoa.nome}</span>
             {ehVoce && <Voce />}
           </Cell>
           <Cell className="tipo-apoio text-texto-secundario">{pessoa.email}</Cell>
-          <Cell className="flex">{acesso}</Cell>
+          <Cell className="flex flex-wrap gap-2">{acessos}</Cell>
           <Cell className="flex justify-end">
             <Button
               variante="secundario"

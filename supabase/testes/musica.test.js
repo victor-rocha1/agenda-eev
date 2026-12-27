@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { como, criarBanco } from './banco';
+import { como, criarBanco, darPapeis } from './banco';
 
 let banco;
 const pessoas = { visitante: null, comum: '', ana: '', victor: '' };
@@ -27,20 +27,17 @@ const DADOS = {
 
 beforeAll(async () => {
   banco = await criarBanco();
-  for (const [pessoa, papel] of [
-    ['comum', null],
-    ['ana', 'eev02'],
-    ['victor', 'eevadm'],
+  for (const [pessoa, papeis] of [
+    ['comum', []],
+    ['ana', ['eev02']],
+    ['victor', ['eevadm']],
   ]) {
     const { rows } = await banco.query(`insert into auth.users (email) values ($1) returning id`, [
       `${pessoa}@exemplo.com`,
     ]);
     pessoas[pessoa] = rows[0]?.id ?? '';
-    await banco.query('update usuarios set papel = $1, nome = $2 where id = $3', [
-      papel,
-      pessoa,
-      pessoas[pessoa],
-    ]);
+    await banco.query('update usuarios set nome = $1 where id = $2', [pessoa, pessoas[pessoa]]);
+    await darPapeis(banco, pessoas[pessoa], ...papeis);
   }
   for (const tipo of [
     'missa',

@@ -275,12 +275,12 @@ Os acessos que uma pessoa pode ter.
 
 **Colunas**
 
-| Coluna       | Tipo    | Obrigatória | Padrão | Para que serve                                                      |
-| ------------ | ------- | ----------- | ------ | ------------------------------------------------------------------- |
-| `codigo`     | text    | Sim         |        | Usado só pelo sistema. membro é quem tem o papel vazio em usuarios. |
-| `nome`       | text    | Sim         |        | Nome que aparece na tela.                                           |
-| `explicacao` | text    | Sim         |        | Frase que ajuda a escolher o acesso.                                |
-| `ordem`      | integer | Sim         |        | Posição na tela.                                                    |
+| Coluna       | Tipo    | Obrigatória | Padrão | Para que serve                                                                                    |
+| ------------ | ------- | ----------- | ------ | ------------------------------------------------------------------------------------------------- |
+| `codigo`     | text    | Sim         |        | Usado só pelo sistema. membro é todo mundo que entrou, e por isso não aparece em usuarios_papeis. |
+| `nome`       | text    | Sim         |        | Nome que aparece na tela.                                                                         |
+| `explicacao` | text    | Sim         |        | Frase que ajuda a escolher o acesso.                                                              |
+| `ordem`      | integer | Sim         |        | Posição na tela.                                                                                  |
 
 **Chaves e regras**
 
@@ -412,24 +412,21 @@ Quem entrou com o Google. Nasce como usuário comum.
 
 **Colunas**
 
-| Coluna      | Tipo                     | Obrigatória | Padrão  | Para que serve                                                 |
-| ----------- | ------------------------ | ----------- | ------- | -------------------------------------------------------------- |
-| `id`        | uuid                     | Sim         |         | A mesma identificação da conta no login do Supabase.           |
-| `email`     | text                     | Sim         |         | E-mail da conta Google.                                        |
-| `nome`      | text                     | Sim         |         | Nome que a pessoa pode mudar em Minha conta.                   |
-| `papel`     | text                     | Não         |         | Vazio é Membro. Só muda por mudar_papel ou no painel do banco. |
-| `criado_em` | timestamp with time zone | Sim         | `now()` | Quando entrou pela primeira vez.                               |
+| Coluna      | Tipo                     | Obrigatória | Padrão  | Para que serve                                       |
+| ----------- | ------------------------ | ----------- | ------- | ---------------------------------------------------- |
+| `id`        | uuid                     | Sim         |         | A mesma identificação da conta no login do Supabase. |
+| `email`     | text                     | Sim         |         | E-mail da conta Google.                              |
+| `nome`      | text                     | Sim         |         | Nome que a pessoa pode mudar em Minha conta.         |
+| `criado_em` | timestamp with time zone | Sim         | `now()` | Quando entrou pela primeira vez.                     |
 
 **Chaves e regras**
 
-| O que é        | Nome                  | Regra                                                          |
-| -------------- | --------------------- | -------------------------------------------------------------- |
-| Chave primária | `usuarios_pkey`       | `PRIMARY KEY (id)`                                             |
-| Ligação        | `usuarios_id_fkey`    | `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE` |
-| Ligação        | `usuarios_papel_fkey` | `FOREIGN KEY (papel) REFERENCES papeis(codigo)`                |
-| Não repete     | `usuarios_email_key`  | `UNIQUE (email)`                                               |
-| Conferência    | `membro_e_vazio`      | `CHECK (papel <> 'membro'::text)`                              |
-| Conferência    | `nome_preenchido`     | `CHECK (btrim(nome) <> ''::text)`                              |
+| O que é        | Nome                 | Regra                                                          |
+| -------------- | -------------------- | -------------------------------------------------------------- |
+| Chave primária | `usuarios_pkey`      | `PRIMARY KEY (id)`                                             |
+| Ligação        | `usuarios_id_fkey`   | `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE` |
+| Não repete     | `usuarios_email_key` | `UNIQUE (email)`                                               |
+| Conferência    | `nome_preenchido`    | `CHECK (btrim(nome) <> ''::text)`                              |
 
 **O que cada um pode tentar**
 
@@ -445,6 +442,38 @@ Quem entrou com o Google. Nasce como usuário comum.
 | Cada pessoa altera a própria linha               | Quem entrou | alterar | `(id = ( SELECT auth.uid() AS uid))`                                                        | `(id = ( SELECT auth.uid() AS uid))` |
 | Lê a própria linha, ou todas se gerencia acessos | Quem entrou | ler     | `((id = ( SELECT auth.uid() AS uid)) OR ( SELECT pode('gerenciar_acessos'::text) AS pode))` |                                      |
 
+### usuarios_papeis
+
+Os papéis de cada pessoa. Quem não tem nenhum é Membro. Só muda por mudar_papeis ou no painel do banco.
+
+**Colunas**
+
+| Coluna       | Tipo | Obrigatória | Padrão | Para que serve                               |
+| ------------ | ---- | ----------- | ------ | -------------------------------------------- |
+| `usuario_id` | uuid | Sim         |        | A pessoa. Se ela sair, os papéis saem junto. |
+| `papel`      | text | Sim         |        | Um dos papéis dela.                          |
+
+**Chaves e regras**
+
+| O que é        | Nome                              | Regra                                                                |
+| -------------- | --------------------------------- | -------------------------------------------------------------------- |
+| Chave primária | `usuarios_papeis_pkey`            | `PRIMARY KEY (usuario_id, papel)`                                    |
+| Ligação        | `usuarios_papeis_papel_fkey`      | `FOREIGN KEY (papel) REFERENCES papeis(codigo)`                      |
+| Ligação        | `usuarios_papeis_usuario_id_fkey` | `FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE` |
+| Conferência    | `todos_sao_membros`               | `CHECK (papel <> 'membro'::text)`                                    |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Quem entrou | ler  |                   |
+
+**Em quais linhas vale**
+
+| Regra                                               | Quem        | Ação | Condição para ler                                                                                   | Condição para gravar |
+| --------------------------------------------------- | ----------- | ---- | --------------------------------------------------------------------------------------------------- | -------------------- |
+| Lê os próprios papéis, ou todos se gerencia acessos | Quem entrou | ler  | `((usuario_id = ( SELECT auth.uid() AS uid)) OR ( SELECT pode('gerenciar_acessos'::text) AS pode))` |                      |
+
 **Gatilhos**
 
 | Nome                    | Função                  |
@@ -459,8 +488,9 @@ Quem entrou com o Google. Nasce como usuário comum.
 | `excluir_minha_conta()`                                              | `void`                      | Quem entrou      | Do dono do banco | Apaga a conta de quem chama.                                                        |
 | `listar_musicos()`                                                   | `TABLE(id uuid, nome text)` | Quem entrou      | Do dono do banco | Nomes para sugerir na escala, sem mostrar e-mails.                                  |
 | `marcar_atualizacao()`                                               | `trigger`                   | Só o banco       | De quem chama    | Preenche atualizado_em.                                                             |
-| `meu_acesso()`                                                       | `jsonb`                     | Quem entrou      | Do dono do banco | Quem chama: nome, e-mail, acesso e permissões.                                      |
-| `mudar_papel(p_usuario uuid, p_papel text)`                          | `void`                      | Quem entrou      | Do dono do banco | Muda o acesso de uma pessoa. Só para quem gerencia acessos.                         |
+| `meu_acesso()`                                                       | `jsonb`                     | Quem entrou      | Do dono do banco | Quem chama: nome, e-mail, nomes dos acessos e permissões.                           |
+| `mudar_papeis(p_usuario uuid, p_papeis text[])`                      | `void`                      | Quem entrou      | Do dono do banco | Troca os papéis de uma pessoa. Só para quem gerencia acessos.                       |
+| `permissoes_de(p_usuario uuid)`                                      | `SETOF text`                | Só o banco       | Do dono do banco | Tudo o que uma pessoa pode, somando os papéis dela. Só para as outras funções.      |
 | `pode(p_funcionalidade text)`                                        | `boolean`                   | Quem entrou      | Do dono do banco | Diz se quem chama tem a permissão. Todas as regras usam esta função.                |
 | `proteger_acesso_da_lideranca()`                                     | `trigger`                   | Só o banco       | De quem chama    | Impede tirar da liderança a permissão de gerenciar acessos.                         |
 | `proteger_ultimo_admin()`                                            | `trigger`                   | Só o banco       | Do dono do banco | Impede que o sistema fique sem ninguém na liderança.                                |
@@ -494,3 +524,4 @@ Rodam nesta ordem, em um banco vazio.
 11. `20261227160100_horario_e_local_a_confirmar.sql`
 12. `20261227163000_missa_so_da_musica.sql`
 13. `20261227170000_acessos.sql`
+14. `20261227180000_mais_de_um_papel.sql`

@@ -1,18 +1,18 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
-import { como, criarBanco } from './banco';
+import { como, criarBanco, darPapeis } from './banco';
 
 let banco;
 beforeEach(async () => {
   banco = await criarBanco();
 });
 
-async function criarPessoa(email, papel = null) {
+async function criarPessoa(email, ...papeis) {
   const { rows } = await banco.query('insert into auth.users (email) values ($1) returning id', [
     email,
   ]);
   const id = rows[0]?.id ?? '';
-  await banco.query('update usuarios set papel = $1 where id = $2', [papel, id]);
+  await darPapeis(banco, id, ...papeis);
   return id;
 }
 
@@ -31,14 +31,17 @@ const contar = async (sql) =>
   (await banco.query(`select count(*)::int as total from ${sql}`)).rows[0]?.total;
 
 describe('excluir a própria conta', () => {
-  it.each([null, 'eev02'])('apaga só o login e a linha de quem pediu (papel %s)', async (papel) => {
-    const pessoa = await criarPessoa('sai@exemplo.com', papel);
-    await criarPessoa('fica@exemplo.com');
-    await excluirConta(pessoa);
-    const { rows } = await banco.query('select email from usuarios');
-    expect(rows).toEqual([{ email: 'fica@exemplo.com' }]);
-    expect(await contar('auth.users')).toBe(1);
-  });
+  it.each([[[]], [['eev02']]])(
+    'apaga só o login e a linha de quem pediu (papéis %j)',
+    async (papeis) => {
+      const pessoa = await criarPessoa('sai@exemplo.com', ...papeis);
+      await criarPessoa('fica@exemplo.com');
+      await excluirConta(pessoa);
+      const { rows } = await banco.query('select email from usuarios');
+      expect(rows).toEqual([{ email: 'fica@exemplo.com' }]);
+      expect(await contar('auth.users')).toBe(1);
+    },
+  );
 
   it('mantém o nome nas escalas antigas e o histórico', async () => {
     const pessoa = await criarPessoa('sai@exemplo.com', 'eev02');

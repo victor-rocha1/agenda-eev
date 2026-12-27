@@ -1,6 +1,6 @@
 import { FUNCIONALIDADES, PAPEIS } from './acessosIniciais';
 import { lerBanco, mudarBanco } from './bancoLocal';
-import { codigoDoPapel, temPermissao } from '../utils/acessos';
+import { acessosDe, pessoaPode } from '../utils/acessos';
 
 /** Pessoas, acessos e permissões. No Supabase, só quem gerencia acessos recebe todas as pessoas. */
 export async function lerAcessos() {
@@ -9,10 +9,10 @@ export async function lerAcessos() {
 }
 
 /** Responde 'unico-lider', sem mudar nada, quando a liderança ficaria vazia. */
-export async function mudarPapel(id, papel) {
+export async function mudarPapeis(id, papeis) {
   return mudarBanco(({ pessoas }) => {
-    if (papel !== 'eevadm' && ehUnicoLider(pessoas, id)) return 'unico-lider';
-    pessoas.find((pessoa) => pessoa.id === id).papel = papel === 'membro' ? null : papel;
+    if (!papeis.includes('eevadm') && ehUnicoLider(pessoas, id)) return 'unico-lider';
+    pessoas.find((pessoa) => pessoa.id === id).papeis = papeis;
     return 'salvo';
   });
 }
@@ -25,21 +25,20 @@ export async function salvarPermissoes(permissoes) {
 }
 
 export function ehUnicoLider(pessoas, id) {
-  const lideres = pessoas.filter(({ papel }) => papel === 'eevadm');
+  const lideres = pessoas.filter(({ papeis }) => papeis.includes('eevadm'));
   return lideres.length === 1 && lideres[0].id === id;
 }
 
 /** O que o site sabe de quem entrou, no formato da função meu_acesso do banco. */
-export function acessoDe({ id, nome, email, papel }, permissoes = lerBanco().permissoes) {
-  const codigo = codigoDoPapel(papel);
+export function acessoDe(pessoa, permissoes = lerBanco().permissoes) {
+  const { id, nome, email } = pessoa;
   return {
     id,
     nome,
     email,
-    papel: codigo,
-    nome_do_papel: PAPEIS.find((p) => p.codigo === codigo).nome,
-    permissoes: FUNCIONALIDADES.map((f) => f.codigo).filter((f) =>
-      temPermissao(permissoes, codigo, f),
+    acessos: acessosDe(pessoa, PAPEIS).map((papel) => papel.nome),
+    permissoes: FUNCIONALIDADES.map(({ codigo }) => codigo).filter((codigo) =>
+      pessoaPode(pessoa, permissoes, codigo),
     ),
   };
 }
