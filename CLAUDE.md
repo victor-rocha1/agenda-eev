@@ -44,7 +44,8 @@ Responda e escreva em português do Brasil, em frases simples.
 - `App.jsx` só liga endereço e página. A página junta as seções, e a seção usa os componentes.
 - `src/assets/components/Nome/Nome.jsx` são as peças de todo o site, com nome em inglês. `src/assets/sections/Nome/Nome.jsx` são as partes das páginas, em português. O principal do arquivo sai com `export default`.
 - Um arquivo por assunto. Só separe quando a peça for usada em mais de um lugar ou o arquivo ficar grande demais. Nada de pasta ou camada nova sem necessidade.
-- O estado da página fica nela mesma, em uma função `use...` no fim do arquivo. Só têm arquivo próprio `useAgenda`, `useRepertorio` e `useFormulario`.
+- O estado da página fica nela mesma, em uma função `use...` no fim do arquivo. Só têm arquivo próprio `useAgenda` e `useRepertorio`.
+- Formulário usa `useFormulario` (`src/utils`), e em janela usa também `FormModal`. Eles cuidam dos erros, do salvamento e da saída sem salvar.
 - Regra sem tela fica em `src/utils`, em função pura, com teste em `src/testes`.
 - Só `src/data` busca ou grava dados. Hoje fala com o banco de mentira de `bancoLocal.js`, e na etapa do login passa para o Supabase sem mudar as telas.
 - Antes de criar uma peça, procure em `src/assets/components`. Se um bloco de classes aparecer duas vezes, vira componente.
@@ -57,9 +58,12 @@ Responda e escreva em português do Brasil, em frases simples.
 - Mudança no banco é sempre uma migração nova em `supabase/migrations`. Ela diz com `comment on` para que serve cada tabela, coluna e função nova. Depois dela, rode `npm run banco`, que refaz `docs/banco.md`.
 - O Supabase libera tudo que nasce em `public`. Toda tabela, visão ou função nova começa com `revoke all ... from public, anon, authenticated`, e só o necessário volta com `grant`.
 - Regra de acesso no banco chama `public.pode('codigo')`, e não compara papel. Permissão nova entra em `funcionalidades` e em `src/data/acessosIniciais.js`, e ganha teste em `supabase/testes` para visitante, Membro, Músico e Liderança.
-- Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
+- O tipo do compromisso é uma tag da tabela `tags`, uma por compromisso. A tag diz a cor, quem vê, se tem escala e repertório e o modelo sugerido. Nenhuma tela ou regra compara o código de uma tag. Se a tag mudar, a escala e o repertório ficam guardados e escondidos.
+- Tag em uso não é apagada, é arquivada. O endereço salvo se liga ao compromisso pelo nome do lugar, e apagar um endereço não muda o compromisso.
+- Os títulos da agenda e do resumo para WhatsApp ficam na tabela `textos`. `src/data/cadastrosIniciais.js` é o que o banco traz no começo.
 - Horário e local podem ficar vazios: a tela mostra "a confirmar". Nunca inventar o que falta.
-- A missa da escala é só da equipe de música (`participantes` = `musica`). A de todos, como Páscoa e tríduos, fica com o campo vazio e aparece na agenda pública. Pedido do Victor em 27/12/2026.
+- Quem vê vem da tag (`tags.quem_ve`). Quando a tag deixa vazio, como Missa e Reunião, cada compromisso escolhe em `compromissos.quem_ve`: `todos`, `musica` ou `lideranca`.
+- A missa da escala é só da equipe de música (`quem_ve` = `musica`). A de todos, como Páscoa e tríduos, aparece na agenda pública (`todos`). Pedido do Victor em 27/12/2026.
 - Evento (retiro, encontro, festa) é cinza e público, sem escala nem repertório. O calendário de 2027 está em `src/data/calendario2027.js`.
 - Intercessão é vermelha e pública, como a Missa. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
 - A Música só grava pela função `salvar_musica`, que salva tudo ou nada e recusa versão velha.

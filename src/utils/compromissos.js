@@ -57,58 +57,57 @@ export function diasDoCalendario(mes) {
 }
 
 /*
- * Quem vê cada compromisso, como na tabela "Tipos de compromisso" dos requisitos. Quem protege de
- * verdade é o banco. Aqui a mesma regra só explica e organiza as telas.
+ * Quem vê cada compromisso. A tag decide, ou manda escolher em cada um. Quem protege de verdade é o
+ * banco. Aqui a mesma regra só explica e organiza as telas.
  */
 
-/** Só estes têm escala e repertório. */
-export function temRepertorio(tipo) {
-  return tipo === 'missa' || tipo === 'noite_louvor' || tipo === 'missao';
+const visibilidade = ({ tag, quem_ve }) => tag.quem_ve ?? quem_ve;
+
+export function ehPublico(compromisso) {
+  return visibilidade(compromisso) === 'todos';
 }
 
-/** A missa da escala é só da equipe de música. */
-export function ehPublico({ tipo, participantes }) {
-  if (tipo === 'reuniao') return participantes === 'todos';
-  return tipo !== 'ensaio' && participantes !== 'musica';
+export function ehDaMusica(compromisso) {
+  const quem = visibilidade(compromisso);
+  return quem === 'musica' || (compromisso.tag.tem_repertorio && quem !== 'lideranca');
 }
 
-export function ehDaMusica({ tipo, participantes }) {
-  return temRepertorio(tipo) || tipo === 'ensaio' || participantes === 'musica';
+/** Diz se algum compromisso da tag pode aparecer para a equipe de música. */
+export function tagEhDaMusica(tag) {
+  return ['todos', 'musica'].some((quem_ve) => ehDaMusica({ tag, quem_ve }));
 }
+
+const NOMES_DE_QUEM_VE = {
+  todos: 'Todos',
+  musica: 'Música e liderança',
+  lideranca: 'Só liderança',
+};
 
 export function quemVe(compromisso) {
-  if (ehPublico(compromisso)) return 'Todos';
-  return ehDaMusica(compromisso) ? 'Música e liderança' : 'Só liderança';
+  return NOMES_DE_QUEM_VE[visibilidade(compromisso)];
 }
 
-/** Frase do cadastro, que muda com o tipo escolhido. */
-export function explicarTipo(tipo) {
-  if (tipo === 'missa') return 'Tem escala e repertório. Escolha abaixo quem vê.';
-  if (temRepertorio(tipo)) return 'Aparece para todos na agenda e para a equipe de música.';
-  if (tipo === 'reuniao') return 'Quem vê depende de quem participa.';
-  return tipo === 'ensaio'
-    ? 'Aparece para a equipe de música e a liderança.'
-    : 'Aparece para todos na agenda.';
+export function quemVeATag(tag) {
+  return NOMES_DE_QUEM_VE[tag.quem_ve] ?? 'Escolhido em cada compromisso';
 }
 
-export const PARTICIPANTES = [
-  { valor: 'todos', rotulo: 'Todos os membros', explicacao: 'Aparece para todos na agenda.' },
+/** Frase do cadastro, que muda com a tag escolhida. */
+export function explicarTag({ quem_ve, tem_repertorio }) {
+  if (!quem_ve)
+    return `${tem_repertorio ? 'Tem escala e repertório. ' : ''}Escolha abaixo quem vê.`;
+  if (quem_ve === 'todos' && tem_repertorio)
+    return 'Aparece para todos na agenda e para a equipe de música.';
+  return QUEM_VE.find(({ valor }) => valor === quem_ve).explicacao;
+}
+
+export const QUEM_VE = [
+  { valor: 'todos', rotulo: 'Todos', explicacao: 'Aparece para todos na agenda.' },
   {
     valor: 'musica',
     rotulo: 'Equipe de música',
     explicacao: 'Aparece para a equipe de música e a liderança.',
   },
-  {
-    valor: 'administracao',
-    rotulo: 'Liderança',
-    explicacao: 'Aparece só para a liderança.',
-  },
-];
-
-/** Na missa, "todos" é o campo vazio. */
-export const QUEM_VE_A_MISSA = [
-  { valor: 'musica', rotulo: 'Equipe de música', explicacao: 'Missa da escala do ministério.' },
-  { valor: null, rotulo: 'Todos', explicacao: 'Aparece na agenda pública, como Páscoa e tríduos.' },
+  { valor: 'lideranca', rotulo: 'Liderança', explicacao: 'Aparece só para a liderança.' },
 ];
 
 export const SEM_FILTRO = { tipo: 'todos', status: 'todos', soComPreparo: false };

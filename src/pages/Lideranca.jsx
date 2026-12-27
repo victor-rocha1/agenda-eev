@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { Navigate, useMatch, useSearchParams } from 'react-router';
 import Title from '../assets/components/Title/Title';
-import Button from '../assets/components/Button/Button';
+import Button, { ButtonLink } from '../assets/components/Button/Button';
 import { Checkbox, Filter } from '../assets/components/Choice/Choice';
 import { Toast, useToast } from '../assets/components/Message/Message';
 import { useCloseModal, useOpenModal } from '../assets/components/Modal/Modal';
 import Page from '../assets/components/Page/Page';
-import { OPCOES_DE_TIPO } from '../assets/components/Tag/Tag';
 import AbasDaLideranca from '../assets/sections/AbasDaLideranca/AbasDaLideranca';
 import EdicaoDeCompromisso from '../assets/sections/FormularioDeCompromisso/EdicaoDeCompromisso';
 import FormularioDeCompromisso from '../assets/sections/FormularioDeCompromisso/FormularioDeCompromisso';
@@ -14,9 +13,12 @@ import { Carregamento } from '../assets/sections/ListaDeCompromissos/ListaDeComp
 import ResumoParaWhatsApp from '../assets/sections/ResumoParaWhatsApp/ResumoParaWhatsApp';
 import TabelaDeCompromissos from '../assets/sections/TabelaDeCompromissos/TabelaDeCompromissos';
 import Topo from '../assets/sections/Topo/Topo';
-import { lerAgendaPublica, lerCompromissos } from '../data/compromissos';
+import { lerTextos } from '../data/cadastros';
+import { lerAgendaPublica, lerCompromissos, lerOpcoesDoCadastro } from '../data/compromissos';
+import { usePode } from '../data/sessao';
+import { tagsParaEscolher, tagsParaFiltrar } from '../utils/cadastros';
 import { anteriores, filtrar, futuros, SEM_FILTRO } from '../utils/compromissos';
-import { ENDERECOS } from '../utils/enderecos';
+import { enderecoDoCadastro, ENDERECOS } from '../utils/enderecos';
 import { copiaDe, rascunhoVazio } from '../utils/formulario';
 import { useAgora, useLeitura } from '../utils/hooks';
 
@@ -38,7 +40,11 @@ export default function Lideranca() {
           <AbasDaLideranca atual={ENDERECOS.lideranca} />
           <Acoes aoAbrirResumo={resumo.abrir} desligadas={leitura.situacao !== 'pronta'} />
         </div>
-        <Filtros filtros={lideranca.filtros} aoMudar={lideranca.mudarFiltros} />
+        <Filtros
+          tags={lideranca.tags}
+          filtros={lideranca.filtros}
+          aoMudar={lideranca.mudarFiltros}
+        />
         <Carregamento
           leitura={leitura}
           oQue="os compromissos"
@@ -54,6 +60,7 @@ export default function Lideranca() {
         <FormularioDeCompromisso
           key={cadastro.chave}
           inicial={cadastro.inicial}
+          opcoes={leitura.dados.opcoes}
           aoSalvar={lideranca.aoSalvar}
           aoFechar={lideranca.fecharJanela}
         />
@@ -62,12 +69,14 @@ export default function Lideranca() {
         <EdicaoDeCompromisso
           key={emEdicao.id}
           compromisso={emEdicao}
+          opcoes={leitura.dados.opcoes}
           aoSalvar={lideranca.aoSalvar}
           aoFechar={lideranca.fecharJanela}
         />
       )}
       {resumo.aberto && leitura.dados && (
         <ResumoParaWhatsApp
+          titulo={leitura.dados.textos.whatsapp_titulo}
           compromissos={leitura.dados.publicos}
           agora={lideranca.agora}
           aoFechar={resumo.fechar}
@@ -80,6 +89,8 @@ export default function Lideranca() {
 
 function Acoes({ aoAbrirResumo, desligadas }) {
   const abrirJanela = useOpenModal();
+  const cuidaDosCadastros = usePode('gerenciar_cadastros');
+  const mudaTextos = usePode('mudar_textos');
   return (
     <div className="flex flex-col gap-2.5 lg:ml-auto lg:flex-row-reverse lg:gap-3">
       <Button icone="mais" disabled={desligadas} onClick={() => abrirJanela(ENDERECOS.novo)}>
@@ -88,18 +99,26 @@ function Acoes({ aoAbrirResumo, desligadas }) {
       <Button variante="secundario" icone="copiar" disabled={desligadas} onClick={aoAbrirResumo}>
         Copiar resumo para WhatsApp
       </Button>
+      {(cuidaDosCadastros || mudaTextos) && (
+        <ButtonLink
+          variante="secundario"
+          icone="lista"
+          para={cuidaDosCadastros ? enderecoDoCadastro('tags') : ENDERECOS.textos}
+        >
+          Tags, endereços e modelos
+        </ButtonLink>
+      )}
     </div>
   );
 }
 
-const TIPOS_DO_FILTRO = [{ valor: 'todos', rotulo: 'Todos' }, ...OPCOES_DE_TIPO];
 const STATUS = [
   { valor: 'todos', rotulo: 'Todos' },
   { valor: 'ativo', rotulo: 'Ativos' },
   { valor: 'cancelado', rotulo: 'Cancelados' },
 ];
 
-function Filtros({ filtros, aoMudar }) {
+function Filtros({ tags, filtros, aoMudar }) {
   return (
     <div
       role="search"
@@ -109,7 +128,10 @@ function Filtros({ filtros, aoMudar }) {
       <div className="flex gap-3 lg:contents">
         <Filter
           rotulo="Tipo"
-          opcoes={TIPOS_DO_FILTRO}
+          opcoes={[
+            { valor: 'todos', rotulo: 'Todos' },
+            ...tags.map(({ codigo, nome }) => ({ valor: codigo, rotulo: nome })),
+          ]}
           valor={filtros.tipo}
           aoMudar={(tipo) => aoMudar({ tipo })}
         />
@@ -131,8 +153,13 @@ function Filtros({ filtros, aoMudar }) {
 
 /** O resumo do WhatsApp vem da leitura pública, para nunca levar nada interno. */
 async function lerTudo() {
-  const [compromissos, publicos] = await Promise.all([lerCompromissos(), lerAgendaPublica()]);
-  return { compromissos, publicos };
+  const [compromissos, publicos, opcoes, textos] = await Promise.all([
+    lerCompromissos(),
+    lerAgendaPublica(),
+    lerOpcoesDoCadastro(),
+    lerTextos(),
+  ]);
+  return { compromissos, publicos, opcoes, textos };
 }
 
 /** Lista, filtros e janelas da Liderança. */
@@ -148,6 +175,7 @@ function useLideranca() {
   const cadastroAberto = useMatch(ENDERECOS.novo) !== null;
 
   const compromissos = leitura.dados?.compromissos ?? [];
+  const tags = leitura.dados?.opcoes.tags ?? [];
   const porId = (id) => compromissos.find((c) => c.id === id);
   const filtrados = filtrar(compromissos, filtros);
   const original = porId(busca.get('copiar'));
@@ -156,6 +184,7 @@ function useLideranca() {
     leitura,
     tentarDeNovo,
     agora,
+    tags: tagsParaFiltrar(tags, compromissos),
     filtros,
     mudarFiltros: (novos) => setFiltros((atuais) => ({ ...atuais, ...novos })),
     futuros: futuros(filtrados, agora),
@@ -169,7 +198,10 @@ function useLideranca() {
     fecharJanela,
     cadastro:
       cadastroAberto && leitura.situacao === 'pronta'
-        ? { chave: original?.id ?? 'novo', inicial: original ? copiaDe(original) : rascunhoVazio() }
+        ? {
+            chave: original?.id ?? 'novo',
+            inicial: original ? copiaDe(original) : rascunhoVazio(tagsParaEscolher(tags)[0]),
+          }
         : null,
     emEdicao: porId(idEmEdicao),
     edicaoNaoEncontrada:

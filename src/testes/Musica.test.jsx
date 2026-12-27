@@ -270,9 +270,7 @@ describe('repertório', () => {
     const { usuario } = abrir('/musica/repertorio/missao-na-comunidade', ana);
     await usuario.type(await screen.findByLabelText('Novo nome'), 'Beto{Enter}');
     await usuario.click(botao('Salvar alterações'));
-    expect(screen.getByRole('alert').textContent).toBe(
-      'Escolha Missa ou Noite de Louvor para salvar.',
-    );
+    expect(screen.getByRole('alert').textContent).toBe('Escolha um modelo para salvar.');
     await usuario.click(botao('Missa'));
     expect(screen.queryByRole('alert')).toBeNull();
     await usuario.click(botao('Salvar alterações'));

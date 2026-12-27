@@ -1,4 +1,4 @@
-import { simplificar } from './repertorio';
+import { simplificar } from './texto';
 
 /*
  * Uma pessoa pode ter vários papéis, e pode tudo o que eles podem. Membro não fica guardado nela:

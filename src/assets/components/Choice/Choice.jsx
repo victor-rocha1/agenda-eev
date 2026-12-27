@@ -5,7 +5,7 @@ import Icon from '../Icon/Icon';
 export function Options({ rotulo, opcoes, valor, aoMudar, larguraTotal = false, emGrade = false }) {
   const caixa = emGrade
     ? 'grid grid-cols-3 border-borda-controle bg-fundo-base'
-    : 'flex border-borda-sutil bg-fundo-superficie';
+    : 'flex flex-wrap border-borda-sutil bg-fundo-superficie';
   return (
     <div
       role="group"
@@ -19,7 +19,7 @@ export function Options({ rotulo, opcoes, valor, aoMudar, larguraTotal = false, 
           disabled={opcao.desligada}
           aria-pressed={opcao.valor === valor}
           onClick={() => aoMudar(opcao.valor)}
-          className={`toque flex h-9 flex-1 items-center justify-center rounded-controle tipo-rotulo text-texto-secundario transition duration-200 enabled:active:scale-97 enabled:not-aria-pressed:hover:text-texto-principal disabled:cursor-not-allowed disabled:text-borda-controle aria-pressed:bg-selecao-fundo aria-pressed:text-selecao-texto lg:h-11 ${emGrade ? 'px-0.5' : 'px-2.5 lg:px-3.5'} ${larguraTotal || emGrade ? '' : 'lg:flex-none'}`}
+          className={`toque flex min-h-9 flex-1 items-center justify-center rounded-controle tipo-rotulo text-texto-secundario transition duration-200 enabled:active:scale-97 enabled:not-aria-pressed:hover:text-texto-principal disabled:cursor-not-allowed disabled:text-borda-controle aria-pressed:bg-selecao-fundo aria-pressed:text-selecao-texto lg:min-h-11 ${emGrade ? 'px-0.5 text-center' : 'px-2.5 lg:px-3.5'} ${larguraTotal || emGrade ? '' : 'lg:flex-none'}`}
         >
           {opcao.rotulo}
         </button>

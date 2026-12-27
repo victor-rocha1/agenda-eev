@@ -12,9 +12,9 @@ import {
 } from '../../../utils/repertorio';
 
 /** Escala, link e repertório em edição, com o salvamento de tudo de uma vez. */
-export default function useRepertorio({ compromisso, salva }) {
+export default function useRepertorio({ compromisso, salva, modelos }) {
   const [versao, setVersao] = useState(salva?.versao ?? 0);
-  const [salvo, setSalvo] = useState(() => abrirRepertorio(compromisso.tipo, salva));
+  const [salvo, setSalvo] = useState(() => abrirRepertorio(compromisso.tag, salva, modelos));
   const [rascunho, setRascunho] = useState(salvo);
   const [erros, setErros] = useState({});
   const [janela, setJanela] = useState(null);
@@ -27,10 +27,13 @@ export default function useRepertorio({ compromisso, salva }) {
   const mudou = !saoIguais(rascunho, salvo);
   const mudancas = useMudancasNaoSalvas(mudou);
 
+  /** Com o modelo apagado, o que já foi montado continua valendo. */
+  const montado = Boolean(rascunho.modelo) || rascunho.blocos.length > 0;
+
   const mudar = (novo) => setRascunho((atual) => ({ ...atual, ...novo }));
 
   const usarModelo = (modelo) => {
-    mudar({ modelo, blocos: trocarModelo(rascunho.blocos, modelo) });
+    mudar({ modelo: modelo.codigo, blocos: trocarModelo(rascunho.blocos, modelo) });
     setErros((atuais) => ({ ...atuais, modelo: undefined }));
     setJanela(null);
   };
@@ -39,7 +42,7 @@ export default function useRepertorio({ compromisso, salva }) {
   const salvar = async (porCimaDe = versao) => {
     const { erro } = lerLink(rascunho.link_cifra);
     const encontrados = {
-      ...(!rascunho.modelo && { modelo: 'Escolha Missa ou Noite de Louvor para salvar.' }),
+      ...(!montado && { modelo: 'Escolha um modelo para salvar.' }),
       ...(erro && { link_cifra: erro }),
     };
     setErros(encontrados);
@@ -69,7 +72,7 @@ export default function useRepertorio({ compromisso, salva }) {
     await leitura.executar(async () => {
       const atual = await lerMusica(compromisso.id);
       if (!atual) throw new Error('O compromisso não existe mais.');
-      const aberto = abrirRepertorio(compromisso.tipo, atual.salva);
+      const aberto = abrirRepertorio(compromisso.tag, atual.salva, modelos);
       setVersao(atual.salva?.versao ?? 0);
       setSalvo(aberto);
       setRascunho(aberto);
@@ -79,7 +82,9 @@ export default function useRepertorio({ compromisso, salva }) {
   };
 
   return {
+    modelos,
     rascunho,
+    montado,
     erros,
     mudou,
     mudancas,
@@ -95,8 +100,9 @@ export default function useRepertorio({ compromisso, salva }) {
       setErros((atuais) => ({ ...atuais, link_cifra: undefined }));
     },
     /** Só pergunta quando há música preenchida. */
-    escolherModelo: (modelo) => {
-      if (modelo === rascunho.modelo) return;
+    escolherModelo: (codigo) => {
+      if (codigo === rascunho.modelo) return;
+      const modelo = modelos.find((outro) => outro.codigo === codigo);
       if (temMusicas(rascunho.blocos)) setJanela({ qual: 'modelo', modelo });
       else usarModelo(modelo);
     },

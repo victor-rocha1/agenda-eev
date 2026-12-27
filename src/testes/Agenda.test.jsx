@@ -1,16 +1,18 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lerAgendaPublica } from '../data/compromissos';
+import { lerBanco } from '../data/bancoLocal';
+import { completar, lerAgendaPublica } from '../data/compromissos';
 import { compromissosDeExemplo } from './exemplos';
 import { abrir, endereco } from './abrir';
 import { ehPublico } from '../utils/compromissos';
 
-vi.mock('../data/compromissos');
+vi.mock('../data/compromissos', { spy: true });
 const ler = vi.mocked(lerAgendaPublica);
+const comTags = (compromissos) => compromissos.map((c) => completar(c, lerBanco()));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
-  ler.mockImplementation(async () => compromissosDeExemplo().filter(ehPublico));
+  ler.mockImplementation(async () => comTags(compromissosDeExemplo()).filter(ehPublico));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -18,7 +20,7 @@ afterEach(() => {
 });
 
 it('o topo diz quando o horário e o local do próximo ainda não foram definidos', async () => {
-  const [missa] = compromissosDeExemplo();
+  const [missa] = comTags(compromissosDeExemplo());
   const ramos = { ...missa, id: 'ramos', data: '2025-12-28', local: null };
   ler.mockResolvedValue([{ ...ramos, hora_inicio: null, hora_fim: null }]);
   abrir('/');

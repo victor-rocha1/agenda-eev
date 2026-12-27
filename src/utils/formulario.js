@@ -1,13 +1,12 @@
-import { temRepertorio } from './compromissos';
 import { hojeEmBrasilia } from './datas';
 
 /* O rascunho é o que está nos campos do cadastro. Campo vazio é texto vazio, como na tela. */
 
-export function rascunhoVazio(data = '') {
+export function rascunhoVazio(tag, data = '') {
   return {
     titulo: '',
-    tipo: 'missa',
-    participantes: participantesDe('missa'),
+    tipo: tag.codigo,
+    quem_ve: quemVeNoComeco(tag),
     data,
     hora_inicio: '',
     hora_fim: '',
@@ -18,12 +17,11 @@ export function rascunhoVazio(data = '') {
 }
 
 export function rascunhoDe(compromisso) {
-  const { titulo, tipo, participantes, data, hora_inicio, hora_fim, local, descricao } =
-    compromisso;
+  const { titulo, tipo, quem_ve, data, hora_inicio, hora_fim, local, descricao } = compromisso;
   return {
     titulo,
     tipo,
-    participantes,
+    quem_ve,
     data,
     // O banco guarda os segundos, e o campo de hora só usa horas e minutos.
     hora_inicio: hora_inicio?.slice(0, 5) ?? '',
@@ -39,24 +37,22 @@ export function copiaDe(compromisso) {
   return { ...rascunhoDe(compromisso), data: '' };
 }
 
-/** A missa começa só para a equipe de música, e a pessoa abre para todos se quiser. */
-function participantesDe(tipo) {
-  return tipo === 'missa' ? 'musica' : null;
+/** O que tem escala começa só para a equipe de música, e a pessoa abre para todos se quiser. */
+function quemVeNoComeco({ quem_ve, tem_repertorio }) {
+  return !quem_ve && tem_repertorio ? 'musica' : null;
 }
 
-/** Trocar o tipo recomeça a escolha de quem participa. */
-export function trocarTipo(rascunho, tipo) {
-  return tipo === rascunho.tipo
+/** Trocar a tag recomeça a escolha de quem vê. */
+export function trocarTag(rascunho, tag) {
+  return tag.codigo === rascunho.tipo
     ? rascunho
-    : { ...rascunho, tipo, participantes: participantesDe(tipo) };
+    : { ...rascunho, tipo: tag.codigo, quem_ve: quemVeNoComeco(tag) };
 }
 
-export function validar(rascunho) {
+export function validar(rascunho, tag) {
   const erros = {};
   if (!rascunho.titulo.trim()) erros.titulo = 'Preencha o título.';
-  if (rascunho.tipo === 'reuniao' && !rascunho.participantes) {
-    erros.participantes = 'Escolha quem participa.';
-  }
+  if (!tag.quem_ve && !rascunho.quem_ve) erros.quem_ve = 'Escolha quem vê.';
   if (!rascunho.data) erros.data = 'Preencha a data.';
   if (rascunho.hora_fim && !rascunho.hora_inicio) {
     erros.hora_inicio = 'Preencha o início ou tire o fim.';
@@ -65,14 +61,13 @@ export function validar(rascunho) {
 }
 
 /** Recados que não impedem de salvar. */
-export function avisos(rascunho, tipoSalvo, agora) {
-  const { data, hora_inicio, hora_fim, tipo } = rascunho;
+export function avisos({ data, hora_inicio, hora_fim }, { tag, tagSalva }, agora) {
   return {
     data: data && data < hojeEmBrasilia(agora) ? 'Esta data já passou.' : undefined,
     hora_fim:
       hora_inicio && hora_fim && hora_fim < hora_inicio ? 'Termina no dia seguinte.' : undefined,
     tipo:
-      tipoSalvo && temRepertorio(tipoSalvo) && !temRepertorio(tipo)
+      tagSalva?.tem_repertorio && !tag.tem_repertorio
         ? 'A escala e o repertório ficam escondidos. Eles voltam se você voltar ao tipo anterior.'
         : undefined,
   };

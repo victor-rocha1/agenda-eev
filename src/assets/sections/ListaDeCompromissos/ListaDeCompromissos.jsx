@@ -44,7 +44,7 @@ const LINHA = 'flex items-start gap-1.5 lg:gap-2';
 const ICONE_DA_LINHA = 'mt-[3px] size-3.5 lg:mt-0.5 lg:size-4';
 
 export function CartaoCompromisso({ compromisso, para, comStatus = false }) {
-  const { titulo, tipo, data, hora_inicio, hora_fim, local, status } = compromisso;
+  const { titulo, tag, data, hora_inicio, hora_fim, local, status } = compromisso;
   const cancelado = status === 'cancelado';
   const risco = cancelado ? 'text-texto-secundario line-through' : 'text-texto-principal';
   return (
@@ -75,7 +75,7 @@ export function CartaoCompromisso({ compromisso, para, comStatus = false }) {
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-2 lg:shrink-0">
-          <Tag tipo={tipo} />
+          <Tag tag={tag} />
           {compromisso.exige_preparo && <PrepTag />}
           {cancelado && <CanceledTag />}
           {comStatus && !cancelado && (

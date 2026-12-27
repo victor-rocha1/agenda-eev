@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { TAGS } from '../data/cadastrosIniciais';
 import { calendarioDe2027 } from '../data/calendario2027';
 import { ehPublico } from '../utils/compromissos';
 import { posicaoNaSemana, somarDias } from '../utils/datas';
 
 const DOMINGO = 0;
 const SEXTA = 5;
-const calendario = calendarioDe2027();
+const calendario = calendarioDe2027().map((compromisso) => ({
+  ...compromisso,
+  tag: TAGS.find(({ codigo }) => codigo === compromisso.tipo),
+}));
 const comTitulo = (titulo) => calendario.filter((c) => c.titulo.startsWith(titulo));
 const datas = (compromissos) => compromissos.map(({ data }) => data);
 
@@ -50,7 +54,7 @@ describe('calendário de 2027', () => {
     expect(reunioes[0]).toMatchObject({
       data: '2027-01-10',
       hora_inicio: '08:30',
-      participantes: 'todos',
+      quem_ve: 'todos',
     });
   });
 

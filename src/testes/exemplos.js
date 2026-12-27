@@ -7,7 +7,7 @@ export function compromissosDeExemplo() {
   const noDia = (emDias) => somarDias(hoje, emDias);
   const criar = (id, emDias, dados) => ({
     id,
-    participantes: null,
+    quem_ve: null,
     data: noDia(emDias),
     hora_inicio: '19:00:00',
     hora_fim: '20:30:00',
@@ -20,7 +20,11 @@ export function compromissosDeExemplo() {
   });
 
   return [
-    criar('missa-de-novembro', -27, { titulo: `Missa ${diaEMes(noDia(-27))}`, tipo: 'missa' }),
+    criar('missa-de-novembro', -27, {
+      titulo: `Missa ${diaEMes(noDia(-27))}`,
+      tipo: 'missa',
+      quem_ve: 'todos',
+    }),
     criar('ensaio-passado', -17, {
       titulo: 'Ensaio Geral',
       tipo: 'ensaio',
@@ -28,18 +32,19 @@ export function compromissosDeExemplo() {
       hora_fim: '22:00:00',
       local: 'Salão Paroquial',
     }),
-    criar('missa-passada', -12, { titulo: 'Missa de Domingo', tipo: 'missa' }),
+    criar('missa-passada', -12, { titulo: 'Missa de Domingo', tipo: 'missa', quem_ve: 'todos' }),
     criar('reuniao-do-grupo', 1, {
       titulo: 'Reunião do Grupo',
       tipo: 'reuniao',
-      participantes: 'todos',
+      quem_ve: 'todos',
       hora_fim: '21:00:00',
       local: 'Salão Paroquial',
     }),
-    criar('missa', 1, { titulo: `Missa ${diaEMes(noDia(1))}`, tipo: 'missa' }),
+    criar('missa', 1, { titulo: `Missa ${diaEMes(noDia(1))}`, tipo: 'missa', quem_ve: 'todos' }),
     criar('missa-da-juventude', 2, {
       titulo: 'Missa da Juventude',
       tipo: 'missa',
+      quem_ve: 'todos',
       descricao: 'Missa animada pelo ministério. Convide sua família e seus amigos.',
       exige_preparo: true,
     }),
@@ -68,7 +73,7 @@ export function compromissosDeExemplo() {
     criar('reuniao-de-coordenadores', 10, {
       titulo: 'Reunião de Coordenadores',
       tipo: 'reuniao',
-      participantes: 'administracao',
+      quem_ve: 'lideranca',
       hora_inicio: '20:00:00',
       hora_fim: '21:30:00',
       local: 'Sala da coordenação',
@@ -76,7 +81,7 @@ export function compromissosDeExemplo() {
     criar('reuniao-da-musica', 12, {
       titulo: 'Reunião da Música',
       tipo: 'reuniao',
-      participantes: 'musica',
+      quem_ve: 'musica',
       hora_inicio: '20:00:00',
       hora_fim: '21:00:00',
       local: 'Sala de ensaio',

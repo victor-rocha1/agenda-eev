@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
-import Button from '../../components/Button/Button';
-import Field from '../../components/Field/Field';
+import AddField from '../../components/AddField/AddField';
 import Icon from '../../components/Icon/Icon';
 import { SideCard } from '../../components/Page/Page';
+import Suggestions from '../../components/Suggestions/Suggestions';
 import { adicionarNome, sugerir } from '../../../utils/repertorio';
 
 export default function Escala({ escala, musicos, podeMudar, aoMudar }) {
@@ -10,7 +10,6 @@ export default function Escala({ escala, musicos, podeMudar, aoMudar }) {
   const campo = useRef(null);
   const [digitado, setDigitado] = useState('');
   const [erro, setErro] = useState();
-  const sugestoes = sugerir(musicos, escala, digitado);
 
   const adicionar = (nome) => {
     const resultado = adicionarNome(escala, nome, musicos);
@@ -20,10 +19,6 @@ export default function Escala({ escala, musicos, podeMudar, aoMudar }) {
     aoMudar(resultado.escala);
     setDigitado('');
     setErro(undefined);
-  };
-  const enviar = (evento) => {
-    evento.preventDefault();
-    adicionar(digitado);
   };
   const tirar = (alvo) => {
     aoMudar(escala.filter((item) => item !== alvo));
@@ -59,49 +54,25 @@ export default function Escala({ escala, musicos, podeMudar, aoMudar }) {
         <p className="text-texto-secundario">Ninguém na escala ainda.</p>
       )}
       {podeMudar && (
-        <form onSubmit={enviar} className="flex flex-col gap-2">
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <Field
-                ref={campo}
-                rotulo="Novo nome"
-                placeholder="Digite um nome"
-                autoComplete="off"
-                value={digitado}
-                erro={erro}
-                onChange={(evento) => {
-                  setDigitado(evento.target.value);
-                  setErro(undefined);
-                }}
-              />
-            </div>
-            {/* Desce o tamanho do rótulo, para alinhar com o campo. */}
-            <div className="pt-[calc(1lh+4px)] tipo-rotulo lg:pt-[calc(1lh+6px)] lg:*:h-12.5">
-              <Button type="submit" variante="secundario">
-                Adicionar
-              </Button>
-            </div>
-          </div>
-          {sugestoes.length > 0 && (
-            <ul
-              aria-label="Sugestões"
-              className="animate-entrar flex max-h-55 flex-col overflow-y-auto rounded-grupo border border-borda-controle bg-fundo-base p-1"
-            >
-              {sugestoes.map(({ id, nome }) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => adicionar(nome)}
-                    className="flex h-11 w-full items-center gap-2 rounded-controle px-2.5 text-left tipo-corpo transition duration-200 hover:bg-fundo-elevado"
-                  >
-                    <Icon nome="mais" className="size-4 text-texto-secundario" />
-                    <span className="truncate">{nome}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </form>
+        <div className="flex flex-col gap-2">
+          <AddField
+            ref={campo}
+            rotulo="Novo nome"
+            placeholder="Digite um nome"
+            value={digitado}
+            erro={erro}
+            onChange={(evento) => {
+              setDigitado(evento.target.value);
+              setErro(undefined);
+            }}
+            aoAdicionar={() => adicionar(digitado)}
+          />
+          <Suggestions
+            opcoes={sugerir(musicos, escala, digitado)}
+            icone="mais"
+            aoEscolher={({ nome }) => adicionar(nome)}
+          />
+        </div>
       )}
     </SideCard>
   );

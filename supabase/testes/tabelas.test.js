@@ -18,11 +18,11 @@ const criarConta = async (email, dados = {}) => {
   return rows[0]?.id ?? '';
 };
 
-const criarCompromisso = async (tipo = 'missa', participantes = null) => {
+const criarCompromisso = async (tipo = 'missa', quem_ve = 'todos') => {
   const { rows } = await banco.query(
-    `insert into compromissos (titulo, tipo, participantes, data, hora_inicio, local)
+    `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
      values ('Teste', $1, $2, '2026-12-27', '19:00', 'Matriz') returning id`,
-    [tipo, participantes],
+    [tipo, quem_ve],
   );
   return rows[0]?.id ?? '';
 };
@@ -109,23 +109,9 @@ describe('último admin', () => {
 });
 
 describe('compromissos', () => {
-  it('recusa reunião sem participantes', async () => {
-    await expect(criarCompromisso('reuniao')).rejects.toThrow('participantes_so_em_reuniao');
+  it('recusa uma tag que não existe', async () => {
+    await expect(criarCompromisso('teatro')).rejects.toThrow('compromissos_tipo_fkey');
   });
-
-  it('a missa pode ser de todos ou só da equipe de música', async () => {
-    await expect(criarCompromisso('missa', 'musica')).resolves.toBeTruthy();
-    await expect(criarCompromisso('missa', 'administracao')).rejects.toThrow(
-      'participantes_so_em_reuniao',
-    );
-  });
-
-  it.each(['missa', 'noite_louvor', 'missao', 'intercessao', 'evento', 'ensaio'])(
-    'recusa %s com participantes',
-    async (tipo) => {
-      await expect(criarCompromisso(tipo, 'todos')).rejects.toThrow('participantes_so_em_reuniao');
-    },
-  );
 
   it('aceita horário e local a confirmar, mas não um fim sem início nem um local em branco', async () => {
     await criarCompromisso();

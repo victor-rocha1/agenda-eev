@@ -15,7 +15,26 @@ export const ENDERECOS = {
   novo: '/lideranca/novo',
   edicao: '/lideranca/compromisso/:id',
   acessos: '/lideranca/acessos',
+  /** "qual" é tags, enderecos ou modelos. */
+  cadastros: '/lideranca/cadastros/:qual',
+  textos: '/lideranca/textos',
 };
+
+export function enderecoDoCadastro(qual) {
+  return ENDERECOS.cadastros.replace(':qual', qual);
+}
+
+/** Onde a área da Liderança começa para cada pessoa. Sem nenhuma permissão dela, é null. */
+export function entradaDaLideranca(permissoes) {
+  const entradas = {
+    cadastrar_compromissos: ENDERECOS.lideranca,
+    gerenciar_acessos: ENDERECOS.acessos,
+    gerenciar_cadastros: enderecoDoCadastro('tags'),
+    mudar_textos: ENDERECOS.textos,
+  };
+  const primeira = Object.keys(entradas).find((permissao) => permissoes.includes(permissao));
+  return primeira ? entradas[primeira] : null;
+}
 
 /** Endereço de um compromisso em uma das telas que abrem um só. */
 export function enderecoDe(tela, id) {

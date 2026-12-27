@@ -67,7 +67,7 @@ function Tabela({ nome, compromissos }) {
 }
 
 function Linha({ compromisso }) {
-  const { id, titulo, tipo, data, hora_inicio, hora_fim, local, exige_preparo } = compromisso;
+  const { id, titulo, tag, data, hora_inicio, hora_fim, local, exige_preparo } = compromisso;
   const cancelado = compromisso.status === 'cancelado';
   const principal = cancelado ? 'text-texto-secundario line-through' : '';
   const apoio = 'tipo-apoio text-texto-secundario';
@@ -86,7 +86,7 @@ function Linha({ compromisso }) {
       </Cell>
       <Cell className={apoio}>{local ?? 'A confirmar'}</Cell>
       <Cell className="flex">
-        <Tag tipo={tipo} />
+        <Tag tag={tag} />
       </Cell>
       <Cell className="tipo-apoio">{quemVe(compromisso)}</Cell>
       <Cell className="flex tipo-apoio">{cancelado ? <CanceledTag /> : 'Ativo'}</Cell>

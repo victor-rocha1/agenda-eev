@@ -5,8 +5,7 @@ import Button from '../../components/Button/Button';
 import Field from '../../components/Field/Field';
 import { ConfirmModal, ModalActions } from '../../components/Modal/Modal';
 import { CanceledTag } from '../../components/Tag/Tag';
-import { JanelaDoFormulario } from './FormularioDeCompromisso';
-import useFormulario from './useFormulario';
+import { JanelaDoCompromisso, useCompromisso } from './FormularioDeCompromisso';
 import {
   alterarCompromisso,
   cancelarCompromisso,
@@ -17,15 +16,16 @@ import { enderecoDeCopia } from '../../../utils/enderecos';
 import { rascunhoDe } from '../../../utils/formulario';
 import { useAcao } from '../../../utils/hooks';
 
-export default function EdicaoDeCompromisso({ compromisso, aoSalvar, aoFechar }) {
+export default function EdicaoDeCompromisso({ compromisso, opcoes, aoSalvar, aoFechar }) {
   const { id, status, motivo_cancelamento } = compromisso;
   const cancelado = status === 'cancelado';
   const navegar = useNavigate();
   const [confirmando, setConfirmando] = useState(null);
   const reativacao = useAcao('Não foi possível reativar. Confira a internet e tente de novo.');
-  const controlador = useFormulario({
+  const controlador = useCompromisso({
     inicial: rascunhoDe(compromisso),
-    tipoSalvo: compromisso.tipo,
+    tagSalva: compromisso.tag,
+    opcoes,
     salvar: async (dados) => {
       await alterarCompromisso(id, dados);
       aoSalvar('Alterações salvas.');
@@ -44,7 +44,7 @@ export default function EdicaoDeCompromisso({ compromisso, aoSalvar, aoFechar })
 
   return (
     <>
-      <JanelaDoFormulario
+      <JanelaDoCompromisso
         titulo="Editar compromisso"
         controlador={controlador}
         rotuloDeSalvar="Salvar alterações"

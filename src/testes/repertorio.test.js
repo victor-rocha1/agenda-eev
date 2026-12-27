@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { MODELOS, TAGS } from '../data/cadastrosIniciais';
 import {
-  abrirRepertorio,
+  abrirRepertorio as abrir,
   adicionarBloco,
   adicionarNome,
   encurtarLink,
@@ -19,6 +20,13 @@ import {
   trocarModelo,
 } from '../utils/repertorio';
 
+const abrirRepertorio = (codigo, salva) =>
+  abrir(
+    TAGS.find((tag) => tag.codigo === codigo),
+    salva,
+    MODELOS,
+  );
+const [MISSA, LOUVOR] = MODELOS;
 const MUSICOS = [
   { id: '1', nome: 'Ana' },
   { id: '2', nome: 'João Pedro' },
@@ -83,6 +91,11 @@ describe('abrir', () => {
     expect(abrirRepertorio('missao', null)).toMatchObject({ modelo: null, blocos: [] });
   });
 
+  it('sem o modelo, que pode ter sido apagado, espera a pessoa escolher', () => {
+    const missa = TAGS.find(({ codigo }) => codigo === 'missa');
+    expect(abrir(missa, null, [LOUVOR])).toMatchObject({ modelo: null, blocos: [] });
+  });
+
   it('o que foi salvo abre igual', () => {
     const dados = {
       modelo: 'missa',
@@ -139,13 +152,13 @@ describe('trocar o modelo', () => {
   it('leva os blocos preenchidos para extras, no fim, sem perder música', () => {
     let blocos = comMusica(abrirRepertorio('missa', null).blocos, 'Entrada', 'Primeira');
     blocos = pular(comMusica(blocos, 'Santo', 'Segunda'), idDe(blocos, 'Santo'), true);
-    const louvor = trocarModelo(blocos, 'noite_louvor');
+    const louvor = trocarModelo(blocos, LOUVOR);
     expect(nomes(louvor)).toEqual(['Marianas', 'Animadas', 'Oração', 'Entrada', 'Santo']);
     expect(louvor.map(({ extra }) => extra)).toEqual([false, false, false, true, true]);
     expect(titulos(louvor, 'Entrada')).toEqual(['Primeira']);
     expect(louvor.at(-1)).toMatchObject({ pulado: true });
 
-    const deVolta = trocarModelo(louvor, 'missa');
+    const deVolta = trocarModelo(louvor, MISSA);
     expect(nomes(deVolta)).toEqual(nomes(abrirRepertorio('missa', null).blocos));
     expect(titulos(deVolta, 'Entrada')).toEqual(['Primeira']);
     expect(deVolta.every(({ extra }) => !extra)).toBe(true);
@@ -153,7 +166,7 @@ describe('trocar o modelo', () => {
 
   it('mantém o bloco que a pessoa criou, mesmo vazio', () => {
     const blocos = adicionarBloco(abrirRepertorio('missa', null).blocos, ' Teatro ');
-    expect(nomes(trocarModelo(blocos, 'noite_louvor')).at(-1)).toBe('Teatro');
+    expect(nomes(trocarModelo(blocos, LOUVOR)).at(-1)).toBe('Teatro');
   });
 });
 

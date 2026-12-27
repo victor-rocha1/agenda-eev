@@ -22,8 +22,8 @@ beforeAll(async () => {
     pessoas[pessoa] = rows[0]?.id ?? '';
     await darPapeis(banco, pessoas[pessoa], ...papeis);
   }
-  for (const [titulo, tipo, participantes] of [
-    ['Missa', 'missa', null],
+  for (const [titulo, tipo, quem_ve] of [
+    ['Missa', 'missa', 'todos'],
     ['Missa da escala', 'missa', 'musica'],
     ['Louvor', 'noite_louvor', null],
     ['Missão', 'missao', null],
@@ -32,12 +32,12 @@ beforeAll(async () => {
     ['Ensaio', 'ensaio', null],
     ['Reunião de todos', 'reuniao', 'todos'],
     ['Reunião da música', 'reuniao', 'musica'],
-    ['Reunião da administração', 'reuniao', 'administracao'],
+    ['Reunião da administração', 'reuniao', 'lideranca'],
   ]) {
     const { rows } = await banco.query(
-      `insert into compromissos (titulo, tipo, participantes, data, hora_inicio, local, exige_preparo)
+      `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local, exige_preparo)
        values ($1, $2, $3, '2026-12-27', '19:00', 'Matriz', true) returning id`,
-      [titulo, tipo, participantes],
+      [titulo, tipo, quem_ve],
     );
     ids[titulo] = rows[0]?.id ?? '';
   }
@@ -81,12 +81,16 @@ describe('toda tabela', () => {
     expect(rows).toEqual([]);
   });
 
-  it('o visitante só tem acesso à agenda_publica, e só de leitura', async () => {
+  it('o visitante só tem acesso à agenda_publica e aos textos, e só de leitura', async () => {
     const { rows } = await banco.query(
       `select table_name, privilege_type from information_schema.role_table_grants
-       where grantee in ('anon', 'PUBLIC') and table_schema = 'public'`,
+       where grantee in ('anon', 'PUBLIC') and table_schema = 'public'
+       order by table_name`,
     );
-    expect(rows).toEqual([{ table_name: 'agenda_publica', privilege_type: 'SELECT' }]);
+    expect(rows).toEqual([
+      { table_name: 'agenda_publica', privilege_type: 'SELECT' },
+      { table_name: 'textos', privilege_type: 'SELECT' },
+    ]);
   });
 
   it('ninguém logado esvazia tabelas, o que passaria por cima da RLS', async () => {
@@ -121,16 +125,19 @@ describe('agenda_publica', () => {
     expect(await titulos(pessoa, 'agenda_publica')).toEqual(PUBLICOS);
   });
 
-  it('não traz exige_preparo nem participantes', async () => {
+  it('não traz exige_preparo nem quem_ve', async () => {
     const [linha] = await linhas('visitante', 'select * from agenda_publica limit 1');
     expect(Object.keys(linha)).toEqual([
       'id',
       'titulo',
       'tipo',
+      'nome_da_tag',
+      'cor_da_tag',
       'data',
       'hora_inicio',
       'hora_fim',
       'local',
+      'endereco',
       'descricao',
       'status',
       'motivo_cancelamento',
@@ -147,7 +154,7 @@ describe('agenda_publica', () => {
       `insert into agenda_publica (titulo, tipo, data, hora_inicio, local)
        values ('x', 'missa', '2026-12-27', '19:00', 'x')`,
     ])
-      await expect(linhas(pessoa, sql)).rejects.toThrow(SEM_PERMISSAO);
+      await expect(linhas(pessoa, sql)).rejects.toThrow(/permission denied|cannot/);
   });
 });
 
@@ -170,8 +177,8 @@ describe('compromissos', () => {
     expect(await titulos('admin', 'compromissos')).toHaveLength(10);
   });
 
-  const INCLUIR = `insert into compromissos (titulo, tipo, data, hora_inicio, local)
-                   values ('Novo', 'missa', '2026-12-28', '19:00', 'Matriz')`;
+  const INCLUIR = `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
+                   values ('Novo', 'missa', 'todos', '2026-12-28', '19:00', 'Matriz')`;
 
   it.each(['comum', 'musica'])('%s não cria, não altera e não exclui', async (pessoa) => {
     await expect(mudou(pessoa, INCLUIR)).rejects.toThrow(RECUSADO_PELA_REGRA);
@@ -195,12 +202,9 @@ describe.each(DA_MUSICA)('%s', (tabela) => {
     expect(await linhas('comum', `select * from ${tabela}`)).toEqual([]);
   });
 
-  it.each(['musica', 'admin'])(
-    '%s vê só o que é de Missa, Noite de Louvor ou Missão',
-    async (pessoa) => {
-      expect(await linhas(pessoa, `select * from ${tabela}`)).toHaveLength(1);
-    },
-  );
+  it.each(['musica', 'admin'])('%s vê só o que é de tag com repertório', async (pessoa) => {
+    expect(await linhas(pessoa, `select * from ${tabela}`)).toHaveLength(1);
+  });
 
   it.each(['comum', 'musica', 'admin'])('%s só grava por salvar_musica', async (pessoa) => {
     for (const sql of [

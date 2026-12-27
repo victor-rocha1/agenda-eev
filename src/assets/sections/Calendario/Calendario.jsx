@@ -2,13 +2,12 @@ import { useRef, useState } from 'react';
 import Button, { IconButton } from '../../components/Button/Button';
 import Message from '../../components/Message/Message';
 import { ModalLink, useOpenModal } from '../../components/Modal/Modal';
-import Tag, { TIPOS } from '../../components/Tag/Tag';
+import Tag, { CORES_DE_TAG } from '../../components/Tag/Tag';
 import { CartoesDeCompromisso } from '../ListaDeCompromissos/ListaDeCompromissos';
 import { diasDoCalendario, futuros, mudarMes, ordenar, proximo } from '../../../utils/compromissos';
 import { diaDaSemana, diaEMes, hojeEmBrasilia, nomeDoDia, nomeDoMes } from '../../../utils/datas';
 import { enderecoDe, enderecoDeNovoNoDia } from '../../../utils/enderecos';
 
-const LEGENDA = ['missa', 'noite_louvor', 'intercessao', 'evento', 'reuniao', 'missao'];
 const DESLIZE = { anterior: 'animate-da-esquerda', seguinte: 'animate-da-direita' };
 
 export default function Calendario({ compromissos, agora, podeCadastrar }) {
@@ -69,9 +68,9 @@ export default function Calendario({ compromissos, agora, podeCadastrar }) {
       </section>
 
       <ul aria-label="Tipos de compromisso" className="animate-entrar flex flex-wrap gap-2">
-        {LEGENDA.map((tipo) => (
-          <li key={tipo} className="flex">
-            <Tag tipo={tipo} />
+        {legenda(compromissos).map((tag) => (
+          <li key={tag.nome} className="flex">
+            <Tag tag={tag} />
           </li>
         ))}
       </ul>
@@ -87,6 +86,12 @@ export default function Calendario({ compromissos, agora, podeCadastrar }) {
       </div>
     </>
   );
+}
+
+/** Uma tag de cada, só das que aparecem no calendário, em ordem alfabética. */
+function legenda(compromissos) {
+  const tags = new Map(compromissos.map(({ tag }) => [tag.nome, tag]));
+  return [...tags.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
 function CompromissosDoDia({ dia: { data, compromissos }, aoCadastrar }) {
@@ -145,8 +150,8 @@ function DiaDoCalendario({ dia, aoEscolher }) {
         {Number(data.slice(8))}
       </button>
       <span className="flex h-1.5 gap-[3px] lg:hidden">
-        {compromissos.slice(0, MAXIMO_DE_PONTOS).map(({ id, tipo }) => (
-          <span key={id} className={`size-1.5 rounded-full ${TIPOS[tipo].ponto}`} />
+        {compromissos.slice(0, MAXIMO_DE_PONTOS).map(({ id, tag }) => (
+          <span key={id} className={`size-1.5 rounded-full ${CORES_DE_TAG[tag.cor].ponto}`} />
         ))}
       </span>
       {compromissos.map((compromisso) => (
@@ -155,7 +160,7 @@ function DiaDoCalendario({ dia, aoEscolher }) {
           to={enderecoDe('compromisso', compromisso.id)}
           aria-label={descrever(compromisso)}
           title={compromisso.titulo}
-          className={`relative hidden truncate rounded-tag px-1.5 py-[3px] tipo-badge transition duration-200 hover:brightness-110 active:scale-97 lg:block ${TIPOS[compromisso.tipo].cores} ${compromisso.status === 'cancelado' ? 'line-through' : ''}`}
+          className={`relative hidden truncate rounded-tag px-1.5 py-[3px] tipo-badge transition duration-200 hover:brightness-110 active:scale-97 lg:block ${CORES_DE_TAG[compromisso.tag.cor].cores} ${compromisso.status === 'cancelado' ? 'line-through' : ''}`}
         >
           {compromisso.titulo}
         </ModalLink>

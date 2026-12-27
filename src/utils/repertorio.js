@@ -1,33 +1,12 @@
+import { simplificar } from './texto';
+
 /*
  * A ordem das listas é a ordem da tela e do texto copiado. Enquanto a pessoa edita, cada item tem um
  * id, que só vale nesta tela e não vai para o banco.
  */
 
-export const MODELOS = {
-  missa: {
-    rotulo: 'Missa',
-    blocos: [
-      'Acendimento da Vela',
-      'Entrada',
-      'Ato Penitencial',
-      'Hino de Louvor',
-      'Ofertório',
-      'Santo',
-      'Cordeiro',
-      'Antífona de comunhão',
-      'Comunhão',
-      'Final',
-    ],
-  },
-  noite_louvor: { rotulo: 'Noite de Louvor', blocos: ['Marianas', 'Animadas', 'Oração'] },
-};
-
 let ultimoId = 0;
 const novoId = () => `item-${++ultimoId}`;
-
-/** Compara nomes sem ligar para maiúsculas, acentos e espaços a mais. */
-export const simplificar = (texto) =>
-  texto.trim().replace(/\s+/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 const criarBloco = (nome, extra) => ({
   id: novoId(),
@@ -37,12 +16,12 @@ const criarBloco = (nome, extra) => ({
   musicas: [],
 });
 
-/** Missa e Noite de Louvor já abrem com o modelo. Missão espera a pessoa escolher. */
-export function abrirRepertorio(tipo, salva) {
+/** O novo já abre com o modelo da tag. Se ela não tem, espera a pessoa escolher. */
+export function abrirRepertorio(tag, salva, modelos) {
   if (!salva) {
-    const modelo = tipo === 'missa' || tipo === 'noite_louvor' ? tipo : null;
+    const modelo = modelos.find(({ codigo }) => codigo === tag.modelo);
     const blocos = modelo ? trocarModelo([], modelo) : [];
-    return { modelo, link_cifra: '', escala: [], blocos };
+    return { modelo: modelo?.codigo ?? null, link_cifra: '', escala: [], blocos };
   }
   return {
     modelo: salva.modelo,
@@ -135,7 +114,7 @@ export const temMusicas = (blocos) => blocos.some(({ musicas }) => musicas.lengt
  */
 export function trocarModelo(blocos, modelo) {
   const sobras = [...blocos];
-  const doModelo = MODELOS[modelo].blocos.map((nome) => {
+  const doModelo = modelo.blocos.map((nome) => {
     const posicao = sobras.findIndex((bloco) => simplificar(bloco.nome) === simplificar(nome));
     const [existente] = posicao === -1 ? [] : sobras.splice(posicao, 1);
     return existente ? { ...existente, nome, extra: false } : criarBloco(nome, false);

@@ -2,15 +2,10 @@ import { ErrorText } from '../../components/Message/Message';
 import Button, { IconButton, IconLink, NOVA_ABA } from '../../components/Button/Button';
 import { Options } from '../../components/Choice/Choice';
 import Icon from '../../components/Icon/Icon';
-import { chamarMusica, encurtarLink, MODELOS, pular } from '../../../utils/repertorio';
-
-const OPCOES_DE_MODELO = Object.keys(MODELOS).map((valor) => ({
-  valor,
-  rotulo: MODELOS[valor].rotulo,
-}));
+import { chamarMusica, encurtarLink, pular } from '../../../utils/repertorio';
 
 export default function Repertorio({ controlador, podeMudar }) {
-  const { rascunho, erros, abrirJanela, mudarBlocos } = controlador;
+  const { rascunho, montado, erros, abrirJanela, mudarBlocos } = controlador;
   const { modelo, blocos } = rascunho;
   const naTela = blocos.filter((bloco) => !bloco.pulado);
   const pulados = blocos.filter((bloco) => bloco.pulado);
@@ -36,7 +31,10 @@ export default function Repertorio({ controlador, podeMudar }) {
             <div className="w-full xl:w-auto">
               <Options
                 rotulo="Modelo do repertório"
-                opcoes={OPCOES_DE_MODELO}
+                opcoes={controlador.modelos.map(({ codigo, nome }) => ({
+                  valor: codigo,
+                  rotulo: nome,
+                }))}
                 valor={modelo}
                 aoMudar={controlador.escolherModelo}
               />
@@ -46,7 +44,7 @@ export default function Repertorio({ controlador, podeMudar }) {
       </div>
       {erros.modelo && <ErrorText>{erros.modelo}</ErrorText>}
 
-      {modelo ? (
+      {montado ? (
         <Lista>
           {naTela.map((bloco) => (
             <BlocoDoRepertorio
@@ -62,7 +60,7 @@ export default function Repertorio({ controlador, podeMudar }) {
       ) : (
         <p className="tipo-apoio text-texto-secundario">
           {podeMudar
-            ? 'Escolha Missa ou Noite de Louvor para começar com as partes prontas.'
+            ? 'Escolha um modelo para começar com as partes prontas.'
             : 'O repertório ainda não foi montado.'}
         </p>
       )}
@@ -82,7 +80,7 @@ export default function Repertorio({ controlador, podeMudar }) {
         </>
       )}
 
-      {podeMudar && modelo && (
+      {podeMudar && montado && (
         <Button
           variante="secundario"
           icone="mais"
@@ -207,9 +205,9 @@ function BlocoPulado({ bloco, aoTrazer }) {
 
 /** As partes da Noite de Louvor têm cor própria no Figma. As da Missa são só texto. */
 const CORES = {
-  Marianas: 'bg-tag-missa-fundo text-tag-missa-texto',
-  Animadas: 'bg-tag-reuniao-fundo text-tag-reuniao-texto',
-  Oração: 'bg-tag-evento-fundo text-tag-evento-texto',
+  Marianas: 'bg-tag-azul-fundo text-tag-azul-texto',
+  Animadas: 'bg-tag-marrom-fundo text-tag-marrom-texto',
+  Oração: 'bg-tag-cinza-fundo text-tag-cinza-texto',
 };
 
 export function NomeDoBloco({ bloco: { nome, extra } }) {

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { Link, useLocation } from 'react-router';
 import Icon from '../../components/Icon/Icon';
 import { pode, useSessao } from '../../../data/sessao';
-import { ENDERECOS } from '../../../utils/enderecos';
+import { entradaDaLideranca, ENDERECOS } from '../../../utils/enderecos';
 import { aplicarTema, comTransicaoDeTema, temaAtual } from '../../../utils/tema';
 
 /** Cabeçalho com o menu que as permissões da pessoa deixam. */
@@ -14,20 +14,17 @@ export default function NavBar() {
     return <Cabecalho {...(pathname !== ENDERECOS.entrar && { hrefDeEntrar: ENDERECOS.entrar })} />;
   }
 
-  const cadastra = pode(pessoa, 'cadastrar_compromissos');
+  const entrada = entradaDaLideranca(pessoa.permissoes);
   const areas = [
     { rotulo: 'Agenda', href: ENDERECOS.agenda, aberta: true },
     { rotulo: 'Música', href: ENDERECOS.musica, aberta: pode(pessoa, 'ver_musica') },
-    {
-      rotulo: 'Liderança',
-      href: cadastra ? ENDERECOS.lideranca : ENDERECOS.acessos,
-      aberta: cadastra || pode(pessoa, 'gerenciar_acessos'),
-    },
+    { rotulo: 'Liderança', href: entrada, comeco: ENDERECOS.lideranca, aberta: entrada !== null },
   ];
   // O começo do endereço diz a área. O que não é de nenhuma outra é da agenda.
   const daArea =
-    areas.find(({ href }) => href !== ENDERECOS.agenda && pathname.startsWith(href))?.href ??
-    ENDERECOS.agenda;
+    areas.find(
+      ({ href, comeco = href }) => href !== ENDERECOS.agenda && pathname.startsWith(comeco),
+    )?.href ?? ENDERECOS.agenda;
   const atual = pathname === ENDERECOS.conta ? undefined : daArea;
   const menu = areas
     .filter(({ aberta }) => aberta)

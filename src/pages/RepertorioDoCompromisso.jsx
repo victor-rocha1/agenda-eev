@@ -55,7 +55,7 @@ export default function RepertorioDoCompromisso() {
 
 function Conteudo({ dados }) {
   const { compromisso, musicos } = dados;
-  const { titulo, tipo, data, exige_preparo } = compromisso;
+  const { titulo, tag, data, exige_preparo } = compromisso;
   // Quem só vê a Música lê tudo, e o banco recusa a gravação.
   const podeMontar = usePode('montar_musica');
   const cancelado = compromisso.status === 'cancelado';
@@ -79,7 +79,7 @@ function Conteudo({ dados }) {
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Tag tipo={tipo} />
+            <Tag tag={tag} />
             {exige_preparo && <PrepTag />}
             {cancelado && <CanceledTag />}
           </div>

@@ -69,7 +69,16 @@ const DATAS_MARCADAS = [
 
 export function calendarioDe2027() {
   const marcados = DATAS_MARCADAS.map(([data, tipo, titulo, local, hora_inicio, descricao]) =>
-    criar({ data, tipo, titulo, local, hora_inicio, descricao }),
+    criar({
+      data,
+      tipo,
+      titulo,
+      local,
+      hora_inicio,
+      descricao,
+      // Páscoa, tríduos e festas são para todo mundo.
+      quem_ve: tipo === 'missa' ? 'todos' : null,
+    }),
   );
   const louvores = marcados.filter(({ tipo }) => tipo === 'noite_louvor');
   return [...marcados, ...louvores.map(intercessaoAntesDe), ...todoMes()].map(
@@ -94,14 +103,14 @@ function todoMes() {
   const compromissos = meses.flatMap((mes) => {
     const [segundo, quarto] = [domingoDoMes(mes, 2), domingoDoMes(mes, 4)];
     const missa = (data, hora_inicio) =>
-      criar({ data, hora_inicio, tipo: 'missa', titulo: 'Missa', participantes: 'musica' });
+      criar({ data, hora_inicio, tipo: 'missa', titulo: 'Missa', quem_ve: 'musica' });
     return [
       missa(segundo, '07:00'),
       criar({
         data: segundo,
         hora_inicio: '08:30',
         tipo: 'reuniao',
-        participantes: 'todos',
+        quem_ve: 'todos',
         titulo: 'Reunião do Ministério Em Espírito e em Verdade',
       }),
       missa(segundo, '19:00'),
@@ -119,10 +128,10 @@ function domingoDoMes(mes, qual) {
   return somarDias(primeiroDomingo, 7 * (qual - 1));
 }
 
-function criar({ participantes, hora_inicio, hora_fim, local, descricao, ...dados }) {
+function criar({ quem_ve, hora_inicio, hora_fim, local, descricao, ...dados }) {
   return {
     ...dados,
-    participantes: participantes ?? null,
+    quem_ve: quem_ve ?? null,
     hora_inicio: hora_inicio ?? null,
     hora_fim: hora_fim ?? null,
     local: local ?? null,

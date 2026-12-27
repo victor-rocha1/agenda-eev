@@ -49,10 +49,10 @@ beforeAll(async () => {
     'reuniao',
   ]) {
     const { rows } = await banco.query(
-      `insert into compromissos (titulo, tipo, participantes, data, hora_inicio, local)
-       values ($1, $1::text::tipo_de_compromisso, $2, '2026-12-27', '19:00', 'Matriz')
+      `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
+       values ($1, $1, $2, '2026-12-27', '19:00', 'Matriz')
        returning id`,
-      [tipo, tipo === 'reuniao' ? 'musica' : null],
+      [tipo, ['missa', 'reuniao'].includes(tipo) ? 'musica' : null],
     );
     ids[tipo] = rows[0]?.id ?? '';
   }
@@ -169,7 +169,7 @@ describe('salvar_musica', () => {
   });
 
   it.each([
-    ['o modelo não foi escolhido', { ...DADOS, modelo: null }],
+    ['falta o nome de uma parte', { ...DADOS, blocos: [{ ...DADOS.blocos[1], nome: null }] }],
     [
       'a mesma conta aparece duas vezes na escala',
       () => ({ ...DADOS, escala: [1, 2].map(() => ({ usuario_id: pessoas.ana, nome: 'Ana' })) }),
@@ -178,6 +178,14 @@ describe('salvar_musica', () => {
     await como(banco, pessoas.ana, async (consultar) => {
       const corpo = typeof dados === 'function' ? dados() : dados;
       await expect(salvar(consultar, 0, corpo)).rejects.toThrow(/constraint/);
+    });
+  });
+
+  it('aceita sem modelo, porque ele pode ter sido apagado com a tela aberta', async () => {
+    await como(banco, pessoas.ana, async (consultar) => {
+      const dados = { ...DADOS, modelo: 'apagado' };
+      expect(await salvar(consultar, 0, dados)).toEqual({ salvo: true, versao: 1 });
+      expect((await lerTudo(consultar)).repertorio).toMatchObject([{ modelo: null }]);
     });
   });
 

@@ -2,8 +2,11 @@ import { useCallback, useState } from 'react';
 import { useMatch, useSearchParams } from 'react-router';
 import { useToast } from '../assets/components/Message/Message';
 import { useCloseModal } from '../assets/components/Modal/Modal';
-import { lerAgendaPublica, lerQuaisExigemPreparo } from '../data/compromissos';
+import { lerTextos } from '../data/cadastros';
+import { TEXTOS } from '../data/cadastrosIniciais';
+import { lerAgendaPublica, lerOpcoesDoCadastro, lerQuaisExigemPreparo } from '../data/compromissos';
 import { usePode } from '../data/sessao';
+import { tagsParaEscolher } from '../utils/cadastros';
 import { futuros, proximo } from '../utils/compromissos';
 import { ENDERECOS } from '../utils/enderecos';
 import { rascunhoVazio } from '../utils/formulario';
@@ -13,19 +16,19 @@ import { useAgora, useLeitura } from '../utils/hooks';
 export default function useAgenda() {
   const agora = useAgora();
   const ehDaEquipe = usePode('ver_musica');
+  const podeCadastrar = usePode('cadastrar_compromissos');
   const { leitura, atualizar, tentarDeNovo } = useLeitura(
-    useCallback(() => lerAgenda(ehDaEquipe), [ehDaEquipe]),
+    useCallback(() => lerAgenda(ehDaEquipe, podeCadastrar), [ehDaEquipe, podeCadastrar]),
   );
   const [visualizacao, mudarVisualizacao] = useState('lista');
   const [resumoAberto, setResumoAberto] = useState(false);
   const idAberto = useMatch(ENDERECOS.compromisso)?.params.id;
   const cadastroAberto = useMatch(ENDERECOS.novoNaAgenda) !== null;
-  const podeCadastrar = usePode('cadastrar_compromissos');
   const [busca] = useSearchParams();
   const { mensagem, avisar } = useToast();
   const fecharJanela = useCloseModal(ENDERECOS.agenda);
 
-  const compromissos = leitura.dados ?? [];
+  const { compromissos = [], textos = TEXTOS, opcoes } = leitura.dados ?? {};
   const emOrdem = futuros(compromissos, agora);
   const aberto = compromissos.find(({ id }) => id === idAberto);
 
@@ -33,6 +36,7 @@ export default function useAgenda() {
     leitura,
     tentarDeNovo,
     agora,
+    textos,
     compromissos,
     futuros: emOrdem,
     proximo: proximo(emOrdem),
@@ -42,7 +46,12 @@ export default function useAgenda() {
     podeCadastrar,
     /** Abre com o dia tocado no calendário. */
     cadastro:
-      cadastroAberto && podeCadastrar ? { inicial: rascunhoVazio(busca.get('dia') ?? '') } : null,
+      cadastroAberto && opcoes
+        ? {
+            inicial: rascunhoVazio(tagsParaEscolher(opcoes.tags)[0], busca.get('dia') ?? ''),
+            opcoes,
+          }
+        : null,
     aoSalvar: (confirmacao) => {
       atualizar();
       avisar(confirmacao);
@@ -60,15 +69,23 @@ export default function useAgenda() {
   };
 }
 
-/** A equipe também vê quem exige preparo. O público nunca recebe essa informação. */
-async function lerAgenda(ehDaEquipe) {
-  const semPreparo = [];
-  const [publicos, comPreparo] = await Promise.all([
+/**
+ * A equipe também vê quem exige preparo, e quem cadastra recebe as tags e os endereços. O público
+ * nunca recebe isso.
+ */
+async function lerAgenda(ehDaEquipe, podeCadastrar) {
+  const [publicos, textos, comPreparo, opcoes] = await Promise.all([
     lerAgendaPublica(),
-    ehDaEquipe ? lerQuaisExigemPreparo() : semPreparo,
+    lerTextos(),
+    ehDaEquipe ? lerQuaisExigemPreparo() : [],
+    podeCadastrar ? lerOpcoesDoCadastro() : null,
   ]);
-  return publicos.map((compromisso) => ({
-    ...compromisso,
-    exige_preparo: comPreparo.includes(compromisso.id),
-  }));
+  return {
+    textos,
+    opcoes,
+    compromissos: publicos.map((compromisso) => ({
+      ...compromisso,
+      exige_preparo: comPreparo.includes(compromisso.id),
+    })),
+  };
 }

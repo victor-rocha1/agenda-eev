@@ -10,9 +10,14 @@ const PERIODOS = [
   { valor: 'tudo', rotulo: 'Tudo' },
 ];
 
-export default function ResumoParaWhatsApp({ compromissos, agora, aoFechar }) {
+export default function ResumoParaWhatsApp({ titulo, compromissos, agora, aoFechar }) {
   const previa = useRef(null);
-  const { periodo, mudarPeriodo, texto, copia } = useResumo(compromissos, agora, previa);
+  const { periodo, mudarPeriodo, texto, copia } = useResumo({
+    titulo,
+    compromissos,
+    agora,
+    previa,
+  });
   return (
     <Modal titulo="Resumo para WhatsApp" aoFechar={aoFechar}>
       <p className="tipo-apoio text-texto-secundario">
@@ -40,9 +45,9 @@ export default function ResumoParaWhatsApp({ compromissos, agora, aoFechar }) {
 }
 
 /** Período escolhido, texto do resumo e cópia. */
-function useResumo(compromissos, agora, previa) {
+function useResumo({ titulo, compromissos, agora, previa }) {
   const [periodo, setPeriodo] = useState('7');
-  const texto = textoDaAgenda(compromissos, periodo, agora);
+  const texto = textoDaAgenda(compromissos, periodo, agora, titulo);
   const { recomecar, ...copia } = useCopy(texto, previa);
 
   return {

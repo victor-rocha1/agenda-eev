@@ -24,10 +24,10 @@ beforeAll(async () => {
     pessoas[pessoa] = rows[0].id;
     await darPapeis(banco, rows[0].id, ...papeis);
   }
-  await banco.exec(`insert into compromissos (titulo, tipo, participantes, data) values
-    ('Missa', 'missa', null, '2027-01-10'),
+  await banco.exec(`insert into compromissos (titulo, tipo, quem_ve, data) values
+    ('Missa', 'missa', 'todos', '2027-01-10'),
     ('Ensaio', 'ensaio', null, '2027-01-11'),
-    ('Coordenação', 'reuniao', 'administracao', '2027-01-12')`);
+    ('Coordenação', 'reuniao', 'lideranca', '2027-01-12')`);
 }, 60_000);
 afterAll(() => banco.close());
 beforeEach(() => banco.exec('begin'));

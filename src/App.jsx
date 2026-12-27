@@ -2,12 +2,14 @@ import { Navigate, Route, Routes } from 'react-router';
 import Acessos from './pages/Acessos';
 import Agenda from './pages/Agenda';
 import AreaRestrita, { Saida, SoQuemEntrou } from './pages/AreaRestrita';
+import Cadastros from './pages/Cadastros';
 import Conta from './pages/Conta';
 import Entrar from './pages/Entrar';
 import Lideranca from './pages/Lideranca';
 import Musica from './pages/Musica';
 import Privacidade from './pages/Privacidade';
 import RepertorioDoCompromisso from './pages/RepertorioDoCompromisso';
+import Textos from './pages/Textos';
 import { ENDERECOS } from './utils/enderecos';
 
 export default function App() {
@@ -43,6 +45,12 @@ export default function App() {
       </Route>
       <Route element={<AreaRestrita permissao="gerenciar_acessos" />}>
         <Route path={ENDERECOS.acessos} element={<Acessos />} />
+      </Route>
+      <Route element={<AreaRestrita permissao="gerenciar_cadastros" />}>
+        <Route path={ENDERECOS.cadastros} element={<Cadastros />} />
+      </Route>
+      <Route element={<AreaRestrita permissao="mudar_textos" />}>
+        <Route path={ENDERECOS.textos} element={<Textos />} />
       </Route>
       <Route path="*" element={<Navigate to={ENDERECOS.agenda} replace />} />
     </Routes>

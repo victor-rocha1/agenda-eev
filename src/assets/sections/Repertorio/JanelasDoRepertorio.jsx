@@ -9,7 +9,6 @@ import {
   adicionarBloco,
   guardarMusica,
   lerMusicaDigitada,
-  MODELOS,
   paraSalvar,
   removerMusica,
 } from '../../../utils/repertorio';
@@ -188,7 +187,7 @@ function JanelaDoNovoBloco({ aoAdicionar, aoFechar }) {
 function JanelaDaTroca({ modelo, aoTrocar, aoFechar }) {
   return (
     <ConfirmModal
-      titulo={`Trocar para ${MODELOS[modelo].rotulo}?`}
+      titulo={`Trocar para ${modelo.nome}?`}
       texto="As músicas já preenchidas não se perdem. Elas vão para blocos extras, no fim do repertório."
       aoFechar={aoFechar}
       acoes={<ModalActions principal={<Button onClick={aoTrocar}>Trocar modelo</Button>} />}

@@ -1,3 +1,5 @@
+import { IconButton } from '../Button/Button';
+
 /**
  * Tabela feita de grades. "medidas" são as classes das colunas, iguais no cabeçalho e nas linhas. Não
  * é a tabela do navegador porque ela não segura um link do tamanho da linha em todos eles.
@@ -37,6 +39,16 @@ export function Row({ medidas, className = '', children }) {
     >
       {children}
     </div>
+  );
+}
+
+/** A linha da tabela no celular: um cartão com o botão de editar ao lado. */
+export function RowCard({ rotuloDeEditar, aoEditar, children }) {
+  return (
+    <li className="animate-entrar flex items-center gap-3 rounded-card border border-borda-sutil bg-fundo-superficie p-3.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
+      <IconButton icone="editar" rotulo={rotuloDeEditar} onClick={aoEditar} />
+    </li>
   );
 }
 

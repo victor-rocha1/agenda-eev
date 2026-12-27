@@ -72,12 +72,13 @@ describe('cadastro', () => {
     expect(endereco()).toBe('/lideranca/novo');
   });
 
-  it('cadastra uma reunião só depois de dizer quem participa', async () => {
+  it('cadastra uma reunião só depois de dizer quem vê', async () => {
     const { usuario } = abrir('/lideranca', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
     const tela = within(await janela('Novo compromisso'));
     await usuario.type(tela.getByLabelText('Título'), 'Reunião de Planejamento');
-    expect(tela.queryByRole('group', { name: 'Quem participa' })).toBeNull();
+    await usuario.click(tela.getByRole('button', { name: 'Evento' }));
+    expect(tela.queryByRole('group', { name: 'Quem vê' })).toBeNull();
     await usuario.click(tela.getByRole('button', { name: 'Reunião' }));
     await usuario.type(tela.getByLabelText('Data'), '2025-12-20');
     await usuario.type(tela.getByLabelText('Início (opcional)'), '22:00');
@@ -86,7 +87,7 @@ describe('cadastro', () => {
     expect(tela.getByText('Esta data já passou.')).toBeTruthy();
     expect(tela.getByText('Termina no dia seguinte.')).toBeTruthy();
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
-    expect(tela.getByText('Escolha quem participa.')).toBeTruthy();
+    expect(tela.getByText('Escolha quem vê.')).toBeTruthy();
     await usuario.click(tela.getByRole('radio', { name: /Liderança/ }));
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
 
@@ -94,7 +95,7 @@ describe('cadastro', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(noBanco('Reunião de Planejamento')).toMatchObject({
       tipo: 'reuniao',
-      participantes: 'administracao',
+      quem_ve: 'lideranca',
       hora_fim: '01:00',
       descricao: null,
       exige_preparo: false,

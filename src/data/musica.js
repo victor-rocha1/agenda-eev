@@ -1,17 +1,22 @@
 import { lerBanco, mudarBanco } from './bancoLocal';
+import { completar } from './compromissos';
 import { lerPessoa } from './pessoaDeTeste';
 import { pessoaPode } from '../utils/acessos';
-import { ehDaMusica, temRepertorio } from '../utils/compromissos';
+import { ehDaMusica } from '../utils/compromissos';
 
-/** Os compromissos que envolvem a equipe de música, cada um com a sua escala, e quem é da equipe. */
+/** Os compromissos que envolvem a equipe de música, cada um com a sua escala, as tags e a equipe. */
 export async function lerCompromissosDaMusica() {
-  const { compromissos, musica, ...acessos } = lerBanco();
+  const banco = lerBanco();
   return {
-    musicos: listarMusicos(acessos),
-    compromissos: compromissos.filter(ehDaMusica).map((compromisso) => ({
-      ...compromisso,
-      escala: (temRepertorio(compromisso.tipo) && musica[compromisso.id]?.escala) || [],
-    })),
+    tags: banco.tags,
+    musicos: listarMusicos(banco),
+    compromissos: banco.compromissos
+      .map((compromisso) => completar(compromisso, banco))
+      .filter(ehDaMusica)
+      .map((compromisso) => ({
+        ...compromisso,
+        escala: (compromisso.tag.tem_repertorio && banco.musica[compromisso.id]?.escala) || [],
+      })),
   };
 }
 
@@ -24,10 +29,16 @@ function listarMusicos({ pessoas, permissoes }) {
 
 /** Devolve null quando o compromisso não existe ou não tem escala e repertório. */
 export async function lerMusica(id) {
-  const { compromissos, musica, ...acessos } = lerBanco();
-  const compromisso = compromissos.find((c) => c.id === id && temRepertorio(c.tipo));
-  if (!compromisso) return null;
-  return { compromisso, salva: musica[id] ?? null, musicos: listarMusicos(acessos) };
+  const banco = lerBanco();
+  const encontrado = banco.compromissos.find((compromisso) => compromisso.id === id);
+  const compromisso = encontrado && completar(encontrado, banco);
+  if (!compromisso?.tag.tem_repertorio || !ehDaMusica(compromisso)) return null;
+  return {
+    compromisso,
+    salva: banco.musica[id] ?? null,
+    musicos: listarMusicos(banco),
+    modelos: banco.modelos,
+  };
 }
 
 /**

@@ -1,54 +1,64 @@
 import Icon from '../Icon/Icon';
 
-/** "ponto" usa a cor do texto da tag, que aparece bem sobre o cartão nos dois temas. */
-export const TIPOS = {
-  missa: {
-    rotulo: 'Missa',
-    cores: 'bg-tag-missa-fundo text-tag-missa-texto',
-    ponto: 'bg-tag-missa-texto',
+/**
+ * A paleta das tags, com contraste nos dois temas. "ponto" usa a cor do texto, que aparece bem sobre o
+ * cartão. O banco só aceita estas cores.
+ */
+export const CORES_DE_TAG = {
+  azul: {
+    nome: 'Azul',
+    cores: 'bg-tag-azul-fundo text-tag-azul-texto',
+    ponto: 'bg-tag-azul-texto',
   },
-  noite_louvor: {
-    rotulo: 'Noite de Louvor',
-    cores: 'bg-tag-louvor-fundo text-tag-louvor-texto',
-    ponto: 'bg-tag-louvor-texto',
+  rosa: {
+    nome: 'Rosa',
+    cores: 'bg-tag-rosa-fundo text-tag-rosa-texto',
+    ponto: 'bg-tag-rosa-texto',
   },
-  intercessao: {
-    rotulo: 'Intercessão',
-    cores: 'bg-tag-intercessao-fundo text-tag-intercessao-texto',
-    ponto: 'bg-tag-intercessao-texto',
+  vermelho: {
+    nome: 'Vermelho',
+    cores: 'bg-tag-vermelho-fundo text-tag-vermelho-texto',
+    ponto: 'bg-tag-vermelho-texto',
   },
-  evento: {
-    rotulo: 'Evento',
-    cores: 'bg-tag-evento-fundo text-tag-evento-texto',
-    ponto: 'bg-tag-evento-texto',
+  cinza: {
+    nome: 'Cinza',
+    cores: 'bg-tag-cinza-fundo text-tag-cinza-texto',
+    ponto: 'bg-tag-cinza-texto',
   },
-  missao: {
-    rotulo: 'Missão',
-    cores: 'bg-tag-missao-fundo text-tag-missao-texto',
-    ponto: 'bg-tag-missao-texto',
+  verde: {
+    nome: 'Verde',
+    cores: 'bg-tag-verde-fundo text-tag-verde-texto',
+    ponto: 'bg-tag-verde-texto',
   },
-  ensaio: {
-    rotulo: 'Ensaio',
-    cores: 'bg-tag-ensaio-fundo text-tag-ensaio-texto',
-    ponto: 'bg-tag-ensaio-texto',
+  turquesa: {
+    nome: 'Turquesa',
+    cores: 'bg-tag-turquesa-fundo text-tag-turquesa-texto',
+    ponto: 'bg-tag-turquesa-texto',
   },
-  reuniao: {
-    rotulo: 'Reunião',
-    cores: 'bg-tag-reuniao-fundo text-tag-reuniao-texto',
-    ponto: 'bg-tag-reuniao-texto',
+  marrom: {
+    nome: 'Marrom',
+    cores: 'bg-tag-marrom-fundo text-tag-marrom-texto',
+    ponto: 'bg-tag-marrom-texto',
+  },
+  roxo: {
+    nome: 'Roxo',
+    cores: 'bg-tag-roxo-fundo text-tag-roxo-texto',
+    ponto: 'bg-tag-roxo-texto',
+  },
+  dourado: {
+    nome: 'Dourado',
+    cores: 'bg-tag-dourado-fundo text-tag-dourado-texto',
+    ponto: 'bg-tag-dourado-texto',
   },
 };
 
-/** Na ordem em que aparecem nos filtros e no cadastro. */
-export const OPCOES_DE_TIPO = Object.keys(TIPOS).map((valor) => ({
-  valor,
-  rotulo: TIPOS[valor].rotulo,
-}));
-
-export default function Tag({ tipo }) {
-  const { rotulo, cores } = TIPOS[tipo];
+export default function Tag({ tag }) {
   return (
-    <span className={`rounded-tag px-2 py-1 tipo-badge whitespace-nowrap ${cores}`}>{rotulo}</span>
+    <span
+      className={`max-w-full truncate rounded-tag px-2 py-1 tipo-badge ${CORES_DE_TAG[tag.cor].cores}`}
+    >
+      {tag.nome}
+    </span>
   );
 }
 
@@ -62,7 +72,7 @@ export function CanceledTag() {
 
 const CORES_DO_ACESSO = {
   eevadm: 'bg-texto-principal text-texto-invertido',
-  eev02: 'bg-tag-ensaio-fundo text-tag-ensaio-texto',
+  eev02: 'bg-tag-turquesa-fundo text-tag-turquesa-texto',
 };
 
 /** Acesso de uma pessoa: Membro, Músico, Liderança. */

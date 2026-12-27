@@ -26,7 +26,7 @@ export default function Agenda() {
   return (
     <>
       <Topo>
-        <Title leve="agenda" forte="Espírito em Verdade">
+        <Title leve={agenda.textos.agenda_leve} forte={agenda.textos.agenda_forte}>
           <ProximoCompromisso compromisso={agenda.proximo} />
         </Title>
       </Topo>
@@ -39,7 +39,7 @@ export default function Agenda() {
           resumoDesligado={leitura.situacao !== 'pronta'}
         />
         <Carregamento leitura={leitura} oQue="a agenda" aoTentarDeNovo={agenda.tentarDeNovo}>
-          {(compromissos) =>
+          {({ compromissos }) =>
             visualizacao === 'lista' ? (
               <Lista compromissos={agenda.futuros} />
             ) : (
@@ -62,13 +62,14 @@ export default function Agenda() {
       )}
       {agenda.cadastro && (
         <FormularioDeCompromisso
-          inicial={agenda.cadastro.inicial}
+          {...agenda.cadastro}
           aoSalvar={agenda.aoSalvar}
           aoFechar={agenda.fecharJanela}
         />
       )}
       {resumo.aberto && (
         <ResumoParaWhatsApp
+          titulo={agenda.textos.whatsapp_titulo}
           compromissos={agenda.compromissos}
           agora={agora}
           aoFechar={resumo.fechar}

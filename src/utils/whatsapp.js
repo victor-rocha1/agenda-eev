@@ -20,7 +20,7 @@ function abertura(compromisso) {
 }
 
 /** Resumo agrupado por dia. Devolve null quando não há nada no período. */
-export function textoDaAgenda(compromissos, periodo, agora) {
+export function textoDaAgenda(compromissos, periodo, agora, titulo) {
   const limite = periodo === 'tudo' ? null : somarDias(hojeEmBrasilia(agora), Number(periodo));
   const noPeriodo = futuros(compromissos, agora).filter(
     ({ data }) => limite === null || data <= limite,
@@ -28,15 +28,15 @@ export function textoDaAgenda(compromissos, periodo, agora) {
   if (noPeriodo.length === 0) return null;
 
   const partes = noPeriodo.map((compromisso, posicao) => {
-    const { titulo, status, data } = compromisso;
+    const { status, data } = compromisso;
     const novoDia = data !== noPeriodo[posicao - 1]?.data;
     return [
       ...(novoDia ? [negrito(formatarData(data))] : []),
-      status === 'cancelado' ? cancelado(titulo) : titulo,
+      status === 'cancelado' ? cancelado(compromisso.titulo) : compromisso.titulo,
       comMaiuscula(horarioELocal(compromisso)),
     ].join('\n');
   });
-  return juntar([negrito('Agenda do Ministério'), ...partes]);
+  return juntar([negrito(titulo), ...partes]);
 }
 
 export function textoDoCompromisso(compromisso) {

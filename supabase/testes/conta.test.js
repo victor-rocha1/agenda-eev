@@ -46,8 +46,8 @@ describe('excluir a própria conta', () => {
   it('mantém o nome nas escalas antigas e o histórico', async () => {
     const pessoa = await criarPessoa('sai@exemplo.com', 'eev02');
     await banco.exec(`
-      insert into compromissos (titulo, tipo, data, hora_inicio, local)
-      values ('Missa', 'missa', '2026-01-01', '19:00', 'Matriz')`);
+      insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
+      values ('Missa', 'missa', 'todos', '2026-01-01', '19:00', 'Matriz')`);
     await banco.query(
       `insert into escala (compromisso_id, usuario_id, nome, ordem) select id, $1, 'Ana', 1 from compromissos`,
       [pessoa],

@@ -5,7 +5,6 @@ import { SelectField } from '../assets/components/Field/Field';
 import Message from '../assets/components/Message/Message';
 import { useCloseModal } from '../assets/components/Modal/Modal';
 import Page from '../assets/components/Page/Page';
-import { OPCOES_DE_TIPO } from '../assets/components/Tag/Tag';
 import DetalheDoCompromisso from '../assets/sections/DetalheDoCompromisso/DetalheDoCompromisso';
 import ListaDeCompromissos, {
   Carregamento,
@@ -14,7 +13,8 @@ import Topo from '../assets/sections/Topo/Topo';
 import { lerCompromissosDaMusica } from '../data/musica';
 import { useSessao } from '../data/sessao';
 import NaoEncontrado from './NaoEncontrado';
-import { anteriores, futuros, temRepertorio } from '../utils/compromissos';
+import { tagsParaFiltrar } from '../utils/cadastros';
+import { anteriores, futuros, tagEhDaMusica } from '../utils/compromissos';
 import { enderecoDe, ENDERECOS } from '../utils/enderecos';
 import { useAgora, useLeitura } from '../utils/hooks';
 import { estaNaEscala, quemEstaNasEscalas } from '../utils/repertorio';
@@ -35,7 +35,12 @@ export default function Musica() {
       </Topo>
 
       <Page>
-        <Filtros filtros={filtros} nomes={musica.nomes} aoMudar={musica.mudarFiltros} />
+        <Filtros
+          tags={musica.tags}
+          filtros={filtros}
+          nomes={musica.nomes}
+          aoMudar={musica.mudarFiltros}
+        />
         <Carregamento
           leitura={musica.leitura}
           oQue="os compromissos"
@@ -62,17 +67,12 @@ export default function Musica() {
   );
 }
 
-const TIPOS_DO_FILTRO = [
-  { valor: 'todos', rotulo: 'Todos' },
-  // A Intercessão não envolve a equipe de música.
-  ...OPCOES_DE_TIPO.filter(({ valor }) => valor !== 'intercessao' && valor !== 'evento'),
-];
 const PERIODOS = [
   { valor: 'proximos', rotulo: 'Próximos' },
   { valor: 'anteriores', rotulo: 'Anteriores' },
 ];
 
-function Filtros({ filtros, nomes, aoMudar }) {
+function Filtros({ tags, filtros, nomes, aoMudar }) {
   return (
     <div
       role="search"
@@ -81,7 +81,10 @@ function Filtros({ filtros, nomes, aoMudar }) {
     >
       <Filter
         rotulo="Tipo de compromisso"
-        opcoes={TIPOS_DO_FILTRO}
+        opcoes={[
+          { valor: 'todos', rotulo: 'Todos' },
+          ...tags.map(({ codigo, nome }) => ({ valor: codigo, rotulo: nome })),
+        ]}
         valor={filtros.tipo}
         aoMudar={(tipo) => aoMudar({ tipo })}
       />
@@ -130,7 +133,7 @@ function useMusica() {
   const { leitura, tentarDeNovo } = useLeitura(lerCompromissosDaMusica);
   // Os filtros ficam no endereço, para continuarem iguais quando a pessoa volta do repertório.
   const [busca, setBusca] = useSearchParams();
-  const { compromissos = [], musicos = [] } = leitura.dados ?? {};
+  const { compromissos = [], musicos = [], tags = [] } = leitura.dados ?? {};
   // Quem está usando já aparece como "Eu".
   const nomes = quemEstaNasEscalas(
     compromissos.map(({ escala }) => escala),
@@ -157,6 +160,7 @@ function useMusica() {
   return {
     leitura,
     tentarDeNovo,
+    tags: tagsParaFiltrar(tags, compromissos).filter(tagEhDaMusica),
     filtros,
     nomes,
     mudarFiltros: (novos) => {
@@ -173,8 +177,8 @@ function useMusica() {
     compromissos:
       filtros.periodo === 'anteriores' ? anteriores(escolhidos, agora) : futuros(escolhidos, agora),
     /** Ensaio e reunião abrem só o detalhe, por cima da lista. */
-    endereco: ({ id, tipo }) =>
-      temRepertorio(tipo)
+    endereco: ({ id, tag }) =>
+      tag.tem_repertorio
         ? enderecoDe('repertorio', id)
         : enderecoDe('detalheDaMusica', id) + filtroNoEndereco,
     detalhe,

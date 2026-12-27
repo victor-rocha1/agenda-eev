@@ -9,7 +9,7 @@ import { BotaoGoogle } from '../pages/Entrar';
 
 const missa = {
   titulo: 'Missa da Juventude',
-  tipo: 'missa',
+  tag: { nome: 'Missa', cor: 'azul' },
   data: '2025-12-28',
   hora_inicio: '19:00',
   hora_fim: null,

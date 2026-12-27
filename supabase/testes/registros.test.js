@@ -17,8 +17,8 @@ afterAll(() => banco.close());
 it('guarda pessoa, ação, título do momento e horário, e sobrevive à exclusão', async () => {
   const registros = await como(banco, admin, async (consultar) => {
     for (const sql of [
-      `insert into compromissos (titulo, tipo, data, hora_inicio, local)
-       values ('Missa', 'missa', '2026-12-27', '19:00', 'Matriz')`,
+      `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
+       values ('Missa', 'missa', 'todos', '2026-12-27', '19:00', 'Matriz')`,
       `update compromissos set titulo = 'Missa da Juventude'`,
       `update compromissos set titulo = titulo`,
       `update compromissos set status = 'cancelado', motivo_cancelamento = 'Chuva'`,
@@ -54,8 +54,8 @@ it('guarda pessoa, ação, título do momento e horário, e sobrevive à exclus�
 
 it('registra sem pessoa quando a mudança é feita no painel do banco', async () => {
   await banco.query(
-    `insert into compromissos (titulo, tipo, data, hora_inicio, local)
-     values ('Missa', 'missa', '2026-12-27', '19:00', 'Matriz')`,
+    `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
+     values ('Missa', 'missa', 'todos', '2026-12-27', '19:00', 'Matriz')`,
   );
   expect((await banco.query('select usuario_id, acao from registros')).rows).toEqual([
     { usuario_id: null, acao: 'criou' },

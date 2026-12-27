@@ -10,24 +10,24 @@ $$;
 
 with hoje as (select (now() at time zone 'America/Sao_Paulo')::date as dia)
 insert into public.compromissos
-  (titulo, tipo, participantes, data, hora_inicio, hora_fim, local, descricao, exige_preparo, status, motivo_cancelamento)
-select e.titulo, e.tipo::public.tipo_de_compromisso, e.participantes::public.participantes_da_reuniao,
+  (titulo, tipo, quem_ve, data, hora_inicio, hora_fim, local, descricao, exige_preparo, status, motivo_cancelamento)
+select e.titulo, e.tipo, e.quem_ve::public.quem_pode_ver,
   hoje.dia + e.em_dias, e.inicio::time, e.fim::time, e.local, e.descricao, e.preparo,
   e.status::public.status_do_compromisso, e.motivo
 from hoje, (values
-  ('Missa de Domingo', 'missa', null, -6, '19:00', '20:30', 'Matriz', null, false, 'ativo', null),
+  ('Missa de Domingo', 'missa', 'todos', -6, '19:00', '20:30', 'Matriz', null, false, 'ativo', null),
   ('Reunião do Grupo', 'reuniao', 'todos', 1, '19:00', '21:00', 'Salão Paroquial', null, false, 'ativo', null),
-  ('Missa da Juventude', 'missa', null, 2, '19:00', '20:30', 'Matriz',
+  ('Missa da Juventude', 'missa', 'todos', 2, '19:00', '20:30', 'Matriz',
     'Missa animada pelo ministério. Convide sua família e seus amigos.', true, 'ativo', null),
   ('Ensaio Geral', 'ensaio', null, 4, '20:00', '22:00', 'Salão Paroquial', null, false, 'ativo', null),
   ('Noite de Intercessão', 'intercessao', null, 5, '20:00', '21:30', 'Capela', null, false, 'ativo', null),
   ('Noite de Louvor', 'noite_louvor', null, 8, '19:30', '22:00', 'Quadra da Paróquia', null, true, 'ativo', null),
-  ('Reunião de Coordenadores', 'reuniao', 'administracao', 10, '20:00', '21:30', 'Sala da coordenação', null, false, 'ativo', null),
+  ('Reunião de Coordenadores', 'reuniao', 'lideranca', 10, '20:00', '21:30', 'Sala da coordenação', null, false, 'ativo', null),
   ('Reunião da Equipe de Música', 'reuniao', 'musica', 11, '20:00', null, 'Salão Paroquial', null, false, 'ativo', null),
   ('Vigília Jovem', 'noite_louvor', null, 14, '22:00', '02:00', 'Capela', null, false, 'cancelado', 'Chuva forte, a capela ficou alagada.'),
   ('Missão na Comunidade', 'missao', null, 16, '08:00', null, 'Praça da Matriz', null, false, 'ativo', null),
-  ('Missa de Envio', 'missa', null, 40, '10:00', '11:30', 'Matriz', null, false, 'ativo', null)
-) as e (titulo, tipo, participantes, em_dias, inicio, fim, local, descricao, preparo, status, motivo);
+  ('Missa de Envio', 'missa', 'todos', 40, '10:00', '11:30', 'Matriz', null, false, 'ativo', null)
+) as e (titulo, tipo, quem_ve, em_dias, inicio, fim, local, descricao, preparo, status, motivo);
 
 insert into public.escala (compromisso_id, nome, ordem)
 select c.id, p.nome, p.ordem

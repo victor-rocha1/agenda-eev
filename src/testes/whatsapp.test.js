@@ -48,11 +48,11 @@ Missa da Juventude
 19h00 às 20h30, Matriz`;
 
   it('7 dias, agrupado por dia', () => {
-    expect(textoDaAgenda(agenda, '7', agora)).toBe(seteDias);
+    expect(textoDaAgenda(agenda, '7', agora, 'Agenda do Ministério')).toBe(seteDias);
   });
 
   it('30 dias inclui o cancelado, sem fim e sem mostrar o motivo', () => {
-    expect(textoDaAgenda(agenda, '30', agora)).toBe(`${seteDias}
+    expect(textoDaAgenda(agenda, '30', agora, 'Agenda do Ministério')).toBe(`${seteDias}
 
 *Sex, 09/01*
 [CANCELADO] ~Vigília Jovem~
@@ -60,7 +60,9 @@ Missa da Juventude
   });
 
   it('tudo inclui o que está longe', () => {
-    expect(textoDaAgenda(agenda, 'tudo', agora)).toMatch(/\*Dom, 01\/03\*\nRetiro\n[^\n]+$/);
+    expect(textoDaAgenda(agenda, 'tudo', agora, 'Agenda do Ministério')).toMatch(
+      /\*Dom, 01\/03\*\nRetiro\n[^\n]+$/,
+    );
   });
 
   it('o limite de 7 dias inclui o sétimo dia e para nele', () => {
@@ -68,18 +70,22 @@ Missa da Juventude
       criar({ titulo: 'Dentro', data: '2026-01-02' }),
       criar({ titulo: 'Fora', data: '2026-01-03' }),
     ];
-    const texto = textoDaAgenda(noLimite, '7', agora);
+    const texto = textoDaAgenda(noLimite, '7', agora, 'Agenda do Ministério');
     expect(texto).toContain('Dentro');
     expect(texto).not.toContain('Fora');
   });
 
   it('começa a linha com maiúscula quando falta confirmar', () => {
     const semDefinir = criar({ hora_inicio: null, hora_fim: null, local: null });
-    expect(textoDaAgenda([semDefinir], '7', agora)).toContain('\nHorário e local a confirmar');
+    expect(textoDaAgenda([semDefinir], '7', agora, 'Agenda do Ministério')).toContain(
+      '\nHorário e local a confirmar',
+    );
   });
 
   it('sem compromissos no período, não gera texto', () => {
-    expect(textoDaAgenda([criar({ data: '2026-03-01' })], '7', agora)).toBeNull();
+    expect(
+      textoDaAgenda([criar({ data: '2026-03-01' })], '7', agora, 'Agenda do Ministério'),
+    ).toBeNull();
   });
 });
 

@@ -1,22 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { ehDaMusica, ehPublico, quemVe, temRepertorio } from '../utils/compromissos';
+import { TAGS } from '../data/cadastrosIniciais';
+import { ehDaMusica, ehPublico, explicarTag, quemVe } from '../utils/compromissos';
 
-describe('quem vê cada tipo', () => {
+const tagDe = (codigo) => TAGS.find((tag) => tag.codigo === codigo);
+
+describe('quem vê cada compromisso', () => {
   it.each([
-    ['missa', null, 'Todos', true, true],
-    ['missa', 'musica', 'Música e liderança', true, true],
-    ['noite_louvor', null, 'Todos', true, true],
-    ['missao', null, 'Todos', true, true],
-    ['intercessao', null, 'Todos', false, false],
-    ['evento', null, 'Todos', false, false],
-    ['ensaio', null, 'Música e liderança', true, false],
-    ['reuniao', 'todos', 'Todos', false, false],
-    ['reuniao', 'musica', 'Música e liderança', true, false],
-    ['reuniao', 'administracao', 'Só liderança', false, false],
-  ])('%s (%s): %s', (tipo, participantes, quem, naMusica, comRepertorio) => {
-    expect(quemVe({ tipo, participantes })).toBe(quem);
-    expect(ehPublico({ tipo, participantes })).toBe(quem === 'Todos');
-    expect(ehDaMusica({ tipo, participantes })).toBe(naMusica);
-    expect(temRepertorio(tipo)).toBe(comRepertorio);
+    ['missa', 'todos', 'Todos', true],
+    ['missa', 'musica', 'Música e liderança', true],
+    ['missa', 'lideranca', 'Só liderança', false],
+    ['noite_louvor', null, 'Todos', true],
+    ['missao', null, 'Todos', true],
+    ['intercessao', null, 'Todos', false],
+    ['evento', null, 'Todos', false],
+    ['ensaio', null, 'Música e liderança', true],
+    ['reuniao', 'todos', 'Todos', false],
+    ['reuniao', 'musica', 'Música e liderança', true],
+    ['reuniao', 'lideranca', 'Só liderança', false],
+  ])('%s (%s): %s', (codigo, quem_ve, quem, naMusica) => {
+    const compromisso = { tag: tagDe(codigo), quem_ve };
+    expect(quemVe(compromisso)).toBe(quem);
+    expect(ehPublico(compromisso)).toBe(quem === 'Todos');
+    expect(ehDaMusica(compromisso)).toBe(naMusica);
   });
+
+  it('a tag vale mais do que uma escolha antiga do compromisso', () => {
+    expect(quemVe({ tag: tagDe('noite_louvor'), quem_ve: 'lideranca' })).toBe('Todos');
+  });
+});
+
+it.each([
+  ['missa', 'Tem escala e repertório. Escolha abaixo quem vê.'],
+  ['noite_louvor', 'Aparece para todos na agenda e para a equipe de música.'],
+  ['ensaio', 'Aparece para a equipe de música e a liderança.'],
+  ['reuniao', 'Escolha abaixo quem vê.'],
+  ['evento', 'Aparece para todos na agenda.'],
+])('o cadastro explica a tag %s', (codigo, frase) => {
+  expect(explicarTag(tagDe(codigo))).toBe(frase);
 });

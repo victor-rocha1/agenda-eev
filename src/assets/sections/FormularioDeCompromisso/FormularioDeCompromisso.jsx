@@ -1,25 +1,26 @@
-import { useEffect, useRef } from 'react';
-import { ErrorText } from '../../components/Message/Message';
-import Button from '../../components/Button/Button';
 import { Options, RadioGroup, Switch } from '../../components/Choice/Choice';
 import Field, { LongField } from '../../components/Field/Field';
-import Modal, { UnsavedModal, useModal } from '../../components/Modal/Modal';
-import { OPCOES_DE_TIPO } from '../../components/Tag/Tag';
-import useFormulario from './useFormulario';
+import FormModal from '../../components/FormModal/FormModal';
+import Suggestions from '../../components/Suggestions/Suggestions';
 import { criarCompromisso } from '../../../data/compromissos';
-import { explicarTipo, PARTICIPANTES, QUEM_VE_A_MISSA } from '../../../utils/compromissos';
-import { trocarTipo } from '../../../utils/formulario';
+import { sugerirLugares, tagsParaEscolher } from '../../../utils/cadastros';
+import { explicarTag, QUEM_VE } from '../../../utils/compromissos';
+import { avisos, paraSalvar, trocarTag, validar } from '../../../utils/formulario';
+import { useAgora } from '../../../utils/hooks';
+import useFormulario from '../../../utils/useFormulario';
 
-export default function FormularioDeCompromisso({ inicial, aoSalvar, aoFechar }) {
-  const controlador = useFormulario({
+/** "opcoes" são as tags e os endereços salvos. */
+export default function FormularioDeCompromisso({ inicial, opcoes, aoSalvar, aoFechar }) {
+  const controlador = useCompromisso({
     inicial,
+    opcoes,
     salvar: async (dados) => {
       await criarCompromisso(dados);
       aoSalvar('Compromisso salvo.');
     },
   });
   return (
-    <JanelaDoFormulario
+    <JanelaDoCompromisso
       titulo="Novo compromisso"
       controlador={controlador}
       rotuloDeSalvar="Salvar compromisso"
@@ -28,60 +29,38 @@ export default function FormularioDeCompromisso({ inicial, aoSalvar, aoFechar })
   );
 }
 
-/** Janela do cadastro e da edição, que não fecha sem perguntar quando há mudanças. */
-export function JanelaDoFormulario({
-  titulo,
-  controlador,
-  rotuloDeSalvar,
-  antes,
-  depois,
-  aoFechar,
-}) {
-  const { mudancas } = controlador;
+/** Janela do cadastro e da edição, com os mesmos campos. */
+export function JanelaDoCompromisso({ controlador, ...janela }) {
   return (
-    <>
-      <Modal titulo={titulo} aoFechar={aoFechar} podeFechar={() => mudancas.podeSair(aoFechar)}>
-        {antes}
-        <Campos controlador={controlador} rotuloDeSalvar={rotuloDeSalvar} />
-        {depois}
-      </Modal>
-      <UnsavedModal
-        oQueMudou="Você mudou este compromisso."
-        mudancas={mudancas}
-        salvando={controlador.salvando}
-        aoSalvar={controlador.enviar}
-      />
-    </>
+    <FormModal {...janela} controlador={controlador} oQueMudou="Você mudou este compromisso.">
+      <Campos {...controlador} />
+    </FormModal>
   );
 }
 
-/** Campos do cadastro e da edição. Fecha a janela quando salva. */
-function Campos({ controlador, rotuloDeSalvar }) {
-  const { rascunho, mudar, erros, avisos } = controlador;
-  const { fechar } = useModal();
-  const formulario = useRef(null);
-
-  // Leva a pessoa ao primeiro campo com erro.
-  useEffect(() => {
-    if (Object.keys(erros).length > 0) {
-      formulario.current?.querySelector('[aria-invalid="true"], [data-invalido]')?.focus();
-    }
-    // Só depois de tentar salvar. Corrigir um campo não pode tirar o foco dele.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controlador.tentativas]);
-
-  const enviar = async (evento) => {
-    evento.preventDefault();
-    if (await controlador.enviar()) fechar();
+/** O formulário com a tag escolhida e os recados. "tagSalva" só existe na edição. */
+export function useCompromisso({ inicial, tagSalva, opcoes, salvar }) {
+  const tags = tagsParaEscolher(opcoes.tags, inicial.tipo);
+  const tagDe = (rascunho) => tags.find(({ codigo }) => codigo === rascunho.tipo);
+  const formulario = useFormulario({
+    inicial,
+    validar: (rascunho) => validar(rascunho, tagDe(rascunho)),
+    salvar: (rascunho) => salvar(paraSalvar(rascunho)),
+  });
+  const { rascunho } = formulario;
+  const tag = tagDe(rascunho);
+  return {
+    ...formulario,
+    tags,
+    tag,
+    lugares: opcoes.enderecos,
+    avisos: avisos(rascunho, { tag, tagSalva }, useAgora()),
   };
+}
 
+function Campos({ rascunho, mudar, erros, avisos: recados, tags, tag, lugares }) {
   return (
-    <form
-      ref={formulario}
-      noValidate
-      onSubmit={(evento) => enviar(evento)}
-      className="flex flex-col gap-5"
-    >
+    <>
       <Field
         rotulo="Título"
         placeholder="Ex.: Missa da Juventude"
@@ -95,31 +74,30 @@ function Campos({ controlador, rotuloDeSalvar }) {
         <Options
           rotulo="Tipo de compromisso"
           emGrade
-          opcoes={OPCOES_DE_TIPO}
+          opcoes={tags.map(({ codigo, nome }) => ({ valor: codigo, rotulo: nome }))}
           valor={rascunho.tipo}
-          aoMudar={(tipo) => mudar(trocarTipo(rascunho, tipo))}
+          aoMudar={(codigo) =>
+            mudar(
+              trocarTag(
+                rascunho,
+                tags.find((outra) => outra.codigo === codigo),
+              ),
+            )
+          }
         />
         <p role="status" className="tipo-apoio text-texto-secundario">
-          {explicarTipo(rascunho.tipo)}
-          {avisos.tipo && <span className="mt-1 block text-texto-principal">{avisos.tipo}</span>}
+          {explicarTag(tag)}
+          {recados.tipo && <span className="mt-1 block text-texto-principal">{recados.tipo}</span>}
         </p>
       </div>
 
-      {rascunho.tipo === 'missa' && (
+      {!tag.quem_ve && (
         <RadioGroup
           rotulo="Quem vê"
-          opcoes={QUEM_VE_A_MISSA}
-          valor={rascunho.participantes}
-          aoMudar={(participantes) => mudar({ participantes })}
-        />
-      )}
-      {rascunho.tipo === 'reuniao' && (
-        <RadioGroup
-          rotulo="Quem participa"
-          opcoes={PARTICIPANTES}
-          valor={rascunho.participantes}
-          erro={erros.participantes}
-          aoMudar={(participantes) => mudar({ participantes })}
+          opcoes={QUEM_VE}
+          valor={rascunho.quem_ve}
+          erro={erros.quem_ve}
+          aoMudar={(quem_ve) => mudar({ quem_ve })}
         />
       )}
 
@@ -129,7 +107,7 @@ function Campos({ controlador, rotuloDeSalvar }) {
         icone="calendario"
         value={rascunho.data}
         erro={erros.data}
-        aviso={avisos.data}
+        aviso={recados.data}
         onChange={(evento) => mudar({ data: evento.target.value })}
       />
       <div className="grid grid-cols-2 gap-3">
@@ -146,16 +124,28 @@ function Campos({ controlador, rotuloDeSalvar }) {
           type="time"
           icone="relogio"
           value={rascunho.hora_fim}
-          aviso={avisos.hora_fim}
+          aviso={recados.hora_fim}
           onChange={(evento) => mudar({ hora_fim: evento.target.value })}
         />
       </div>
-      <Field
-        rotulo="Local (opcional)"
-        placeholder="Onde vai acontecer"
-        value={rascunho.local}
-        onChange={(evento) => mudar({ local: evento.target.value })}
-      />
+      <div className="flex flex-col gap-2">
+        <Field
+          rotulo="Local (opcional)"
+          placeholder="Onde vai acontecer"
+          autoComplete="off"
+          value={rascunho.local}
+          onChange={(evento) => mudar({ local: evento.target.value })}
+        />
+        <Suggestions
+          opcoes={sugerirLugares(lugares, rascunho.local).map(({ id, nome, endereco }) => ({
+            id,
+            nome,
+            apoio: endereco ?? 'Endereço salvo',
+          }))}
+          icone="local"
+          aoEscolher={({ nome }) => mudar({ local: nome })}
+        />
+      </div>
       <LongField
         rotulo="Descrição (opcional)"
         placeholder="O que as pessoas precisam saber"
@@ -168,11 +158,6 @@ function Campos({ controlador, rotuloDeSalvar }) {
         marcado={rascunho.exige_preparo}
         aoMudar={(exige_preparo) => mudar({ exige_preparo })}
       />
-
-      {controlador.erroAoSalvar && <ErrorText>{controlador.erroAoSalvar}</ErrorText>}
-      <Button type="submit" larguraTotal carregando={controlador.salvando}>
-        {rotuloDeSalvar}
-      </Button>
-    </form>
+    </>
   );
 }

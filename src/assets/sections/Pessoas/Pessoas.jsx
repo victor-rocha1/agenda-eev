@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import Button, { IconButton } from '../../components/Button/Button';
+import Button from '../../components/Button/Button';
 import { Filter } from '../../components/Choice/Choice';
 import Field from '../../components/Field/Field';
 import Message from '../../components/Message/Message';
 import { SectionTitle } from '../../components/Page/Page';
-import Table, { Cell, Heading, Row } from '../../components/Table/Table';
+import Table, { Cell, Heading, Row, RowCard } from '../../components/Table/Table';
 import { AccessTag } from '../../components/Tag/Tag';
 import { useSessao } from '../../../data/sessao';
 import { acessosDe, filtrarPessoas } from '../../../utils/acessos';
@@ -69,21 +69,14 @@ const Voce = () => <span className="tipo-apoio text-texto-secundario">Você</spa
 
 function Cartao({ pessoa, ehVoce, acessos, aoMudar }) {
   return (
-    <li className="animate-entrar flex items-center gap-3 rounded-card border border-borda-sutil bg-fundo-superficie p-3.5">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 tipo-card break-words">{pessoa.nome}</span>
-          {acessos}
-          {ehVoce && <Voce />}
-        </div>
-        <span className="tipo-apoio break-words text-texto-secundario">{pessoa.email}</span>
+    <RowCard rotuloDeEditar={`Mudar acesso de ${pessoa.nome}`} aoEditar={() => aoMudar(pessoa)}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 tipo-card break-words">{pessoa.nome}</span>
+        {acessos}
+        {ehVoce && <Voce />}
       </div>
-      <IconButton
-        icone="editar"
-        rotulo={`Mudar acesso de ${pessoa.nome}`}
-        onClick={() => aoMudar(pessoa)}
-      />
-    </li>
+      <span className="tipo-apoio break-words text-texto-secundario">{pessoa.email}</span>
+    </RowCard>
   );
 }
 
