@@ -1,12 +1,15 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lerBanco } from '../data/bancoLocal';
-import { completar, lerAgendaPublica } from '../data/compromissos';
+import { lerBanco } from './banco/bancoLocal';
+import { lerAgendaPublica } from '../data/compromissos';
 import { compromissosDeExemplo } from './exemplos';
 import { abrir, endereco } from './abrir';
-import { ehPublico } from '../utils/compromissos';
+import { completar, ehPublico } from '../utils/compromissos';
 
-vi.mock('../data/compromissos', { spy: true });
+vi.mock('../data/compromissos', async () => ({
+  ...(await import('./banco/compromissos')),
+  lerAgendaPublica: vi.fn(),
+}));
 const ler = vi.mocked(lerAgendaPublica);
 const comTags = (compromissos) => compromissos.map((c) => completar(c, lerBanco()));
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TAGS } from '../data/cadastrosIniciais';
+import { TAGS } from '../../supabase/dados/cadastrosIniciais';
 import { rascunhoVazio } from '../utils/formulario';
 import {
   compromissosParaCriar,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acessoDe } from '../data/acessos';
+import { acessoDe } from './banco/acessos';
 import { filtrarPessoas, marcar, temPermissao } from '../utils/acessos';
 
 const pessoas = [

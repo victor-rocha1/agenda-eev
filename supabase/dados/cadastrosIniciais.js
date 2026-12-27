@@ -1,4 +1,7 @@
-/* O mesmo que supabase/migrations cria: tags, modelos de repertório e textos do começo. */
+/*
+ * O mesmo que supabase/migrations cria: tags e modelos de repertório. Mais os lugares de 2027, que
+ * entram pela instalacao.sql. O site não usa este arquivo: ele lê tudo do banco.
+ */
 
 export const MODELOS = [
   {
@@ -44,12 +47,6 @@ export const TAGS = [
   ['ensaio', 'Ensaio', 'turquesa', 'musica'],
   ['reuniao', 'Reunião', 'marrom', null],
 ].map(criarTag);
-
-export const TEXTOS = {
-  agenda_leve: 'agenda',
-  agenda_forte: 'Espírito em Verdade',
-  whatsapp_titulo: 'Agenda do Ministério',
-};
 
 /** Os lugares do calendário de 2027. O endereço de cada um a liderança preenche. */
 export const LUGARES = [

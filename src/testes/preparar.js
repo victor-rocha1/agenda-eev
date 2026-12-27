@@ -1,5 +1,11 @@
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+
+// Nos testes, as telas falam com o banco de mentira, e não com o Supabase.
+vi.mock('../data/acessos', () => import('./banco/acessos'));
+vi.mock('../data/cadastros', () => import('./banco/cadastros'));
+vi.mock('../data/compromissos', () => import('./banco/compromissos'));
+vi.mock('../data/musica', () => import('./banco/musica'));
 
 afterEach(cleanup);
 

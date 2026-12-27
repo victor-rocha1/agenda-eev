@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { recomecarBanco } from '../data/bancoLocal';
+import { recomecarBanco } from './banco/bancoLocal';
 import { abrir, joao, victor } from './abrir';
 import { usarExemplos } from './exemplos';
 

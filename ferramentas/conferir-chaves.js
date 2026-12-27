@@ -9,6 +9,18 @@ function papelDoJwt(chave) {
   }
 }
 
+const OBRIGATORIAS = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'];
+
+/** Sem o endereço e a chave pública o site não tem de onde ler, então nem começa. */
+export function conferirObrigatorias(variaveis) {
+  const faltam = OBRIGATORIAS.filter((nome) => !variaveis[nome]);
+  if (faltam.length > 0) {
+    throw new Error(
+      `Falta preencher ${faltam.join(' e ')}. No computador fica no .env, e na Vercel em Environment Variables.`,
+    );
+  }
+}
+
 /** Para a montagem se uma chave de serviço do Supabase estiver em uma variável do navegador. */
 export function conferirChaves(variaveis) {
   for (const [nome, valor] of Object.entries(variaveis)) {

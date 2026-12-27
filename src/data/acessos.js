@@ -1,44 +1,32 @@
-import { FUNCIONALIDADES, PAPEIS } from './acessosIniciais';
-import { lerBanco, mudarBanco } from './bancoLocal';
-import { acessosDe, pessoaPode } from '../utils/acessos';
+import { ehUltimoLider, pedir, pedirOu, supabase } from './cliente';
 
-/** Pessoas, acessos e permissões. No Supabase, só quem gerencia acessos recebe todas as pessoas. */
+/** Pessoas, acessos e permissões. Só quem gerencia acessos recebe todas as pessoas. */
 export async function lerAcessos() {
-  const { pessoas, permissoes } = lerBanco();
-  return { pessoas, permissoes, papeis: PAPEIS, funcionalidades: FUNCIONALIDADES };
+  const [usuarios, permissoes, papeis, funcionalidades] = await Promise.all([
+    pedir(
+      supabase.from('usuarios').select('id, nome, email, usuarios_papeis (papel)').order('nome'),
+    ),
+    pedir(supabase.from('permissoes').select('papel, funcionalidade')),
+    pedir(supabase.from('papeis').select('codigo, nome, explicacao').order('ordem')),
+    pedir(supabase.from('funcionalidades').select('codigo, nome, explicacao').order('ordem')),
+  ]);
+  const pessoas = usuarios.map(({ usuarios_papeis, ...pessoa }) => ({
+    ...pessoa,
+    papeis: usuarios_papeis.map(({ papel }) => papel),
+  }));
+  return { pessoas, permissoes, papeis, funcionalidades };
 }
 
 /** Responde 'unico-lider', sem mudar nada, quando a liderança ficaria vazia. */
-export async function mudarPapeis(id, papeis) {
-  return mudarBanco(({ pessoas }) => {
-    if (!papeis.includes('eevadm') && ehUnicoLider(pessoas, id)) return 'unico-lider';
-    pessoas.find((pessoa) => pessoa.id === id).papeis = papeis;
-    return 'salvo';
+export function mudarPapeis(id, papeis) {
+  return pedirOu(supabase.rpc('mudar_papeis', { p_usuario: id, p_papeis: papeis }), {
+    sim: 'salvo',
+    nao: 'unico-lider',
+    quando: ehUltimoLider,
   });
 }
 
 /** Troca a tabela inteira. */
 export async function salvarPermissoes(permissoes) {
-  mudarBanco((banco) => {
-    banco.permissoes = permissoes;
-  });
-}
-
-export function ehUnicoLider(pessoas, id) {
-  const lideres = pessoas.filter(({ papeis }) => papeis.includes('eevadm'));
-  return lideres.length === 1 && lideres[0].id === id;
-}
-
-/** O que o site sabe de quem entrou, no formato da função meu_acesso do banco. */
-export function acessoDe(pessoa, permissoes = lerBanco().permissoes) {
-  const { id, nome, email } = pessoa;
-  return {
-    id,
-    nome,
-    email,
-    acessos: acessosDe(pessoa, PAPEIS).map((papel) => papel.nome),
-    permissoes: FUNCIONALIDADES.map(({ codigo }) => codigo).filter((codigo) =>
-      pessoaPode(pessoa, permissoes, codigo),
-    ),
-  };
+  await pedir(supabase.rpc('salvar_permissoes', { p_permissoes: permissoes }));
 }

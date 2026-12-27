@@ -1,93 +1,66 @@
-import { lerBanco, mudarBanco } from './bancoLocal';
-import { simplificar } from '../utils/texto';
+import { ehNomeRepetido, pedir, pedirOu, supabase } from './cliente';
 
 /* Tags, endereços, modelos e textos, que a liderança muda pelo site. */
 
-/** As três listas. No Supabase, a de endereços só chega para quem trabalha com a agenda. */
 export async function lerCadastros() {
-  const { tags, enderecos, modelos } = lerBanco();
+  const [tags, enderecos, modelos] = await Promise.all([
+    pedir(supabase.from('tags').select().order('ordem')),
+    pedir(supabase.from('enderecos').select().order('nome')),
+    pedir(supabase.from('modelos').select().order('nome')),
+  ]);
   return { tags, enderecos, modelos };
 }
 
-/** Responde 'nome-repetido', sem mudar nada, quando já existe outra com o mesmo nome. */
-export async function salvarTag(tag) {
-  return mudarBanco((banco) => {
-    const antes = banco.tags.find(({ codigo }) => codigo === tag.codigo);
-    // A tag deixou de decidir quem vê: os compromissos que já existem continuam como estavam.
-    if (antes?.quem_ve && !tag.quem_ve) {
-      for (const compromisso of banco.compromissos) {
-        if (compromisso.tipo === tag.codigo) compromisso.quem_ve = antes.quem_ve;
-      }
-    }
-    return guardar(banco.tags, 'codigo', { arquivada: false, ...tag });
-  });
-}
+/** Os três que salvam respondem 'nome-repetido', sem mudar nada, quando já existe outro igual. */
+export const salvarTag = (tag) => salvar('tags', 'codigo', tag);
+export const salvarEndereco = (endereco) => salvar('enderecos', 'id', endereco);
+export const salvarModelo = (modelo) => salvar('modelos', 'codigo', modelo);
 
-/** Responde 'excluida', ou 'arquivada' quando algum compromisso usa a tag. */
+/** Responde 'excluida', ou 'arquivada' quando algum compromisso usa a tag e o banco recusa apagar. */
 export async function excluirTag(codigo) {
-  return mudarBanco((banco) => {
-    if (banco.compromissos.some(({ tipo }) => tipo === codigo)) {
-      banco.tags.find((tag) => tag.codigo === codigo).arquivada = true;
-      return 'arquivada';
-    }
-    banco.tags = banco.tags.filter((tag) => tag.codigo !== codigo);
-    return 'excluida';
+  const emUso = ({ code }) => code === '23503';
+  const resposta = await pedirOu(excluir('tags', 'codigo', codigo), {
+    sim: 'excluida',
+    nao: 'arquivada',
+    quando: emUso,
   });
-}
-
-/** Os compromissos marcados no lugar acompanham a mudança de nome. */
-export async function salvarEndereco(endereco) {
-  return mudarBanco((banco) => {
-    const antes = banco.enderecos.find(({ id }) => id === endereco.id);
-    const resposta = guardar(banco.enderecos, 'id', endereco);
-    if (antes && resposta === 'salvo') {
-      for (const compromisso of banco.compromissos) {
-        if (compromisso.local === antes.nome) compromisso.local = endereco.nome;
-      }
-    }
-    return resposta;
-  });
+  if (resposta === 'arquivada') await salvarTag({ codigo, arquivada: true });
+  return resposta;
 }
 
 export async function excluirEndereco(id) {
-  mudarBanco((banco) => {
-    banco.enderecos = banco.enderecos.filter((endereco) => endereco.id !== id);
-  });
+  await pedir(excluir('enderecos', 'id', id));
 }
 
-export async function salvarModelo(modelo) {
-  return mudarBanco(({ modelos }) => guardar(modelos, 'codigo', modelo));
-}
-
-/** Os repertórios já montados com ele continuam iguais. */
 export async function excluirModelo(codigo) {
-  mudarBanco((banco) => {
-    banco.modelos = banco.modelos.filter((modelo) => modelo.codigo !== codigo);
-    for (const item of [...banco.tags, ...Object.values(banco.musica)]) {
-      if (item.modelo === codigo) item.modelo = null;
-    }
-  });
+  await pedir(excluir('modelos', 'codigo', codigo));
 }
 
 /** Todo mundo lê, até o visitante. */
 export async function lerTextos() {
-  return lerBanco().textos;
+  const linhas = await pedir(supabase.from('textos').select());
+  return Object.fromEntries(linhas.map(({ codigo, valor }) => [codigo, valor]));
 }
 
 export async function salvarTextos(textos) {
-  mudarBanco((banco) => {
-    banco.textos = { ...banco.textos, ...textos };
+  await Promise.all(
+    Object.entries(textos).map(([codigo, valor]) =>
+      pedir(supabase.from('textos').update({ valor }).eq('codigo', codigo).select().single()),
+    ),
+  );
+}
+
+/** Cria quando ainda não tem código. Pedir a linha de volta acusa quem não tem a permissão. */
+function salvar(tabela, chave, { [chave]: codigo, ...dados }) {
+  const consulta = codigo
+    ? supabase.from(tabela).update(dados).eq(chave, codigo)
+    : supabase.from(tabela).insert(dados);
+  return pedirOu(consulta.select(chave).single(), {
+    sim: 'salvo',
+    nao: 'nome-repetido',
+    quando: ehNomeRepetido,
   });
 }
 
-/** Troca o item que já existe, ou põe o novo no fim. */
-function guardar(lista, chave, item) {
-  const posicao = lista.findIndex((outro) => outro[chave] === item[chave]);
-  const repetido = lista.some(
-    (outro, lugar) => lugar !== posicao && simplificar(outro.nome) === simplificar(item.nome),
-  );
-  if (repetido) return 'nome-repetido';
-  if (posicao === -1) lista.push({ ...item, [chave]: crypto.randomUUID() });
-  else lista[posicao] = item;
-  return 'salvo';
-}
+const excluir = (tabela, chave, codigo) =>
+  supabase.from(tabela).delete().eq(chave, codigo).select(chave).single();

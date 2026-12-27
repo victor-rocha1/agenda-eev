@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { lerBanco, mudarBanco, recomecarBanco } from '../data/bancoLocal';
+import { lerBanco, mudarBanco, recomecarBanco } from './banco/bancoLocal';
 import * as cadastros from '../data/cadastros';
 import {
   alterarCompromisso,
@@ -119,38 +119,6 @@ it('só entra na escolha a tag em uso, mais a arquivada que o compromisso já te
   const codigos = (atual) => tagsParaEscolher(tags, atual).map(({ codigo }) => codigo);
   expect(codigos()).toEqual(['a']);
   expect(codigos('b')).toEqual(['a', 'b']);
-});
-
-it('quem já usava o site antes das tags não perde nada', async () => {
-  localStorage.setItem(
-    'agenda-eev:calendario-2027',
-    JSON.stringify({
-      musica: {},
-      compromissos: [
-        {
-          ...compromisso({ titulo: 'Páscoa', tipo: 'missa' }),
-          quem_ve: undefined,
-          participantes: null,
-        },
-        {
-          ...compromisso({ titulo: 'Escala', tipo: 'missa' }),
-          quem_ve: undefined,
-          participantes: 'musica',
-        },
-        {
-          ...compromisso({ titulo: 'Coordenação', tipo: 'reuniao' }),
-          quem_ve: undefined,
-          participantes: 'administracao',
-        },
-      ],
-    }),
-  );
-  expect(await publicos()).toEqual(['Páscoa']);
-  expect((await lerCompromissos()).map(({ quem_ve }) => quem_ve)).toEqual([
-    'todos',
-    'musica',
-    'lideranca',
-  ]);
 });
 
 it('os textos do site mudam, e o que não mudou continua', async () => {

@@ -19,7 +19,7 @@ export default function App() {
       <Route element={<Agenda />}>
         <Route path={ENDERECOS.agenda} element={null} />
         <Route path={ENDERECOS.compromisso} element={null} />
-        <Route element={<AreaRestrita permissao="cadastrar_compromissos" />}>
+        <Route element={<AreaRestrita permissao="cadastrar_compromissos" naJanela />}>
           <Route path={ENDERECOS.novoNaAgenda} element={null} />
         </Route>
       </Route>

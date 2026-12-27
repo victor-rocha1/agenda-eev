@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TAGS } from '../data/cadastrosIniciais';
+import { TAGS } from '../../supabase/dados/cadastrosIniciais';
 import { filtrar, SEM_FILTRO } from '../utils/compromissos';
 import {
   avisos,

@@ -44,7 +44,7 @@ export const PERMISSOES = [
   { papel: 'eev02', funcionalidade: 'montar_musica' },
 ];
 
-/** Pessoas de mentira, as mesmas do Figma. Saem quando o login com Google entrar. */
+/** Pessoas de mentira, as mesmas do Figma. Só para os dados de exemplo e os testes. */
 export const PESSOAS = [
   { id: 'victor', nome: 'Victor', email: 'victor@exemplo.com', papeis: ['eev02', 'eevadm'] },
   { id: 'maria', nome: 'Maria', email: 'maria@exemplo.com', papeis: ['eevadm'] },

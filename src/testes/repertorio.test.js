@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MODELOS, TAGS } from '../data/cadastrosIniciais';
+import { MODELOS, TAGS } from '../../supabase/dados/cadastrosIniciais';
 import {
   abrirRepertorio as abrir,
   adicionarBloco,

@@ -10,18 +10,13 @@ import { ENDERECOS } from '../utils/enderecos';
 import { useAcao } from '../utils/hooks';
 
 export default function Entrar() {
-  const { pessoa, entrar } = useSessao();
+  const { pessoa, situacao, entrar } = useSessao();
   const [busca] = useSearchParams();
   const entrada = useAcao('Não foi possível entrar. Confira a internet e tente de novo.');
   if (pessoa) return <Navigate to={ENDERECOS.agenda} replace />;
 
-  // O Google devolve a pessoa para cá com o motivo no endereço.
-  const motivo = busca.get('error');
-  const recado =
-    entrada.erro ??
-    (motivo === 'access_denied'
-      ? 'Você cancelou a entrada com o Google. Para entrar, é só tentar de novo.'
-      : motivo && 'O Google não concluiu a entrada. Tente de novo.');
+  const conferindo = situacao === 'carregando';
+  const recado = entrada.erro ?? (conferindo ? null : recadoDaVolta(busca, situacao));
 
   return (
     <>
@@ -33,7 +28,10 @@ export default function Entrar() {
       <Page>
         <CenterCard>
           {recado && <ErrorText>{recado}</ErrorText>}
-          <BotaoGoogle carregando={entrada.executando} onClick={() => entrada.executar(entrar)} />
+          <BotaoGoogle
+            carregando={entrada.executando || conferindo}
+            onClick={() => entrada.executar(entrar)}
+          />
           <p className="tipo-apoio text-texto-secundario">
             Salvamos só o nome e o e-mail da sua conta Google. Nenhuma senha fica guardada aqui.{' '}
             <Link to={ENDERECOS.privacidade} className="underline underline-offset-2">
@@ -47,6 +45,18 @@ export default function Entrar() {
       </Page>
     </>
   );
+}
+
+/** O Google devolve a pessoa para cá com um código para entrar, ou com o motivo de não ter dado certo. */
+function recadoDaVolta(busca, situacao) {
+  if (situacao === 'erro') {
+    return 'Não foi possível conferir o seu acesso. Confira a internet e tente de novo.';
+  }
+  if (busca.get('error') === 'access_denied') {
+    return 'Você cancelou a entrada com o Google. Para entrar, é só tentar de novo.';
+  }
+  const naoConcluiu = busca.has('error') || busca.has('code');
+  return naoConcluiu ? 'O Google não concluiu a entrada. Tente de novo.' : null;
 }
 
 /** As cores são da marca do Google e não mudam com o tema. */

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lerBanco, mudarBanco, recomecarBanco } from '../data/bancoLocal';
+import { lerBanco, mudarBanco, recomecarBanco } from './banco/bancoLocal';
 import * as fonte from '../data/cadastros';
 import { abrir, ana, comPermissoes, endereco, joao, victor } from './abrir';
 import { usarExemplos } from './exemplos';

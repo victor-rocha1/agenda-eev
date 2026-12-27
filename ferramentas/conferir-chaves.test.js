@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conferirChaves } from './conferir-chaves';
+import { conferirChaves, conferirObrigatorias } from './conferir-chaves';
 
 const jwt = (papel) =>
   ['{"alg":"HS256"}', JSON.stringify({ role: papel }), 'assinatura']
@@ -26,4 +26,16 @@ describe('conferirChaves', () => {
     expect(conferir).toThrow(/VITE_CHAVE/);
     expect(conferir).not.toThrow(chave);
   });
+});
+
+it('conferirObrigatorias diz o nome do que falta', () => {
+  const completas = {
+    VITE_SUPABASE_URL: 'https://exemplo.supabase.co',
+    VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_teste',
+  };
+  expect(() => conferirObrigatorias(completas)).not.toThrow();
+  expect(() => conferirObrigatorias({ ...completas, VITE_SUPABASE_PUBLISHABLE_KEY: '' })).toThrow(
+    /^Falta preencher VITE_SUPABASE_PUBLISHABLE_KEY\./,
+  );
+  expect(() => conferirObrigatorias({})).toThrow(/URL e VITE_SUPABASE_PUBLISHABLE_KEY/);
 });

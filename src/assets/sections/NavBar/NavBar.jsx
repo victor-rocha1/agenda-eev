@@ -8,10 +8,12 @@ import { aplicarTema, comTransicaoDeTema, temaAtual } from '../../../utils/tema'
 
 /** Cabeçalho com o menu que as permissões da pessoa deixam. */
 export default function NavBar() {
-  const { pessoa } = useSessao();
+  const { pessoa, situacao } = useSessao();
   const { pathname } = useLocation();
   if (!pessoa) {
-    return <Cabecalho {...(pathname !== ENDERECOS.entrar && { hrefDeEntrar: ENDERECOS.entrar })} />;
+    // Enquanto confere, não oferece entrar a quem já pode ter entrado.
+    const oferece = situacao !== 'carregando' && pathname !== ENDERECOS.entrar;
+    return <Cabecalho {...(oferece && { hrefDeEntrar: ENDERECOS.entrar })} />;
   }
 
   const entrada = entradaDaLideranca(pessoa.permissoes);

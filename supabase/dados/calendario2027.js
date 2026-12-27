@@ -1,6 +1,6 @@
-import { mudarMes } from '../utils/compromissos';
-import { naSemanaDoMes } from '../utils/datas';
-import { intercessaoAntesDe } from '../utils/repeticao';
+import { mudarMes } from '../../src/utils/compromissos';
+import { naSemanaDoMes } from '../../src/utils/datas';
+import { intercessaoAntesDe } from '../../src/utils/repeticao';
 
 /*
  * Calendário de 2027 que o Victor mandou em 27/12/2026. Horário ou local vazio aparece como

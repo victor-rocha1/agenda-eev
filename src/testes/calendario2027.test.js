@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TAGS } from '../data/cadastrosIniciais';
-import { calendarioDe2027 } from '../data/calendario2027';
+import { TAGS } from '../../supabase/dados/cadastrosIniciais';
+import { calendarioDe2027 } from '../../supabase/dados/calendario2027';
 import { ehPublico } from '../utils/compromissos';
 import { posicaoNaSemana, somarDias } from '../utils/datas';
 

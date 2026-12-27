@@ -1,105 +1,75 @@
-import { lerBanco, mudarBanco } from './bancoLocal';
-import { ehPublico } from '../utils/compromissos';
+import { completar } from '../utils/compromissos';
+import { pedir, supabase } from './cliente';
 
-/** O compromisso com a tag inteira e com o endereço do lugar, se ele estiver salvo. */
-export function completar(compromisso, { tags, enderecos }) {
-  return {
-    ...compromisso,
-    tag: tags.find(({ codigo }) => codigo === compromisso.tipo),
-    endereco: enderecos.find(({ nome }) => nome === compromisso.local)?.endereco ?? null,
-  };
-}
-
-/**
- * Lê a agenda pública. No Supabase, lê a visão agenda_publica, e nunca a tabela compromissos, para
- * que nem a liderança copie algo que não é público.
+/*
+ * O banco responde no máximo 1.000 linhas por vez. As mais novas vêm primeiro para que, daqui a
+ * alguns anos, só as mais antigas fiquem de fora.
  */
+export const daMaisNova = (consulta) => consulta.order('data', { ascending: false });
+
+export const COLUNAS =
+  'id, titulo, tipo, quem_ve, data, hora_inicio, hora_fim, local, descricao, exige_preparo, status, motivo_cancelamento';
+
+/** Só o que é público, mesmo para a liderança. É o que entra no resumo para WhatsApp. */
 export async function lerAgendaPublica() {
-  const banco = lerBanco();
-  return banco.compromissos
-    .map((compromisso) => completar(compromisso, banco))
-    .filter(ehPublico)
-    .map(({ id, titulo, tipo, tag, data, hora_inicio, hora_fim, local, endereco, ...resto }) => ({
-      id,
-      titulo,
-      tipo,
-      tag: { nome: tag.nome, cor: tag.cor },
-      data,
-      hora_inicio,
-      hora_fim,
-      local,
-      endereco,
-      descricao: resto.descricao,
-      status: resto.status,
-      motivo_cancelamento: resto.motivo_cancelamento,
-    }));
+  const linhas = await pedir(daMaisNova(supabase.from('agenda_publica').select()));
+  return linhas.map(({ nome_da_tag, cor_da_tag, ...compromisso }) => ({
+    ...compromisso,
+    tag: { nome: nome_da_tag, cor: cor_da_tag },
+  }));
 }
 
-/** Quais exigem preparo. Só a equipe pode perguntar. */
+/** Os códigos dos que exigem preparo. Só a equipe pode perguntar. */
 export async function lerQuaisExigemPreparo() {
-  return lerBanco()
-    .compromissos.filter((compromisso) => compromisso.exige_preparo)
-    .map(({ id }) => id);
+  const linhas = await pedir(
+    daMaisNova(supabase.from('compromissos').select('id').eq('exige_preparo', true)),
+  );
+  return linhas.map(({ id }) => id);
 }
 
-/** Todos os compromissos, de todas as tags. No Supabase, só a liderança recebe tudo. */
+/** Todos os compromissos que a pessoa pode ver. */
 export async function lerCompromissos() {
-  const banco = lerBanco();
-  return banco.compromissos.map((compromisso) => completar(compromisso, banco));
+  const [compromissos, cadastros] = await Promise.all([
+    pedir(daMaisNova(supabase.from('compromissos').select(COLUNAS))),
+    lerOpcoesDoCadastro(),
+  ]);
+  return compromissos.map((compromisso) => completar(compromisso, cadastros));
 }
 
-/** O que aparece para escolher no cadastro de um compromisso. */
+/** As tags e os endereços que aparecem para escolher no cadastro. */
 export async function lerOpcoesDoCadastro() {
-  const { tags, enderecos } = lerBanco();
+  const [tags, enderecos] = await Promise.all([
+    pedir(supabase.from('tags').select().order('ordem')),
+    pedir(supabase.from('enderecos').select().order('nome')),
+  ]);
   return { tags, enderecos };
 }
 
 /** Grava a lista inteira de uma vez, ou nada. */
 export async function criarCompromissos(lista) {
-  mudarBanco((banco) =>
-    banco.compromissos.push(
-      ...lista.map((dados) => ({
-        id: crypto.randomUUID(),
-        status: 'ativo',
-        motivo_cancelamento: null,
-        ...conferirQuemVe(dados, banco),
-      })),
-    ),
-  );
+  await pedir(supabase.from('compromissos').insert(lista));
 }
 
 export async function alterarCompromisso(id, dados) {
-  mudarCompromisso(id, conferirQuemVe(dados, lerBanco()));
-}
-
-/** Como no banco: quando a tag decide quem vê, a escolha do compromisso fica vazia. */
-function conferirQuemVe(dados, { tags }) {
-  const tag = tags.find(({ codigo }) => codigo === dados.tipo);
-  return tag.quem_ve ? { ...dados, quem_ve: null } : dados;
+  await mudar(id, dados);
 }
 
 export async function cancelarCompromisso(id, motivo) {
-  mudarCompromisso(id, { status: 'cancelado', motivo_cancelamento: motivo });
+  await mudar(id, { status: 'cancelado', motivo_cancelamento: motivo });
 }
 
 export async function reativarCompromisso(id) {
-  mudarCompromisso(id, { status: 'ativo', motivo_cancelamento: null });
+  await mudar(id, { status: 'ativo', motivo_cancelamento: null });
 }
 
 /** Leva junto a escala e o repertório. */
 export async function excluirCompromisso(id) {
-  mudarBanco((banco) => {
-    banco.compromissos = banco.compromissos.filter((compromisso) => compromisso.id !== id);
-    banco.musica = Object.fromEntries(
-      Object.entries(banco.musica).filter(([compromisso]) => compromisso !== id),
-    );
-  });
+  await umaLinha(supabase.from('compromissos').delete().eq('id', id));
 }
 
-function mudarCompromisso(id, dados) {
-  mudarBanco(({ compromissos }) => {
-    const alvo = compromissos.find((compromisso) => compromisso.id === id);
-    if (!alvo) throw new Error('Compromisso não encontrado.');
-    Object.assign(alvo, dados);
-  });
+async function mudar(id, dados) {
+  await umaLinha(supabase.from('compromissos').update(dados).eq('id', id));
 }
+
+/** Quando a pessoa não pode, o banco não muda nada e não reclama. Pedir a linha de volta mostra isso. */
+const umaLinha = (consulta) => pedir(consulta.select('id').single());

@@ -1,4 +1,4 @@
-import { mudarBanco } from '../data/bancoLocal';
+import { mudarBanco } from './banco/bancoLocal';
 import { diaEMes, hojeEmBrasilia, somarDias } from '../utils/datas';
 
 /** Só para os testes: os compromissos das telas do Figma, contados a partir de hoje. */

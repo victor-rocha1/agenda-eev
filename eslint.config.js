@@ -21,6 +21,8 @@ export default defineConfig([
     settings: { react: { version: 'detect' } },
     rules: {
       'react/prop-types': 'off',
+      // Serve para tirar um campo: const { ordem, ...item } = linha.
+      'no-unused-vars': ['error', { ignoreRestSiblings: true }],
       // O texto de um controle com explicação fica alguns elementos abaixo do label.
       'jsx-a11y/label-has-associated-control': ['error', { depth: 5 }],
     },

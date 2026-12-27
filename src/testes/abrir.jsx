@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import App from '../App';
-import { acessoDe } from '../data/acessos';
-import { PERMISSOES, PESSOAS } from '../data/acessosIniciais';
-import { ContextoDaSessao, VISITANTE } from '../data/sessao';
+import { acessoDe } from './banco/acessos';
+import { PERMISSOES, PESSOAS } from './banco/acessosIniciais';
+import { ContextoDaSessao } from '../data/sessao';
 
 const [victor, , ana, , , joao] = PESSOAS.map((pessoa) => acessoDe(pessoa, PERMISSOES));
 export { ana, joao, victor };
@@ -18,6 +18,18 @@ export const comPermissoes = (...permissoes) => ({
   acessos: ['Regente'],
   permissoes,
 });
+
+const nada = () => undefined;
+export const VISITANTE = {
+  pessoa: null,
+  situacao: 'pronta',
+  tentarDeNovo: nada,
+  atualizar: nada,
+  entrar: nada,
+  sair: nada,
+  mudarNome: nada,
+  excluirConta: nada,
+};
 
 /** Só para os testes: abre o site em um endereço, como visitante ou como a pessoa dada. */
 export function abrir(inicio, pessoa = null, outros = {}) {

@@ -21,7 +21,7 @@ export async function criarBanco() {
 }
 
 export async function aplicarExemplos(banco) {
-  await banco.exec(await readFile(`${pasta}/seed.sql`, 'utf8'));
+  await banco.exec(await readFile(`${pasta}/testes/exemplos.sql`, 'utf8'));
 }
 
 /**

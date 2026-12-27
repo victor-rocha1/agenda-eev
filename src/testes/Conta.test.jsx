@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { recomecarBanco } from '../data/bancoLocal';
+import { recomecarBanco } from './banco/bancoLocal';
 import { abrir, ana, endereco, joao, victor } from './abrir';
 
 afterEach(recomecarBanco);
@@ -28,7 +28,8 @@ describe('entrar', () => {
   });
 
   it('avisa quando não consegue falar com o Google', async () => {
-    const { usuario } = abrir('/entrar');
+    const entrar = () => Promise.reject(new Error('sem internet'));
+    const { usuario } = abrir('/entrar', null, { entrar });
     await usuario.click(screen.getByRole('button', { name: 'Entrar com Google' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível entrar.');
   });
@@ -42,6 +43,40 @@ describe('entrar', () => {
     const { usuario } = abrir('/entrar');
     await usuario.click(screen.getByRole('link', { name: 'Privacidade' }));
     expect(screen.getByRole('heading', { name: 'Como apagar' })).toBeTruthy();
+  });
+});
+
+describe('enquanto o acesso é conferido', () => {
+  it('a área fechada espera, em vez de mandar a pessoa embora', async () => {
+    abrir('/musica', null, { situacao: 'carregando' });
+    expect(await screen.findByRole('status', { name: 'Carregando o seu acesso' })).toBeTruthy();
+    expect(endereco()).toBe('/musica');
+    expect(screen.queryByRole('link', { name: 'Entrar' })).toBeNull();
+  });
+
+  it('sem internet, deixa tentar de novo', async () => {
+    const tentarDeNovo = vi.fn();
+    const { usuario } = abrir('/conta', null, { situacao: 'erro', tentarDeNovo });
+    await usuario.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
+    expect(tentarDeNovo).toHaveBeenCalled();
+    expect(endereco()).toBe('/conta');
+  });
+
+  it('na volta do Google, o botão mostra que está carregando', async () => {
+    abrir('/entrar?code=abc', null, { situacao: 'carregando' });
+    const botao = await screen.findByRole('button', { name: 'Entrar com Google' });
+    expect(botao.getAttribute('aria-busy')).toBe('true');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('avisa quando o Google mandou de volta e a entrada não aconteceu', async () => {
+    abrir('/entrar?code=vencido');
+    expect((await screen.findByRole('alert')).textContent).toContain('não concluiu a entrada');
+  });
+
+  it('avisa quando entrou, mas o acesso não pôde ser lido', async () => {
+    abrir('/entrar', null, { situacao: 'erro' });
+    expect((await screen.findByRole('alert')).textContent).toContain('conferir o seu acesso');
   });
 });
 

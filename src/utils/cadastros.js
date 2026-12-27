@@ -2,6 +2,13 @@ import { simplificar } from './texto';
 
 /* Regras dos cadastros da liderança: tags, endereços e modelos. */
 
+/** Os textos do começo, iguais aos do banco. O topo usa enquanto os do banco não chegam. */
+export const TEXTOS = {
+  agenda_leve: 'agenda',
+  agenda_forte: 'Espírito em Verdade',
+  whatsapp_titulo: 'Agenda do Ministério',
+};
+
 const semNome = ({ nome }) => (nome.trim() ? {} : { nome: 'Preencha o nome.' });
 
 export const NOVA_TAG = {

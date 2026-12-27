@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TAGS } from '../data/cadastrosIniciais';
+import { TAGS } from '../../supabase/dados/cadastrosIniciais';
 import { ehDaMusica, ehPublico, explicarTag, quemVe } from '../utils/compromissos';
 
 const tagDe = (codigo) => TAGS.find((tag) => tag.codigo === codigo);

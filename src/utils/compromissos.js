@@ -6,6 +6,15 @@ export function ordenar(compromissos) {
   return [...compromissos].sort((a, b) => chave(a).localeCompare(chave(b), 'pt-BR'));
 }
 
+/** O compromisso com a tag inteira e com o endereço do lugar, se ele estiver salvo. */
+export function completar(compromisso, { tags, enderecos }) {
+  return {
+    ...compromisso,
+    tag: tags.find(({ codigo }) => codigo === compromisso.tipo),
+    endereco: enderecos.find(({ nome }) => nome === compromisso.local)?.endereco ?? null,
+  };
+}
+
 /** "19h00 às 21h00, Matriz", para o meio de uma frase. Diz o que falta confirmar. */
 export function horarioELocal({ hora_inicio, hora_fim, local }) {
   if (!hora_inicio && !local) return 'horário e local a confirmar';

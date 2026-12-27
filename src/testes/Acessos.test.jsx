@@ -1,18 +1,16 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import App from '../App';
-import { lerBanco, mudarBanco, recomecarBanco } from '../data/bancoLocal';
-import { SessaoDeTeste } from '../data/SessaoDeTeste';
-import { recomecarPessoa } from '../data/pessoaDeTeste';
-import { abrir, ana, comPermissoes, endereco, joao, victor } from './abrir';
+import { lerBanco, mudarBanco, recomecarBanco } from './banco/bancoLocal';
+import { ContextoDaSessao } from '../data/sessao';
+import { acessoDe } from './banco/acessos';
+import { abrir, ana, VISITANTE, comPermissoes, endereco, joao, victor } from './abrir';
 import { usarExemplos } from './exemplos';
 
-afterEach(() => {
-  recomecarBanco();
-  recomecarPessoa();
-});
+afterEach(recomecarBanco);
 
 const janela = async (nome) => within(await screen.findByRole('dialog', { name: nome }));
 const linha = (nome) => within(screen.getByRole('row', { name: new RegExp(nome) }));
@@ -20,23 +18,23 @@ const papeisDe = (id) => lerBanco().pessoas.find((pessoa) => pessoa.id === id).p
 const caixa = (acesso, permissao) =>
   screen.getByRole('checkbox', { name: `${acesso}: ${permissao}` });
 
-/** O site com a sessão do ambiente local, para ver o acesso mudar de verdade. */
-function abrirComSessao(inicio) {
-  const roteador = createMemoryRouter(
-    [
-      {
-        path: '*',
-        element: (
-          <SessaoDeTeste>
-            <App />
-          </SessaoDeTeste>
-        ),
-      },
-    ],
-    { initialEntries: [inicio] },
+/** O site com o acesso da pessoa lido do banco de mentira, para ver ele mudar de verdade. */
+function abrirComSessao(inicio, id = 'victor') {
+  const roteador = createMemoryRouter([{ path: '*', element: <SiteDe id={id} /> }], {
+    initialEntries: [inicio],
+  });
+  const { unmount } = render(<RouterProvider router={roteador} />);
+  return { usuario: userEvent.setup(), roteador, fechar: unmount };
+}
+
+function SiteDe({ id }) {
+  const ler = () => acessoDe(lerBanco().pessoas.find((pessoa) => pessoa.id === id));
+  const [pessoa, setPessoa] = useState(ler);
+  return (
+    <ContextoDaSessao value={{ ...VISITANTE, pessoa, atualizar: () => setPessoa(ler()) }}>
+      <App />
+    </ContextoDaSessao>
   );
-  render(<RouterProvider router={roteador} />);
-  return { usuario: userEvent.setup(), roteador };
 }
 
 describe('quem abre', () => {
@@ -130,13 +128,14 @@ describe('pessoas', () => {
 
 describe('permissões', () => {
   it('salva a tabela e muda o que a pessoa vê', async () => {
-    const { usuario } = abrirComSessao('/lideranca/acessos');
+    const { usuario, fechar } = abrirComSessao('/lideranca/acessos');
     await screen.findByRole('heading', { name: 'O que cada acesso pode fazer' });
     await usuario.click(caixa('Membro', 'Montar escala e repertório'));
     expect(caixa('Membro', 'Ver a Música')).toHaveProperty('checked', true);
     await usuario.click(screen.getByRole('button', { name: 'Salvar permissões' }));
     expect(await screen.findByText('Permissões salvas.')).toBeTruthy();
-    await usuario.selectOptions(screen.getByLabelText(/Ver como/), 'joao');
+    fechar();
+    abrirComSessao('/', 'joao');
     expect(await screen.findByRole('link', { name: 'Música' })).toBeTruthy();
   });
 

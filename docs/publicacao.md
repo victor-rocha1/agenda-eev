@@ -6,9 +6,10 @@ As regras dos planos foram conferidas em 27/12/2026 e podem mudar. Confira de no
 
 ## Antes de publicar
 
-1. Ligue o site ao Supabase e ao login com Google. Até lá, a versão montada mostra os dados de exemplo.
-2. Decida o plano da Vercel, conforme a seção abaixo.
-3. Rode `npm run conferir`, `npm test` e `npm run build`. Os três precisam passar.
+1. Ligue o site ao Supabase e ao login com Google, conforme [ligar-supabase.md](ligar-supabase.md). Sem as chaves, a montagem para e diz o que falta.
+2. No Google e no Supabase, inclua também o endereço publicado, nos mesmos lugares em que entrou `http://localhost:5173`.
+3. Decida o plano da Vercel, conforme a seção abaixo.
+4. Rode `npm run conferir`, `npm test` e `npm run build`. Os três precisam passar.
 
 ## Publicar
 
