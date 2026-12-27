@@ -1,0 +1,397 @@
+# Banco de dados
+
+Gerado a partir do próprio banco por `npm run banco`. Não edite à mão: um teste falha quando este documento fica diferente do banco.
+
+## Tabelas e visões
+
+### agenda_publica (visão)
+
+Única leitura do público. Nunca inclua exige_preparo nem compromissos internos.
+
+**Colunas**
+
+| Coluna                | Tipo                   | Obrigatória | Padrão | Para que serve |
+| --------------------- | ---------------------- | ----------- | ------ | -------------- |
+| `id`                  | uuid                   |             |        |                |
+| `titulo`              | text                   |             |        |                |
+| `tipo`                | tipo_de_compromisso    |             |        |                |
+| `data`                | date                   |             |        |                |
+| `hora_inicio`         | time without time zone |             |        |                |
+| `hora_fim`            | time without time zone |             |        |                |
+| `local`               | text                   |             |        |                |
+| `descricao`           | text                   |             |        |                |
+| `status`              | status_do_compromisso  |             |        |                |
+| `motivo_cancelamento` | text                   |             |        |                |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação | Só nestas colunas |
+| ----------- | ---- | ----------------- |
+| Visitante   | ler  |                   |
+| Quem entrou | ler  |                   |
+
+**Consulta**
+
+```sql
+SELECT id,
+    titulo,
+    tipo,
+    data,
+    hora_inicio,
+    hora_fim,
+    local,
+    descricao,
+    status,
+    motivo_cancelamento
+   FROM compromissos
+  WHERE (tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'intercessao'::tipo_de_compromisso, 'missao'::tipo_de_compromisso])) OR tipo = 'reuniao'::tipo_de_compromisso AND participantes = 'todos'::participantes_da_reuniao;
+```
+
+### blocos
+
+Partes do repertório, como Entrada e Comunhão.
+
+**Colunas**
+
+| Coluna           | Tipo    | Obrigatória | Padrão              | Para que serve                                              |
+| ---------------- | ------- | ----------- | ------------------- | ----------------------------------------------------------- |
+| `id`             | uuid    | Sim         | `gen_random_uuid()` | Identificação do bloco.                                     |
+| `compromisso_id` | uuid    | Sim         |                     | Repertório a que o bloco pertence.                          |
+| `nome`           | text    | Sim         |                     | Nome da parte.                                              |
+| `ordem`          | integer | Sim         |                     | Posição na tela e no texto copiado.                         |
+| `extra`          | boolean | Sim         | `false`             | Criado pela pessoa, fora do modelo.                         |
+| `pulado`         | boolean | Sim         | `false`             | Não será usado desta vez. Guarda as músicas para se voltar. |
+
+**Chaves e regras**
+
+| O que é        | Nome                         | Regra                                                                                   |
+| -------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
+| Chave primária | `blocos_pkey`                | `PRIMARY KEY (id)`                                                                      |
+| Ligação        | `blocos_compromisso_id_fkey` | `FOREIGN KEY (compromisso_id) REFERENCES repertorios(compromisso_id) ON DELETE CASCADE` |
+| Conferência    | `nome_preenchido`            | `CHECK (btrim(nome) <> ''::text)`                                                       |
+
+**Índices**
+
+| Nome                     | Definição                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| `blocos_por_compromisso` | `CREATE INDEX blocos_por_compromisso ON public.blocos USING btree (compromisso_id)` |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação    | Só nestas colunas |
+| ----------- | ------- | ----------------- |
+| Quem entrou | excluir |                   |
+| Quem entrou | criar   |                   |
+| Quem entrou | ler     |                   |
+| Quem entrou | alterar |                   |
+
+**Em quais linhas vale**
+
+| Regra              | Quem        | Ação | Condição para ler                                                                        | Condição para gravar |
+| ------------------ | ----------- | ---- | ---------------------------------------------------------------------------------------- | -------------------- |
+| Música lê e altera | Quem entrou | tudo | `(EXISTS ( SELECT FROM repertorios r WHERE (r.compromisso_id = blocos.compromisso_id)))` |                      |
+
+### compromissos
+
+Tudo que entra na agenda, público ou interno.
+
+**Colunas**
+
+| Coluna                | Tipo                     | Obrigatória | Padrão                           | Para que serve                                                                          |
+| --------------------- | ------------------------ | ----------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+| `id`                  | uuid                     | Sim         | `gen_random_uuid()`              | Identificação do compromisso. Vai no link dele.                                         |
+| `titulo`              | text                     | Sim         |                                  | Nome que aparece na agenda.                                                             |
+| `tipo`                | tipo_de_compromisso      | Sim         |                                  | Missa, Noite de Louvor, Intercessão, Missão, Ensaio ou Reunião. Decide a cor e quem vê. |
+| `participantes`       | participantes_da_reuniao | Não         |                                  | Só em reunião: quem participa e, por isso, quem vê.                                     |
+| `data`                | date                     | Sim         |                                  | Data em Brasília.                                                                       |
+| `hora_inicio`         | time without time zone   | Sim         |                                  | Hora de início em Brasília.                                                             |
+| `hora_fim`            | time without time zone   | Não         |                                  | Vazia: sem horário de fim. Menor que o início: termina no dia seguinte.                 |
+| `local`               | text                     | Sim         |                                  | Onde acontece.                                                                          |
+| `descricao`           | text                     | Não         |                                  | Texto livre que aparece no detalhe.                                                     |
+| `exige_preparo`       | boolean                  | Sim         | `false`                          | Marca interna. O público nunca recebe.                                                  |
+| `status`              | status_do_compromisso    | Sim         | `'ativo'::status_do_compromisso` | O cancelado continua na agenda, riscado.                                                |
+| `motivo_cancelamento` | text                     | Não         |                                  | Aparece para todos. Só existe em cancelado.                                             |
+| `criado_em`           | timestamp with time zone | Sim         | `now()`                          | Quando foi cadastrado.                                                                  |
+| `atualizado_em`       | timestamp with time zone | Sim         | `now()`                          | Última mudança. O banco preenche sozinho.                                               |
+
+**Chaves e regras**
+
+| O que é        | Nome                          | Regra                                                                                |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
+| Chave primária | `compromissos_pkey`           | `PRIMARY KEY (id)`                                                                   |
+| Conferência    | `local_preenchido`            | `CHECK (btrim(local) <> ''::text)`                                                   |
+| Conferência    | `motivo_so_em_cancelado`      | `CHECK (motivo_cancelamento IS NULL OR status = 'cancelado'::status_do_compromisso)` |
+| Conferência    | `participantes_so_em_reuniao` | `CHECK ((tipo = 'reuniao'::tipo_de_compromisso) = (participantes IS NOT NULL))`      |
+| Conferência    | `titulo_preenchido`           | `CHECK (btrim(titulo) <> ''::text)`                                                  |
+
+**Índices**
+
+| Nome                    | Definição                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------- |
+| `compromissos_por_data` | `CREATE INDEX compromissos_por_data ON public.compromissos USING btree (data, hora_inicio)` |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação    | Só nestas colunas |
+| ----------- | ------- | ----------------- |
+| Quem entrou | excluir |                   |
+| Quem entrou | criar   |                   |
+| Quem entrou | ler     |                   |
+| Quem entrou | alterar |                   |
+
+**Em quais linhas vale**
+
+| Regra                                     | Quem        | Ação    | Condição para ler                                                                                                                                           | Condição para gravar               |
+| ----------------------------------------- | ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Admin altera                              | Quem entrou | alterar | `( SELECT eh_admin() AS eh_admin)`                                                                                                                          | `( SELECT eh_admin() AS eh_admin)` |
+| Admin cria                                | Quem entrou | criar   |                                                                                                                                                             | `( SELECT eh_admin() AS eh_admin)` |
+| Admin exclui                              | Quem entrou | excluir | `( SELECT eh_admin() AS eh_admin)`                                                                                                                          |                                    |
+| Música lê, menos reunião da administração | Quem entrou | ler     | `(( SELECT eh_admin() AS eh_admin) OR (( SELECT eh_musico() AS eh_musico) AND (participantes IS DISTINCT FROM 'administracao'::participantes_da_reuniao)))` |                                    |
+
+**Gatilhos**
+
+| Nome                 | Função               |
+| -------------------- | -------------------- |
+| `marcar_atualizacao` | `marcar_atualizacao` |
+| `registrar_acao`     | `registrar_acao`     |
+
+### escala
+
+Quem serve em cada compromisso.
+
+**Colunas**
+
+| Coluna           | Tipo    | Obrigatória | Padrão              | Para que serve                                                |
+| ---------------- | ------- | ----------- | ------------------- | ------------------------------------------------------------- |
+| `id`             | uuid    | Sim         | `gen_random_uuid()` | Identificação da linha.                                       |
+| `compromisso_id` | uuid    | Sim         |                     | Compromisso desta escala.                                     |
+| `usuario_id`     | uuid    | Não         |                     | Conta da pessoa. Vazia quando ela não tem conta ou a excluiu. |
+| `nome`           | text    | Sim         |                     | Cópia do nome, para a escala antiga não mudar.                |
+| `ordem`          | integer | Sim         |                     | Posição na tela e no texto copiado.                           |
+
+**Chaves e regras**
+
+| O que é        | Nome                            | Regra                                                                        |
+| -------------- | ------------------------------- | ---------------------------------------------------------------------------- |
+| Chave primária | `escala_pkey`                   | `PRIMARY KEY (id)`                                                           |
+| Ligação        | `escala_compromisso_id_fkey`    | `FOREIGN KEY (compromisso_id) REFERENCES compromissos(id) ON DELETE CASCADE` |
+| Ligação        | `escala_usuario_id_fkey`        | `FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL`        |
+| Não repete     | `conta_uma_vez_por_compromisso` | `UNIQUE (compromisso_id, usuario_id)`                                        |
+| Conferência    | `nome_preenchido`               | `CHECK (btrim(nome) <> ''::text)`                                            |
+
+**Índices**
+
+| Nome                 | Definição                                                                   |
+| -------------------- | --------------------------------------------------------------------------- |
+| `escala_por_usuario` | `CREATE INDEX escala_por_usuario ON public.escala USING btree (usuario_id)` |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação    | Só nestas colunas |
+| ----------- | ------- | ----------------- |
+| Quem entrou | excluir |                   |
+| Quem entrou | criar   |                   |
+| Quem entrou | ler     |                   |
+| Quem entrou | alterar |                   |
+
+**Em quais linhas vale**
+
+| Regra              | Quem        | Ação | Condição para ler                                                                                                                                                                                                                                     | Condição para gravar |
+| ------------------ | ----------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Música lê e altera | Quem entrou | tudo | `(( SELECT eh_musico() AS eh_musico) AND (EXISTS ( SELECT FROM compromissos c WHERE ((c.id = escala.compromisso_id) AND (c.tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'missao'::tipo_de_compromisso]))))))` |                      |
+
+### musicas
+
+Músicas de cada bloco. Tem nome, link ou os dois.
+
+**Colunas**
+
+| Coluna     | Tipo    | Obrigatória | Padrão              | Para que serve                 |
+| ---------- | ------- | ----------- | ------------------- | ------------------------------ |
+| `id`       | uuid    | Sim         | `gen_random_uuid()` | Identificação da música.       |
+| `bloco_id` | uuid    | Sim         |                     | Bloco a que a música pertence. |
+| `nome`     | text    | Não         |                     | Nome da música.                |
+| `link`     | text    | Não         |                     | Vídeo ou cifra.                |
+| `ordem`    | integer | Sim         |                     | Posição dentro do bloco.       |
+
+**Chaves e regras**
+
+| O que é        | Nome                    | Regra                                                            |
+| -------------- | ----------------------- | ---------------------------------------------------------------- |
+| Chave primária | `musicas_pkey`          | `PRIMARY KEY (id)`                                               |
+| Ligação        | `musicas_bloco_id_fkey` | `FOREIGN KEY (bloco_id) REFERENCES blocos(id) ON DELETE CASCADE` |
+| Conferência    | `link_valido`           | `CHECK (link ~* '^https?://[^[:space:]]+$'::text)`               |
+| Conferência    | `nome_ou_link`          | `CHECK (nome IS NOT NULL OR link IS NOT NULL)`                   |
+| Conferência    | `nome_preenchido`       | `CHECK (btrim(nome) <> ''::text)`                                |
+
+**Índices**
+
+| Nome                | Definição                                                                 |
+| ------------------- | ------------------------------------------------------------------------- |
+| `musicas_por_bloco` | `CREATE INDEX musicas_por_bloco ON public.musicas USING btree (bloco_id)` |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação    | Só nestas colunas |
+| ----------- | ------- | ----------------- |
+| Quem entrou | excluir |                   |
+| Quem entrou | criar   |                   |
+| Quem entrou | ler     |                   |
+| Quem entrou | alterar |                   |
+
+**Em quais linhas vale**
+
+| Regra              | Quem        | Ação | Condição para ler                                                  | Condição para gravar |
+| ------------------ | ----------- | ---- | ------------------------------------------------------------------ | -------------------- |
+| Música lê e altera | Quem entrou | tudo | `(EXISTS ( SELECT FROM blocos b WHERE (b.id = musicas.bloco_id)))` |                      |
+
+### registros
+
+Histórico interno das mudanças em compromissos. Nenhuma tela lê.
+
+**Colunas**
+
+| Coluna           | Tipo                     | Obrigatória | Padrão               | Para que serve                                                                 |
+| ---------------- | ------------------------ | ----------- | -------------------- | ------------------------------------------------------------------------------ |
+| `id`             | bigint                   | Sim         | Numeração automática | Número do registro, em ordem.                                                  |
+| `usuario_id`     | uuid                     | Não         |                      | Quem mudou. Vazio quando a mudança foi feita direto no painel do banco.        |
+| `acao`           | text                     | Sim         |                      | O que foi feito.                                                               |
+| `compromisso_id` | uuid                     | Sim         |                      | Compromisso mudado. Sem ligação, para o registro continuar depois da exclusão. |
+| `titulo`         | text                     | Sim         |                      | Título na hora da mudança.                                                     |
+| `criado_em`      | timestamp with time zone | Sim         | `now()`              | Quando aconteceu.                                                              |
+
+**Chaves e regras**
+
+| O que é        | Nome                        | Regra                                                                                                             |
+| -------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Chave primária | `registros_pkey`            | `PRIMARY KEY (id)`                                                                                                |
+| Ligação        | `registros_usuario_id_fkey` | `FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL`                                             |
+| Conferência    | `acao_conhecida`            | `CHECK (acao = ANY (ARRAY['criou'::text, 'alterou'::text, 'cancelou'::text, 'reativou'::text, 'excluiu'::text]))` |
+
+A proteção por linha está ligada e não há nenhuma regra: o site não lê nem altera.
+
+### repertorios
+
+Repertório de um compromisso. Cada compromisso tem no máximo um.
+
+**Colunas**
+
+| Coluna           | Tipo                     | Obrigatória | Padrão  | Para que serve                                                          |
+| ---------------- | ------------------------ | ----------- | ------- | ----------------------------------------------------------------------- |
+| `compromisso_id` | uuid                     | Sim         |         | Compromisso deste repertório.                                           |
+| `modelo`         | modelo_de_repertorio     | Sim         |         | Modelo usado para começar: Missa ou Noite de Louvor.                    |
+| `link_cifra`     | text                     | Não         |         | Lista do Cifra Club.                                                    |
+| `versao`         | integer                  | Sim         | `1`     | Sobe a cada salvamento. Impede uma pessoa de apagar o que outra salvou. |
+| `atualizado_por` | uuid                     | Não         |         | Quem salvou por último.                                                 |
+| `atualizado_em`  | timestamp with time zone | Sim         | `now()` | Quando foi salvo por último. O banco preenche sozinho.                  |
+
+**Chaves e regras**
+
+| O que é        | Nome                              | Regra                                                                        |
+| -------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| Chave primária | `repertorios_pkey`                | `PRIMARY KEY (compromisso_id)`                                               |
+| Ligação        | `repertorios_atualizado_por_fkey` | `FOREIGN KEY (atualizado_por) REFERENCES usuarios(id) ON DELETE SET NULL`    |
+| Ligação        | `repertorios_compromisso_id_fkey` | `FOREIGN KEY (compromisso_id) REFERENCES compromissos(id) ON DELETE CASCADE` |
+| Conferência    | `link_cifra_valido`               | `CHECK (link_cifra ~* '^https?://[^[:space:]]+$'::text)`                     |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação    | Só nestas colunas |
+| ----------- | ------- | ----------------- |
+| Quem entrou | excluir |                   |
+| Quem entrou | criar   |                   |
+| Quem entrou | ler     |                   |
+| Quem entrou | alterar |                   |
+
+**Em quais linhas vale**
+
+| Regra              | Quem        | Ação | Condição para ler                                                                                                                                                                                                                                          | Condição para gravar |
+| ------------------ | ----------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Música lê e altera | Quem entrou | tudo | `(( SELECT eh_musico() AS eh_musico) AND (EXISTS ( SELECT FROM compromissos c WHERE ((c.id = repertorios.compromisso_id) AND (c.tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'missao'::tipo_de_compromisso]))))))` |                      |
+
+**Gatilhos**
+
+| Nome                 | Função               |
+| -------------------- | -------------------- |
+| `marcar_atualizacao` | `marcar_atualizacao` |
+
+### usuarios
+
+Quem entrou com o Google. Nasce como usuário comum.
+
+**Colunas**
+
+| Coluna      | Tipo                     | Obrigatória | Padrão  | Para que serve                                                                            |
+| ----------- | ------------------------ | ----------- | ------- | ----------------------------------------------------------------------------------------- |
+| `id`        | uuid                     | Sim         |         | A mesma identificação da conta no login do Supabase.                                      |
+| `email`     | text                     | Sim         |         | E-mail da conta Google.                                                                   |
+| `nome`      | text                     | Sim         |         | Nome que a pessoa pode mudar em Minha conta.                                              |
+| `papel`     | papel_de_usuario         | Não         |         | Vazio: usuário comum. eev02: música. eevadm: admin, que abre tudo. Só muda aqui no banco. |
+| `criado_em` | timestamp with time zone | Sim         | `now()` | Quando entrou pela primeira vez.                                                          |
+
+**Chaves e regras**
+
+| O que é        | Nome                 | Regra                                                          |
+| -------------- | -------------------- | -------------------------------------------------------------- |
+| Chave primária | `usuarios_pkey`      | `PRIMARY KEY (id)`                                             |
+| Ligação        | `usuarios_id_fkey`   | `FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE` |
+| Não repete     | `usuarios_email_key` | `UNIQUE (email)`                                               |
+| Conferência    | `nome_preenchido`    | `CHECK (btrim(nome) <> ''::text)`                              |
+
+**O que cada um pode tentar**
+
+| Quem        | Ação    | Só nestas colunas |
+| ----------- | ------- | ----------------- |
+| Quem entrou | ler     |                   |
+| Quem entrou | alterar | `nome`            |
+
+**Em quais linhas vale**
+
+| Regra                              | Quem        | Ação    | Condição para ler                    | Condição para gravar                 |
+| ---------------------------------- | ----------- | ------- | ------------------------------------ | ------------------------------------ |
+| Cada pessoa altera a própria linha | Quem entrou | alterar | `(id = ( SELECT auth.uid() AS uid))` | `(id = ( SELECT auth.uid() AS uid))` |
+| Cada pessoa lê a própria linha     | Quem entrou | ler     | `(id = ( SELECT auth.uid() AS uid))` |                                      |
+
+**Gatilhos**
+
+| Nome                    | Função                  |
+| ----------------------- | ----------------------- |
+| `proteger_ultimo_admin` | `proteger_ultimo_admin` |
+
+## Funções
+
+| Função                                                               | Devolve                     | Quem pode chamar | Com a permissão  | Para que serve                                                                      |
+| -------------------------------------------------------------------- | --------------------------- | ---------------- | ---------------- | ----------------------------------------------------------------------------------- |
+| `criar_usuario()`                                                    | `trigger`                   | Só o banco       | Do dono do banco | Cria a linha em usuarios quando alguém entra pela primeira vez.                     |
+| `eh_admin()`                                                         | `boolean`                   | Quem entrou      | Do dono do banco | Diz se quem chama é admin.                                                          |
+| `eh_musico()`                                                        | `boolean`                   | Quem entrou      | Do dono do banco | Diz se quem chama é da música. O admin também conta.                                |
+| `excluir_minha_conta()`                                              | `void`                      | Quem entrou      | Do dono do banco | Apaga a conta de quem chama.                                                        |
+| `listar_musicos()`                                                   | `TABLE(id uuid, nome text)` | Quem entrou      | Do dono do banco | Nomes para sugerir na escala, sem mostrar e-mails.                                  |
+| `marcar_atualizacao()`                                               | `trigger`                   | Só o banco       | De quem chama    | Preenche atualizado_em.                                                             |
+| `proteger_ultimo_admin()`                                            | `trigger`                   | Só o banco       | Do dono do banco | Impede que o sistema fique sem nenhum admin.                                        |
+| `registrar_acao()`                                                   | `trigger`                   | Só o banco       | Do dono do banco | Anota em registros cada mudança em compromissos.                                    |
+| `salvar_musica(p_compromisso uuid, p_versao integer, p_dados jsonb)` | `jsonb`                     | Quem entrou      | Do dono do banco | Salva escala e repertório de uma vez, ou nada. Recusa se outra pessoa salvou antes. |
+
+## Listas de valores
+
+| Nome                       | Valores                                                   |
+| -------------------------- | --------------------------------------------------------- |
+| `modelo_de_repertorio`     | missa, noite_louvor                                       |
+| `papel_de_usuario`         | eev02, eevadm                                             |
+| `participantes_da_reuniao` | todos, musica, administracao                              |
+| `status_do_compromisso`    | ativo, cancelado                                          |
+| `tipo_de_compromisso`      | missa, noite_louvor, intercessao, missao, ensaio, reuniao |
+
+## Migrações
+
+Rodam nesta ordem, em um banco vazio.
+
+1. `20261226230000_tabelas.sql`
+2. `20261226230100_usuarios.sql`
+3. `20261226230200_registros.sql`
+4. `20261226230300_permissoes.sql`
+5. `20261227121500_tipo_intercessao.sql`
+6. `20261227121600_agenda_publica_com_intercessao.sql`
+7. `20261227130000_salvar_musica.sql`
+8. `20261227140000_excluir_minha_conta.sql`
+9. `20261227150000_descricoes.sql`

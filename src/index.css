@@ -1,0 +1,443 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-cartaz: 'Instrument Serif', Georgia, serif;
+
+  /* Raios do Figma, coleção "Medidas". */
+  --radius-*: initial;
+  --radius-tag: 4px;
+  --radius-controle: 6px;
+  --radius-grupo: 8px;
+  --radius-card: 10px;
+  --radius-modal: 16px;
+}
+
+@layer base {
+  html {
+    background: var(--fundo-base);
+  }
+
+  body {
+    min-width: 320px;
+    color: var(--texto-principal);
+    font: 400 16px/24px var(--font-sans);
+  }
+
+  button,
+  a,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--foco, var(--texto-principal));
+    outline-offset: 2px;
+  }
+}
+
+/* Controle com menos de 44px que mantém a área de toque de 44px, como pede o guia do Figma. */
+@utility toque {
+  position: relative;
+  &::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    content: '';
+    transform: translate(-50%, -50%);
+  }
+}
+
+/*
+ * Data e hora abrem o seletor do próprio aparelho. O botão do navegador continua lá, invisível, por
+ * cima do nosso desenho.
+ */
+@utility com-icone {
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+  &::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
+/*
+ * As fontes ficam no próprio site, sem pedir nada ao Google. Só entra o conjunto latino, que cobre o
+ * português.
+ */
+
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2')
+    format('woff2');
+}
+
+/*
+ * Cores do Figma, coleção "Cores". O nome é o mesmo de lá, com hífen no lugar da barra:
+ * fundo/base vira --fundo-base e, no Tailwind, bg-fundo-base.
+ */
+
+:root,
+[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo-base: #17181c;
+  --fundo-superficie: #1f2126;
+  --fundo-elevado: #282b31;
+  --fundo-escurecimento: #0c0d10;
+  --fundo-base-transparente: rgb(23 24 28 / 0);
+  --borda-sutil: #33363e;
+  --borda-controle: #7c808a;
+  --texto-principal: #f3f3f1;
+  --texto-secundario: #b6b8bf;
+  --texto-invertido: #17181c;
+  --texto-link: #9cc8f2;
+  --texto-sobre-vermelho: #ffffff;
+  --marca-vermelho: #d80808;
+  --marca-realce: #f0443c;
+  --estado-erro: #ff9a94;
+  --estado-sucesso: #a5e0c0;
+  --selecao-fundo: #f3f3f1;
+  --selecao-texto: #17181c;
+  --topo-texto: #ffffff;
+  --topo-apoio: #d5d6da;
+  --topo-borda: #8e9199;
+  --topo-realce: #f0443c;
+  --tema-lua-fundo: #ffffff;
+  --tema-lua-icone: #17181c;
+  --tema-sol-fundo: transparent;
+  --tema-sol-icone: #ffffff;
+  --tag-missa-fundo: #1f3a5c;
+  --tag-missa-texto: #b5d5f7;
+  --tag-louvor-fundo: #5a2340;
+  --tag-louvor-texto: #f6bbd3;
+  --tag-encontro-fundo: #3b3f48;
+  --tag-encontro-texto: #e1e3e8;
+  --tag-intercessao-fundo: #7a1717;
+  --tag-intercessao-texto: #ffc4bf;
+  --tag-missao-fundo: #1d4433;
+  --tag-missao-texto: #a5e0c0;
+  --tag-ensaio-fundo: #17464c;
+  --tag-ensaio-texto: #9adfe6;
+  --tag-reuniao-fundo: #4b3b33;
+  --tag-reuniao-texto: #e8cdbf;
+  --imagem-logo: url('./assets/images/logo-escuro.webp');
+  --imagem-topo: url('./assets/images/topo-celular-escuro.webp');
+}
+
+[data-tema='claro'] {
+  color-scheme: light;
+  --fundo-base: #f4f5f7;
+  --fundo-superficie: #ffffff;
+  --fundo-elevado: #eceef1;
+  --fundo-escurecimento: #0c0d10;
+  --fundo-base-transparente: rgb(244 245 247 / 0);
+  --borda-sutil: #dcdfe4;
+  --borda-controle: #7a7f8a;
+  --texto-principal: #1b1d22;
+  --texto-secundario: #555a64;
+  --texto-invertido: #ffffff;
+  --texto-link: #1b5fa8;
+  --texto-sobre-vermelho: #ffffff;
+  --marca-vermelho: #d80808;
+  --marca-realce: #d80808;
+  --estado-erro: #b3261e;
+  --estado-sucesso: #165c3b;
+  --selecao-fundo: #fbe1df;
+  --selecao-texto: #a00505;
+  --topo-texto: #1b1d22;
+  --topo-apoio: #3f444e;
+  --topo-borda: #6f747f;
+  --topo-realce: #d80808;
+  --tema-lua-fundo: transparent;
+  --tema-lua-icone: #1b1d22;
+  --tema-sol-fundo: #b00606;
+  --tema-sol-icone: #ffffff;
+  --tag-missa-fundo: #dce9f8;
+  --tag-missa-texto: #17457a;
+  --tag-louvor-fundo: #f9dfea;
+  --tag-louvor-texto: #8a1f52;
+  --tag-encontro-fundo: #e3e5ea;
+  --tag-encontro-texto: #383c45;
+  --tag-intercessao-fundo: #fcd2ce;
+  --tag-intercessao-texto: #9c1010;
+  --tag-missao-fundo: #d8f0e3;
+  --tag-missao-texto: #165c3b;
+  --tag-ensaio-fundo: #d5eff2;
+  --tag-ensaio-texto: #0f5560;
+  --tag-reuniao-fundo: #f3e5de;
+  --tag-reuniao-texto: #6b3f2b;
+  --imagem-logo: url('./assets/images/logo-claro.webp');
+  --imagem-topo: url('./assets/images/topo-celular-claro.webp');
+}
+
+@media (width >= 1024px) {
+  :root,
+  [data-tema='escuro'] {
+    --imagem-topo: url('./assets/images/topo-computador-escuro.webp');
+  }
+
+  [data-tema='claro'] {
+    --imagem-topo: url('./assets/images/topo-computador-claro.webp');
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-fundo-base: var(--fundo-base);
+  --color-fundo-superficie: var(--fundo-superficie);
+  --color-fundo-elevado: var(--fundo-elevado);
+  --color-fundo-escurecimento: var(--fundo-escurecimento);
+  --color-fundo-base-transparente: var(--fundo-base-transparente);
+  --color-borda-sutil: var(--borda-sutil);
+  --color-borda-controle: var(--borda-controle);
+  --color-texto-principal: var(--texto-principal);
+  --color-texto-secundario: var(--texto-secundario);
+  --color-texto-invertido: var(--texto-invertido);
+  --color-texto-link: var(--texto-link);
+  --color-texto-sobre-vermelho: var(--texto-sobre-vermelho);
+  --color-marca-vermelho: var(--marca-vermelho);
+  --color-marca-realce: var(--marca-realce);
+  --color-estado-erro: var(--estado-erro);
+  --color-estado-sucesso: var(--estado-sucesso);
+  --color-selecao-fundo: var(--selecao-fundo);
+  --color-selecao-texto: var(--selecao-texto);
+  --color-topo-texto: var(--topo-texto);
+  --color-topo-apoio: var(--topo-apoio);
+  --color-topo-borda: var(--topo-borda);
+  --color-topo-realce: var(--topo-realce);
+  --color-tema-lua-fundo: var(--tema-lua-fundo);
+  --color-tema-lua-icone: var(--tema-lua-icone);
+  --color-tema-sol-fundo: var(--tema-sol-fundo);
+  --color-tema-sol-icone: var(--tema-sol-icone);
+  --color-tag-missa-fundo: var(--tag-missa-fundo);
+  --color-tag-missa-texto: var(--tag-missa-texto);
+  --color-tag-louvor-fundo: var(--tag-louvor-fundo);
+  --color-tag-louvor-texto: var(--tag-louvor-texto);
+  --color-tag-encontro-fundo: var(--tag-encontro-fundo);
+  --color-tag-encontro-texto: var(--tag-encontro-texto);
+  --color-tag-intercessao-fundo: var(--tag-intercessao-fundo);
+  --color-tag-intercessao-texto: var(--tag-intercessao-texto);
+  --color-tag-missao-fundo: var(--tag-missao-fundo);
+  --color-tag-missao-texto: var(--tag-missao-texto);
+  --color-tag-ensaio-fundo: var(--tag-ensaio-fundo);
+  --color-tag-ensaio-texto: var(--tag-ensaio-texto);
+  --color-tag-reuniao-fundo: var(--tag-reuniao-fundo);
+  --color-tag-reuniao-texto: var(--tag-reuniao-texto);
+}
+
+/*
+ * Estilos de texto do Figma. A medida do celular vem primeiro, e a do computador entra a partir de
+ * 1024px.
+ */
+
+@utility tipo-cartaz {
+  font: 900 24px/28px var(--font-sans);
+  letter-spacing: -0.03em;
+  @variant lg {
+    font-size: 76px;
+    letter-spacing: -0.04em;
+    line-height: 80px;
+  }
+}
+
+@utility tipo-cartaz-italico {
+  font: italic 400 24px/28px var(--font-cartaz);
+  letter-spacing: -0.01em;
+  @variant lg {
+    font-size: 72px;
+    line-height: 80px;
+  }
+}
+
+@utility tipo-pagina {
+  font: 900 24px/30px var(--font-sans);
+  letter-spacing: -0.02em;
+  @variant lg {
+    font-size: 32px;
+    line-height: 36px;
+  }
+}
+
+@utility tipo-secao {
+  font: 800 18px/24px var(--font-sans);
+  letter-spacing: -0.01em;
+  @variant lg {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}
+
+@utility tipo-card {
+  font: 700 16px/22px var(--font-sans);
+  @variant lg {
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
+
+@utility tipo-numero {
+  font: 900 24px/26px var(--font-sans);
+  letter-spacing: -0.03em;
+  @variant lg {
+    font-size: 30px;
+    line-height: 30px;
+  }
+}
+
+@utility tipo-corpo {
+  font: 400 16px/24px var(--font-sans);
+}
+
+@utility tipo-forte {
+  font: 600 15px/20px var(--font-sans);
+  @variant lg {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+@utility tipo-apoio {
+  font: 400 14px/20px var(--font-sans);
+}
+
+@utility tipo-rotulo {
+  font: 600 14px/20px var(--font-sans);
+}
+
+@utility tipo-badge {
+  font: 700 12px/16px var(--font-sans);
+}
+
+/*
+ * Movimentos do site. São curtos, dizem de onde a coisa veio e somem para quem pede menos movimento
+ * no aparelho (a regra fica no fim deste arquivo).
+ */
+
+@theme {
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* --ordem faz os itens de uma lista entrarem um depois do outro. */
+  --animate-entrar: entrar 360ms var(--ease-suave) calc(var(--ordem, 0) * 45ms) backwards;
+  --animate-descer: descer 300ms var(--ease-suave) backwards;
+  --animate-da-direita: da-direita 300ms var(--ease-suave) backwards;
+  --animate-da-esquerda: da-esquerda 300ms var(--ease-suave) backwards;
+
+  @keyframes entrar {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes descer {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+  @keyframes da-direita {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+  @keyframes da-esquerda {
+    from {
+      opacity: 0;
+      transform: translateX(-32px);
+    }
+  }
+}
+
+/* No celular a janela sobe do rodapé. No computador ela cresce no centro. */
+@utility janela {
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    opacity 240ms var(--ease-suave),
+    transform 240ms var(--ease-suave),
+    display 240ms allow-discrete,
+    overlay 240ms allow-discrete;
+
+  @variant md {
+    transform: translateY(12px) scale(0.97);
+  }
+
+  &::backdrop {
+    background: var(--fundo-escurecimento);
+    opacity: 0;
+    transition:
+      opacity 240ms,
+      display 240ms allow-discrete,
+      overlay 240ms allow-discrete;
+  }
+
+  &:open {
+    opacity: 1;
+    transform: none;
+    &::backdrop {
+      opacity: 0.72;
+    }
+  }
+
+  @starting-style {
+    &:open {
+      opacity: 0;
+      transform: translateY(100%);
+      @variant md {
+        transform: translateY(12px) scale(0.97);
+      }
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* Troca de tema: a página inteira passa de uma cor à outra, com a imagem do topo junto. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 450ms;
+  animation-timing-function: ease-in-out;
+}
+
+/* Sem isto, botões e cartões mudariam de cor de novo, atrasados em relação à página. */
+.trocando-tema * {
+  transition: none !important;
+}
+
+/* Quem pede menos movimento no aparelho não vê nenhuma animação. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

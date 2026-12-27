@@ -1,0 +1,100 @@
+import { useCallback, useLayoutEffect } from 'react';
+import { useParams } from 'react-router';
+import Button from '../assets/components/Button/Button';
+import { Toast } from '../assets/components/Message/Message';
+import { useCloseModal } from '../assets/components/Modal/Modal';
+import Page from '../assets/components/Page/Page';
+import Tag, { CanceledTag, PrepTag } from '../assets/components/Tag/Tag';
+import Cifra from '../assets/sections/Cifra/Cifra';
+import Escala from '../assets/sections/Escala/Escala';
+import { Carregamento } from '../assets/sections/ListaDeCompromissos/ListaDeCompromissos';
+import JanelasDoRepertorio from '../assets/sections/Repertorio/JanelasDoRepertorio';
+import Repertorio from '../assets/sections/Repertorio/Repertorio';
+import useRepertorio from '../assets/sections/Repertorio/useRepertorio';
+import Topo from '../assets/sections/Topo/Topo';
+import { lerMusica } from '../data/musica';
+import NaoEncontrado from './NaoEncontrado';
+import { formatarData, formatarPeriodo } from '../utils/datas';
+import { ENDERECOS } from '../utils/enderecos';
+import { useLeitura } from '../utils/hooks';
+
+export default function RepertorioDoCompromisso() {
+  const { id = '' } = useParams();
+  const { leitura, tentarDeNovo } = useLeitura(useCallback(() => lerMusica(id), [id]));
+  // Quem vem do meio da lista começa pelo alto desta página. As chaves importam: no Chrome novo
+  // scrollTo devolve uma promessa, e o React não aceita isso como retorno.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
+
+  if (leitura.situacao === 'pronta') {
+    return leitura.dados ? <Conteudo key={id} dados={leitura.dados} /> : <NaoEncontrado />;
+  }
+  return (
+    <>
+      <Topo titulo="Escala e repertório">{null}</Topo>
+      <Page>
+        <Carregamento
+          leitura={leitura}
+          oQue="a escala e o repertório"
+          aoTentarDeNovo={tentarDeNovo}
+        >
+          {() => null}
+        </Carregamento>
+      </Page>
+    </>
+  );
+}
+
+function Conteudo({ dados }) {
+  const { compromisso, musicos } = dados;
+  const { titulo, tipo, data, hora_inicio, hora_fim, local, exige_preparo } = compromisso;
+  const cancelado = compromisso.status === 'cancelado';
+  const controlador = useRepertorio(dados);
+  const { rascunho } = controlador;
+  const voltar = useCloseModal(ENDERECOS.musica);
+
+  return (
+    <>
+      <Topo titulo={titulo} riscado={cancelado}>
+        {formatarData(data)}, {formatarPeriodo(hora_inicio, hora_fim)}, {local}
+      </Topo>
+
+      <Page>
+        <div className="flex flex-col items-start gap-2 lg:flex-row lg:items-center lg:gap-4">
+          <div className="-ml-3 lg:-ml-3.5">
+            <Button variante="discreto" tamanho="compacto" icone="esquerda" onClick={voltar}>
+              Voltar para a lista
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Tag tipo={tipo} />
+            {exige_preparo && <PrepTag />}
+            {cancelado && <CanceledTag />}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex min-w-0 flex-col gap-6 lg:order-2 lg:gap-4">
+            <Button icone="copiar" larguraTotal onClick={controlador.copiar}>
+              <span>
+                Copiar escala e repertório<span className="hidden xl:inline"> para WhatsApp</span>
+              </span>
+            </Button>
+            <Escala escala={rascunho.escala} musicos={musicos} aoMudar={controlador.mudarEscala} />
+            <Cifra
+              digitado={rascunho.link_cifra}
+              erro={controlador.erros.link_cifra}
+              aoMudar={controlador.mudarCifra}
+              aoCopiar={controlador.avisar}
+            />
+          </div>
+          <Repertorio controlador={controlador} />
+        </div>
+      </Page>
+
+      <JanelasDoRepertorio compromisso={compromisso} controlador={controlador} />
+      <Toast {...controlador.mensagem} />
+    </>
+  );
+}

@@ -10,8 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "tipos": "node --experimental-strip-types --no-warnings ferramentas/gerar-tipos.ts",
-    "conferir": "tsc --noEmit && eslint . && prettier --check ."
+    "conferir": "eslint . && prettier --check .",
+    "banco": "node ferramentas/gerar-banco.js"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.0",
@@ -27,19 +27,15 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@types/node": "^22.20.8",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
