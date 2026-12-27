@@ -46,10 +46,8 @@ export default function App() {
       <Route element={<AreaRestrita permissao="gerenciar_acessos" />}>
         <Route path={ENDERECOS.acessos} element={<Acessos />} />
       </Route>
-      <Route element={<AreaRestrita permissao="gerenciar_cadastros" />}>
-        <Route path={ENDERECOS.cadastros} element={<Cadastros />} />
-      </Route>
       <Route element={<AreaRestrita permissao="mudar_textos" />}>
+        <Route path={ENDERECOS.cadastros} element={<Cadastros />} />
         <Route path={ENDERECOS.textos} element={<Textos />} />
       </Route>
       <Route path="*" element={<Navigate to={ENDERECOS.agenda} replace />} />

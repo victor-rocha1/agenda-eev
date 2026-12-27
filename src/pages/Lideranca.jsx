@@ -89,8 +89,7 @@ export default function Lideranca() {
 
 function Acoes({ aoAbrirResumo, desligadas }) {
   const abrirJanela = useOpenModal();
-  const cuidaDosCadastros = usePode('gerenciar_cadastros');
-  const mudaTextos = usePode('mudar_textos');
+  const cuidaDosCadastros = usePode('mudar_textos');
   return (
     <div className="flex flex-col gap-2.5 lg:ml-auto lg:flex-row-reverse lg:gap-3">
       <Button icone="mais" disabled={desligadas} onClick={() => abrirJanela(ENDERECOS.novo)}>
@@ -99,12 +98,8 @@ function Acoes({ aoAbrirResumo, desligadas }) {
       <Button variante="secundario" icone="copiar" disabled={desligadas} onClick={aoAbrirResumo}>
         Copiar resumo para WhatsApp
       </Button>
-      {(cuidaDosCadastros || mudaTextos) && (
-        <ButtonLink
-          variante="secundario"
-          icone="lista"
-          para={cuidaDosCadastros ? enderecoDoCadastro('tags') : ENDERECOS.textos}
-        >
+      {cuidaDosCadastros && (
+        <ButtonLink variante="secundario" icone="lista" para={enderecoDoCadastro('tags')}>
           Tags, endereços e modelos
         </ButtonLink>
       )}

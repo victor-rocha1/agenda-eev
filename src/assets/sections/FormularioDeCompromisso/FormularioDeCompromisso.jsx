@@ -75,7 +75,7 @@ function Repeticao({ rascunho, mudar, erros, comIntercessao }) {
       </div>
       {comIntercessao && (
         <Switch
-          rotulo="Criar a Intercessão junto"
+          rotulo="Agendar a Intercessão junto"
           explicacao={`Na sexta antes ${repetir ? 'de cada uma' : 'dela'}, das 19h30 às 22h00.`}
           marcado={com_intercessao}
           aoMudar={(marcado) => mudar({ com_intercessao: marcado })}

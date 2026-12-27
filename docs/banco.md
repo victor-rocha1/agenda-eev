@@ -200,12 +200,12 @@ Lugares que aparecem para escolher no cadastro de compromissos.
 
 **Em quais linhas vale**
 
-| Regra                          | Quem        | Ação    | Condição para ler                                                                                                                                               | Condição para gravar                                  |
-| ------------------------------ | ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Quem gerencia cadastros altera | Quem entrou | alterar | `( SELECT pode('gerenciar_cadastros'::text) AS pode)`                                                                                                           | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |
-| Quem gerencia cadastros cria   | Quem entrou | criar   |                                                                                                                                                                 | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |
-| Quem gerencia cadastros exclui | Quem entrou | excluir | `( SELECT pode('gerenciar_cadastros'::text) AS pode)`                                                                                                           |                                                       |
-| Quem trabalha com a agenda lê  | Quem entrou | ler     | `(( SELECT pode('ver_musica'::text) AS pode) OR ( SELECT pode('cadastrar_compromissos'::text) AS pode) OR ( SELECT pode('gerenciar_cadastros'::text) AS pode))` |                                                       |
+| Regra                          | Quem        | Ação    | Condição para ler                                                                                                                                        | Condição para gravar                           |
+| ------------------------------ | ----------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Quem gerencia cadastros altera | Quem entrou | alterar | `( SELECT pode('mudar_textos'::text) AS pode)`                                                                                                           | `( SELECT pode('mudar_textos'::text) AS pode)` |
+| Quem gerencia cadastros cria   | Quem entrou | criar   |                                                                                                                                                          | `( SELECT pode('mudar_textos'::text) AS pode)` |
+| Quem gerencia cadastros exclui | Quem entrou | excluir | `( SELECT pode('mudar_textos'::text) AS pode)`                                                                                                           |                                                |
+| Quem trabalha com a agenda lê  | Quem entrou | ler     | `(( SELECT pode('ver_musica'::text) AS pode) OR ( SELECT pode('cadastrar_compromissos'::text) AS pode) OR ( SELECT pode('mudar_textos'::text) AS pode))` |                                                |
 
 **Gatilhos**
 
@@ -324,12 +324,12 @@ Partes que já vêm prontas ao abrir um repertório. Mudar um modelo não muda o
 
 **Em quais linhas vale**
 
-| Regra                          | Quem        | Ação    | Condição para ler                                     | Condição para gravar                                  |
-| ------------------------------ | ----------- | ------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Quem entrou lê                 | Quem entrou | ler     | `true`                                                |                                                       |
-| Quem gerencia cadastros altera | Quem entrou | alterar | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |
-| Quem gerencia cadastros cria   | Quem entrou | criar   |                                                       | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |
-| Quem gerencia cadastros exclui | Quem entrou | excluir | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |                                                       |
+| Regra                          | Quem        | Ação    | Condição para ler                              | Condição para gravar                           |
+| ------------------------------ | ----------- | ------- | ---------------------------------------------- | ---------------------------------------------- |
+| Quem entrou lê                 | Quem entrou | ler     | `true`                                         |                                                |
+| Quem gerencia cadastros altera | Quem entrou | alterar | `( SELECT pode('mudar_textos'::text) AS pode)` | `( SELECT pode('mudar_textos'::text) AS pode)` |
+| Quem gerencia cadastros cria   | Quem entrou | criar   |                                                | `( SELECT pode('mudar_textos'::text) AS pode)` |
+| Quem gerencia cadastros exclui | Quem entrou | excluir | `( SELECT pode('mudar_textos'::text) AS pode)` |                                                |
 
 ### musicas
 
@@ -561,12 +561,12 @@ Os tipos de compromisso. Cada compromisso tem uma.
 
 **Em quais linhas vale**
 
-| Regra                          | Quem        | Ação    | Condição para ler                                     | Condição para gravar                                  |
-| ------------------------------ | ----------- | ------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Quem entrou lê                 | Quem entrou | ler     | `true`                                                |                                                       |
-| Quem gerencia cadastros altera | Quem entrou | alterar | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |
-| Quem gerencia cadastros cria   | Quem entrou | criar   |                                                       | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |
-| Quem gerencia cadastros exclui | Quem entrou | excluir | `( SELECT pode('gerenciar_cadastros'::text) AS pode)` |                                                       |
+| Regra                          | Quem        | Ação    | Condição para ler                              | Condição para gravar                           |
+| ------------------------------ | ----------- | ------- | ---------------------------------------------- | ---------------------------------------------- |
+| Quem entrou lê                 | Quem entrou | ler     | `true`                                         |                                                |
+| Quem gerencia cadastros altera | Quem entrou | alterar | `( SELECT pode('mudar_textos'::text) AS pode)` | `( SELECT pode('mudar_textos'::text) AS pode)` |
+| Quem gerencia cadastros cria   | Quem entrou | criar   |                                                | `( SELECT pode('mudar_textos'::text) AS pode)` |
+| Quem gerencia cadastros exclui | Quem entrou | excluir | `( SELECT pode('mudar_textos'::text) AS pode)` |                                                |
 
 **Gatilhos**
 
@@ -730,3 +730,4 @@ Rodam nesta ordem, em um banco vazio.
 15. `20261227190000_tags_e_modelos.sql`
 16. `20261227190100_enderecos.sql`
 17. `20261227190200_textos.sql`
+18. `20261227200000_uma_permissao_para_os_cadastros.sql`

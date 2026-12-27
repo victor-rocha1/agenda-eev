@@ -29,8 +29,7 @@ export function entradaDaLideranca(permissoes) {
   const entradas = {
     cadastrar_compromissos: ENDERECOS.lideranca,
     gerenciar_acessos: ENDERECOS.acessos,
-    gerenciar_cadastros: enderecoDoCadastro('tags'),
-    mudar_textos: ENDERECOS.textos,
+    mudar_textos: enderecoDoCadastro('tags'),
   };
   const primeira = Object.keys(entradas).find((permissao) => permissoes.includes(permissao));
   return primeira ? entradas[primeira] : null;

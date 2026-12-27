@@ -31,11 +31,11 @@ describe('acesso', () => {
     }
   });
 
-  it('quem só muda os textos entra direto neles e não vê os cadastros', async () => {
+  it('uma permissão só abre as tags, os endereços, os modelos e os textos', async () => {
     const { usuario } = abrir('/', comPermissoes('mudar_textos'));
     await usuario.click(await screen.findByRole('link', { name: 'Liderança' }));
-    expect(endereco()).toBe(TEXTOS);
-    expect(screen.queryByRole('button', { name: 'Tags' })).toBeNull();
+    expect(endereco()).toBe(TAGS);
+    for (const nome of ['Endereços', 'Modelos', 'Textos']) expect(await botao(nome)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Voltar para o calendário' })).toBeNull();
   });
 
@@ -230,14 +230,14 @@ describe('textos', () => {
     await usuario.type(forte, 'Em Espírito');
     const resumo = screen.getByLabelText('Título do resumo para WhatsApp');
     await usuario.clear(resumo);
-    await usuario.type(resumo, 'Agenda da semana');
+    await usuario.type(resumo, 'Agenda da equipe');
     await usuario.click(await botao('Salvar textos'));
     expect(await screen.findByText('Textos salvos.')).toBeTruthy();
 
     await usuario.click(screen.getByRole('link', { name: 'Agenda' }));
     expect(await screen.findByRole('heading', { name: 'agenda Em Espírito' })).toBeTruthy();
     await usuario.click(await botao('Copiar resumo para WhatsApp'));
-    expect(await screen.findByText(/\*Agenda da semana\*/)).toBeTruthy();
+    expect(await screen.findByText(/\*Agenda semanal da equipe\*/)).toBeTruthy();
   });
 
   it('continuam na tela quando o banco não responde', async () => {

@@ -143,10 +143,10 @@ describe('cadastro', () => {
     const { usuario } = abrir('/lideranca', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
     const tela = within(await janela('Novo compromisso'));
-    expect(tela.queryByRole('switch', { name: /^Criar a Intercessão junto/ })).toBeNull();
+    expect(tela.queryByRole('switch', { name: /^Agendar a Intercessão junto/ })).toBeNull();
     await usuario.type(tela.getByLabelText('Título'), 'Louvor de 2027');
     await usuario.click(tela.getByRole('button', { name: 'Noite de Louvor' }));
-    expect(tela.getByRole('switch', { name: /^Criar a Intercessão junto/ })).toHaveProperty(
+    expect(tela.getByRole('switch', { name: /^Agendar a Intercessão junto/ })).toHaveProperty(
       'checked',
       true,
     );

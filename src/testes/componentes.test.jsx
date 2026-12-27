@@ -76,6 +76,11 @@ describe('CartaoCompromisso', () => {
     expect(texto).not.toContain('[CANCELADO]');
   });
 
+  it('mostra o emoji de localização no lugar do ícone de local', () => {
+    render(<CartaoCompromisso para="/x" compromisso={missa} />, { wrapper: MemoryRouter });
+    expect(screen.getByText('📍')).toBeDefined();
+  });
+
   it('avisa quando o horário e o local ainda não foram definidos', () => {
     const semDefinir = { ...missa, hora_inicio: null, hora_fim: null, local: null };
     render(<CartaoCompromisso para="/x" compromisso={semDefinir} />, { wrapper: MemoryRouter });

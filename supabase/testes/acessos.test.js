@@ -74,7 +74,6 @@ describe('o que cada acesso pode no começo', () => {
       [
         'cadastrar_compromissos',
         'gerenciar_acessos',
-        'gerenciar_cadastros',
         'montar_musica',
         'mudar_textos',
         'ver_musica',
@@ -116,7 +115,6 @@ describe('mudar o acesso de uma pessoa', () => {
     expect(acesso.permissoes).toEqual([
       'cadastrar_compromissos',
       'gerenciar_acessos',
-      'gerenciar_cadastros',
       'montar_musica',
       'mudar_textos',
       'ver_musica',

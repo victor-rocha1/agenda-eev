@@ -152,7 +152,7 @@ describe('copiar para o WhatsApp', () => {
     expect(screen.getByRole('button', { name: '7 dias', pressed: true })).toBeTruthy();
     expect(previa().textContent).not.toContain('Vigília Jovem');
     await usuario.click(screen.getByRole('button', { name: '30 dias' }));
-    expect(previa().textContent).toContain('[CANCELADO] ~Vigília Jovem~');
+    expect(previa().textContent).toContain('❌ *[CANCELADO]* ~Vigília Jovem~');
 
     await usuario.click(screen.getByRole('button', { name: 'Copiar texto' }));
     expect(await navigator.clipboard.readText()).toBe(previa().textContent);
@@ -174,7 +174,7 @@ describe('copiar para o WhatsApp', () => {
     document.execCommand = vi.fn(() => false);
     await usuario.click(botao);
     expect(screen.getByRole('alert')).toBeTruthy();
-    expect(previa().textContent).toMatch(/^\[CANCELADO\]/);
+    expect(previa().textContent).toMatch(/^❌ \*\[CANCELADO\]/);
     expect(window.getSelection()?.toString()).toBe(previa().textContent);
   });
 });

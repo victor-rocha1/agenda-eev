@@ -27,14 +27,9 @@ export const FUNCIONALIDADES = [
     explicacao: 'Criar, mudar, cancelar e excluir.',
   },
   {
-    codigo: 'gerenciar_cadastros',
-    nome: 'Gerenciar tags, endereços e modelos',
-    explicacao: 'O que aparece para escolher no cadastro.',
-  },
-  {
     codigo: 'mudar_textos',
-    nome: 'Mudar os textos do site',
-    explicacao: 'Títulos e avisos das telas.',
+    nome: 'Alterar tags, endereços, etc',
+    explicacao: 'Títulos e compromissos',
   },
   {
     codigo: 'gerenciar_acessos',

@@ -8,7 +8,7 @@ export default function AbasDaLideranca({ atual }) {
   const navegar = useNavigate();
   const cadastra = usePode('cadastrar_compromissos');
   const gerencia = usePode('gerenciar_acessos');
-  const cuidaDosCadastros = usePode('gerenciar_cadastros');
+  const cuidaDosCadastros = usePode('mudar_textos');
   const abas = [
     cadastra && { valor: ENDERECOS.lideranca, rotulo: 'Calendário' },
     gerencia && { valor: ENDERECOS.acessos, rotulo: 'Acessos' },

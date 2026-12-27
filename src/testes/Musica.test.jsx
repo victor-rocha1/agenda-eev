@@ -249,7 +249,9 @@ describe('repertório', () => {
     );
     tela = await janela('Escala e repertório');
     const texto = tela.getByRole('region', { name: 'Prévia do texto' }).textContent;
-    expect(texto).toMatch(/\*Repertório\*\nAto Penitencial: Kyrie[^\n]+\nEntrada: https/);
+    expect(texto).toMatch(
+      /\*Repertório\*\n\n\*Ato Penitencial\*\n- Kyrie[^\n]+\n\n\*Entrada\*\n- https/,
+    );
     expect(texto).not.toContain('Acendimento da Vela');
     expect(texto).not.toContain('Teatro');
     await usuario.click(tela.getByRole('button', { name: 'Copiar texto' }));

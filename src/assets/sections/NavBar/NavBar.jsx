@@ -50,7 +50,7 @@ function Cabecalho({ conta, hrefDeEntrar }) {
       {conta && (
         <nav
           aria-label="Principal"
-          className="order-last flex w-full gap-5 lg:order-none lg:mr-8 lg:w-auto lg:gap-7"
+          className="order-last flex w-full justify-end gap-5 lg:order-none lg:mr-8 lg:w-auto lg:gap-7"
         >
           {conta.menu.map(({ rotulo, href, ativo }) => (
             <Link

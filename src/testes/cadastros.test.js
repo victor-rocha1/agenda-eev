@@ -102,11 +102,11 @@ describe('modelos', () => {
   });
 
   it('precisa de nome e de pelo menos uma parte', () => {
-    expect(validarModelo({ nome: ' ', blocos: [] })).toEqual({
+    expect(validarModelo({ nome: ' ', blocos: [], parte: '' })).toEqual({
       nome: 'Preencha o nome.',
       blocos: 'Adicione pelo menos uma parte.',
     });
-    expect(validarModelo({ nome: 'Vigília', blocos: ['Entrada'] })).toEqual({});
+    expect(validarModelo({ nome: 'Vigília', blocos: ['Entrada'], parte: '' })).toEqual({});
   });
 });
 
