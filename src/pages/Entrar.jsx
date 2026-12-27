@@ -1,4 +1,4 @@
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import Title from '../assets/components/Title/Title';
 import { ErrorText } from '../assets/components/Message/Message';
 import { atributosDeAcao, ButtonLink } from '../assets/components/Button/Button';
@@ -22,7 +22,7 @@ export default function Entrar() {
     <>
       <Topo>
         <Title leve="entrar na" forte="Agenda">
-          A agenda é aberta para todos. Entre só se você é da equipe.
+          Faça seu login por aqui.
         </Title>
       </Topo>
       <Page>

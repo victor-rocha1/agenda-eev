@@ -5,10 +5,11 @@ import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import App from '../App';
 import { acessoDe } from './banco/acessos';
 import { PERMISSOES, PESSOAS } from './banco/acessosIniciais';
+import { sessao as sessaoNoBanco } from './banco/bancoLocal';
 import { ContextoDaSessao } from '../data/sessao';
 
-const [victor, , ana, , , joao] = PESSOAS.map((pessoa) => acessoDe(pessoa, PERMISSOES));
-export { ana, joao, victor };
+const [victor, , ana, , , joao, bia] = PESSOAS.map((pessoa) => acessoDe(pessoa, PERMISSOES));
+export { ana, bia, joao, victor };
 
 /** Alguém de um acesso criado depois, só com estas permissões. */
 export const comPermissoes = (...permissoes) => ({
@@ -33,6 +34,7 @@ export const VISITANTE = {
 
 /** Só para os testes: abre o site em um endereço, como visitante ou como a pessoa dada. */
 export function abrir(inicio, pessoa = null, outros = {}) {
+  sessaoNoBanco.veInternos = pessoa?.permissoes.includes('ver_internos') ?? false;
   const usuario = userEvent.setup();
   const roteador = createMemoryRouter(
     [{ path: '*', element: <Site sessao={{ ...VISITANTE, pessoa, ...outros }} /> }],
@@ -49,7 +51,10 @@ function Site({ sessao: inicial }) {
   const sessao = {
     ...inicial,
     pessoa,
-    sair: async () => setPessoa(null),
+    sair: async () => {
+      sessaoNoBanco.veInternos = false;
+      setPessoa(null);
+    },
     mudarNome: async (nome) => {
       await inicial.mudarNome(nome);
       setPessoa((atual) => atual && { ...atual, nome });

@@ -1,12 +1,12 @@
-import { lerBanco, mudarBanco } from './bancoLocal';
-import { completar, ehPublico } from '../../utils/compromissos';
+import { lerBanco, mudarBanco, sessao } from './bancoLocal';
+import { completar, ehDosMembros, ehPublico } from '../../utils/compromissos';
 
 /** Só o que a visão agenda_publica do banco mostra. */
 export async function lerAgendaPublica() {
   const banco = lerBanco();
   return banco.compromissos
     .map((compromisso) => completar(compromisso, banco))
-    .filter(ehPublico)
+    .filter(sessao.veInternos ? ehDosMembros : ehPublico)
     .map(({ id, titulo, tipo, tag, data, hora_inicio, hora_fim, local, endereco, ...resto }) => ({
       id,
       titulo,

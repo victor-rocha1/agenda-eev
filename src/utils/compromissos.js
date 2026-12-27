@@ -81,6 +81,11 @@ export function ehDaMusica(compromisso) {
   return quem === 'musica' || (compromisso.tag.tem_repertorio && quem !== 'lideranca');
 }
 
+/** O que aparece na agenda de quem pode ver_internos. Os outros só recebem o que é público. */
+export function ehDosMembros(compromisso) {
+  return ['todos', 'membros'].includes(visibilidade(compromisso));
+}
+
 /** Diz se algum compromisso da tag pode aparecer para a equipe de música. */
 export function tagEhDaMusica(tag) {
   return ['todos', 'musica'].some((quem_ve) => ehDaMusica({ tag, quem_ve }));
@@ -88,6 +93,7 @@ export function tagEhDaMusica(tag) {
 
 const NOMES_DE_QUEM_VE = {
   todos: 'Todos',
+  membros: 'Membros',
   musica: 'Música e liderança',
   lideranca: 'Só liderança',
 };
@@ -111,6 +117,11 @@ export function explicarTag({ quem_ve, tem_repertorio }) {
 
 export const QUEM_VE = [
   { valor: 'todos', rotulo: 'Todos', explicacao: 'Aparece para todos na agenda.' },
+  {
+    valor: 'membros',
+    rotulo: 'Membros',
+    explicacao: 'Aparece para os membros, a equipe de música e a liderança.',
+  },
   {
     valor: 'musica',
     rotulo: 'Equipe de música',

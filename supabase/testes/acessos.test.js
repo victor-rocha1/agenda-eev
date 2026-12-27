@@ -13,7 +13,8 @@ beforeAll(async () => {
   await banco.exec(`insert into papeis (codigo, nome, explicacao, ordem)
     values ('regente', 'Regente', 'Monta a escala.', 4)`);
   for (const [pessoa, papeis] of [
-    ['membro', []],
+    ['novo', []],
+    ['membro', ['eev01']],
     ['musico', ['eev02']],
     ['lider', ['eevadm']],
     ['regente', ['regente']],
@@ -66,8 +67,8 @@ const salvarPermissoes = (quem, lista) =>
 
 describe('o que cada acesso pode no começo', () => {
   it.each([
-    ['membro', 'Membro', []],
-    ['musico', 'Músico', ['montar_musica', 'ver_musica']],
+    ['membro', 'Membro', ['ver_internos']],
+    ['musico', 'Músico', ['montar_musica', 'ver_internos', 'ver_musica']],
     [
       'lider',
       'Liderança',
@@ -76,6 +77,7 @@ describe('o que cada acesso pode no começo', () => {
         'gerenciar_acessos',
         'montar_musica',
         'mudar_textos',
+        'ver_internos',
         'ver_musica',
       ],
     ],
@@ -91,6 +93,17 @@ describe('o que cada acesso pode no começo', () => {
 });
 
 describe('mudar o acesso de uma pessoa', () => {
+  it('quem só entrou não tem acesso nem permissão, até a liderança marcar como Membro', async () => {
+    expect(await meuAcesso('novo')).toMatchObject({ acessos: [], permissoes: [] });
+    await mudarPapeis('lider', 'novo', 'eev01');
+    expect(await meuAcesso('novo')).toMatchObject({
+      acessos: ['Membro'],
+      permissoes: ['ver_internos'],
+    });
+    await mudarPapeis('lider', 'novo');
+    expect(await meuAcesso('novo')).toMatchObject({ acessos: [], permissoes: [] });
+  });
+
   it('a liderança muda, e vale na consulta seguinte', async () => {
     expect(await titulos('membro')).toEqual([]);
     await mudarPapeis('lider', 'membro', 'eev02');
@@ -117,6 +130,7 @@ describe('mudar o acesso de uma pessoa', () => {
       'gerenciar_acessos',
       'montar_musica',
       'mudar_textos',
+      'ver_internos',
       'ver_musica',
     ]);
     // Quem tem dois papéis que veem a Música aparece uma vez só.
@@ -130,9 +144,12 @@ describe('mudar o acesso de uma pessoa', () => {
     expect(await papeisDe('musico')).toEqual(['regente']);
   });
 
-  it.each(['membro', 'musico', 'regente'])('%s não muda nem o próprio acesso', async (pessoa) => {
-    await expect(mudarPapeis(pessoa, pessoa, 'eevadm')).rejects.toThrow('não pode mudar acessos');
-  });
+  it.each(['novo', 'membro', 'musico', 'regente'])(
+    '%s não muda nem o próprio acesso',
+    async (pessoa) => {
+      await expect(mudarPapeis(pessoa, pessoa, 'eevadm')).rejects.toThrow('não pode mudar acessos');
+    },
+  );
 
   it('o visitante não chama a função', async () => {
     await expect(mudarPapeis('visitante', 'membro', 'eevadm')).rejects.toThrow(SEM_PERMISSAO);
@@ -158,13 +175,12 @@ describe('mudar o acesso de uma pessoa', () => {
 });
 
 describe('mudar o que cada acesso pode', () => {
-  it('o que Membro pode vale para todos', async () => {
+  it('o que Membro pode vale só para quem é Membro', async () => {
     const antes = await lerPermissoes();
-    await salvarPermissoes('lider', [
-      ...antes,
-      { papel: 'membro', funcionalidade: 'mudar_textos' },
-    ]);
-    expect((await meuAcesso('musico')).permissoes).toContain('mudar_textos');
+    await salvarPermissoes('lider', [...antes, { papel: 'eev01', funcionalidade: 'mudar_textos' }]);
+    expect((await meuAcesso('membro')).permissoes).toContain('mudar_textos');
+    for (const pessoa of ['novo', 'musico'])
+      expect((await meuAcesso(pessoa)).permissoes).not.toContain('mudar_textos');
   });
 
   it('vale para as pessoas na consulta seguinte', async () => {
@@ -200,7 +216,7 @@ describe('mudar o que cada acesso pode', () => {
     expect(await lerPermissoes()).toEqual(antes);
   });
 
-  it.each(['membro', 'musico', 'regente'])('%s não muda', async (pessoa) => {
+  it.each(['novo', 'membro', 'musico', 'regente'])('%s não muda', async (pessoa) => {
     await expect(salvarPermissoes(pessoa, [])).rejects.toThrow('não pode mudar permissões');
   });
 

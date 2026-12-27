@@ -7,7 +7,7 @@ import App from '../App';
 import { lerBanco, mudarBanco, recomecarBanco } from './banco/bancoLocal';
 import { ContextoDaSessao } from '../data/sessao';
 import { acessoDe } from './banco/acessos';
-import { abrir, ana, VISITANTE, comPermissoes, endereco, joao, victor } from './abrir';
+import { abrir, ana, bia, VISITANTE, comPermissoes, endereco, joao, victor } from './abrir';
 import { usarExemplos } from './exemplos';
 
 afterEach(recomecarBanco);
@@ -38,7 +38,7 @@ function SiteDe({ id }) {
 }
 
 describe('quem abre', () => {
-  it.each([null, joao, ana, comPermissoes('cadastrar_compromissos')])(
+  it.each([null, bia, joao, ana, comPermissoes('cadastrar_compromissos')])(
     'devolve %o para a agenda',
     async (pessoa) => {
       abrir('/lideranca/acessos', pessoa);
@@ -82,12 +82,27 @@ describe('pessoas', () => {
     await usuario.click(linha('João').getByRole('button', { name: 'Mudar acesso de João' }));
     const tela = await janela('Mudar acesso');
     expect(tela.getByText('João, joao@exemplo.com')).toBeTruthy();
-    expect(tela.queryByRole('checkbox', { checked: true })).toBeNull();
+    await usuario.click(tela.getByRole('checkbox', { name: /Membro/, checked: true }));
     await usuario.click(tela.getByRole('checkbox', { name: /Músico/ }));
     await usuario.click(tela.getByRole('button', { name: 'Salvar acesso' }));
     expect(await screen.findByText('Acesso salvo.')).toBeTruthy();
     await waitFor(() => expect(linha('João').getByText('Músico')).toBeTruthy());
     expect(papeisDe('joao')).toEqual(['eev02']);
+  });
+
+  it('quem acabou de entrar é Visitante, até a liderança marcar como Membro', async () => {
+    const { usuario } = abrir('/lideranca/acessos', victor);
+    await screen.findByRole('row', { name: /Bia/ });
+    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Acesso' }), 'visitante');
+    expect(screen.queryByRole('row', { name: /João/ })).toBeNull();
+    expect(linha('Bia').getByText('Visitante')).toBeTruthy();
+    await usuario.click(linha('Bia').getByRole('button', { name: 'Mudar acesso de Bia' }));
+    const tela = await janela('Mudar acesso');
+    expect(tela.queryByRole('checkbox', { checked: true })).toBeNull();
+    await usuario.click(tela.getByRole('checkbox', { name: /Membro/ }));
+    await usuario.click(tela.getByRole('button', { name: 'Salvar acesso' }));
+    expect(await screen.findByText('Acesso salvo.')).toBeTruthy();
+    expect(papeisDe('bia')).toEqual(['eev01']);
   });
 
   it('uma pessoa pode ter mais de um papel', async () => {

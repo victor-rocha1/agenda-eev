@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { como, criarBanco, darPapeis } from './banco';
 
 let banco;
-const pessoas = { visitante: null, comum: '', musica: '', admin: '' };
+const pessoas = { visitante: null, comum: '', membro: '', musica: '', admin: '' };
 
 const SEM_PERMISSAO = /permission denied/;
 const RECUSADO_PELA_REGRA = /row-level security/;
@@ -13,6 +13,7 @@ beforeAll(async () => {
   banco = await criarBanco();
   for (const [pessoa, papeis] of [
     ['comum', []],
+    ['membro', ['eev01']],
     ['musica', ['eev02']],
     ['admin', ['eevadm']],
   ]) {
@@ -31,6 +32,7 @@ beforeAll(async () => {
     ['Retiro', 'evento', null],
     ['Ensaio', 'ensaio', null],
     ['Reunião de todos', 'reuniao', 'todos'],
+    ['Reunião dos membros', 'reuniao', 'membros'],
     ['Reunião da música', 'reuniao', 'musica'],
     ['Reunião da administração', 'reuniao', 'lideranca'],
   ]) {
@@ -68,8 +70,9 @@ const titulos = async (pessoa, origem) =>
     (linha) => linha.titulo,
   );
 
-const PUBLICOS = ['Intercessão', 'Louvor', 'Missa', 'Missão', 'Retiro', 'Reunião de todos'];
-const TODAS = ['visitante', 'comum', 'musica', 'admin'];
+const PUBLICOS = ['Louvor', 'Missa', 'Missão', 'Retiro', 'Reunião de todos'];
+const DOS_MEMBROS = [...PUBLICOS, 'Intercessão', 'Reunião dos membros'].sort();
+const TODAS = ['visitante', 'comum', 'membro', 'musica', 'admin'];
 const DA_MUSICA = ['escala', 'repertorios', 'blocos', 'musicas'];
 
 describe('toda tabela', () => {
@@ -106,13 +109,14 @@ describe('toda tabela', () => {
       `select p.proname, r.papel from pg_proc p, (values ('anon'), ('authenticated')) r(papel)
        where p.pronamespace = 'public'::regnamespace
          and has_function_privilege(r.papel, p.oid, 'execute')
-       order by p.proname`,
+       order by p.proname, r.papel`,
     );
     expect(rows).toEqual([
       { proname: 'excluir_minha_conta', papel: 'authenticated' },
       { proname: 'listar_musicos', papel: 'authenticated' },
       { proname: 'meu_acesso', papel: 'authenticated' },
       { proname: 'mudar_papeis', papel: 'authenticated' },
+      { proname: 'pode', papel: 'anon' },
       { proname: 'pode', papel: 'authenticated' },
       { proname: 'salvar_musica', papel: 'authenticated' },
       { proname: 'salvar_permissoes', papel: 'authenticated' },
@@ -121,8 +125,12 @@ describe('toda tabela', () => {
 });
 
 describe('agenda_publica', () => {
-  it.each(TODAS)('%s vê os mesmos compromissos públicos', async (pessoa) => {
+  it.each(['visitante', 'comum'])('%s sem papel vê só o que é para todos', async (pessoa) => {
     expect(await titulos(pessoa, 'agenda_publica')).toEqual(PUBLICOS);
+  });
+
+  it.each(['membro', 'musica', 'admin'])('%s vê também o dos membros', async (pessoa) => {
+    expect(await titulos(pessoa, 'agenda_publica')).toEqual(DOS_MEMBROS);
   });
 
   it('não traz exige_preparo nem quem_ve', async () => {
@@ -163,18 +171,18 @@ describe('compromissos', () => {
     await expect(linhas('visitante', 'select * from compromissos')).rejects.toThrow(SEM_PERMISSAO);
   });
 
-  it('o usuário comum não vê nenhum', async () => {
-    expect(await titulos('comum', 'compromissos')).toEqual([]);
+  it.each(['comum', 'membro'])('%s não vê nenhum', async (pessoa) => {
+    expect(await titulos(pessoa, 'compromissos')).toEqual([]);
   });
 
   it('a música vê todos, menos a reunião da administração', async () => {
     expect(await titulos('musica', 'compromissos')).toEqual(
-      [...PUBLICOS, 'Ensaio', 'Missa da escala', 'Reunião da música'].sort(),
+      [...DOS_MEMBROS, 'Ensaio', 'Missa da escala', 'Reunião da música'].sort(),
     );
   });
 
   it('o admin vê todos', async () => {
-    expect(await titulos('admin', 'compromissos')).toHaveLength(10);
+    expect(await titulos('admin', 'compromissos')).toHaveLength(11);
   });
 
   const INCLUIR = `insert into compromissos (titulo, tipo, quem_ve, data, hora_inicio, local)
@@ -188,8 +196,8 @@ describe('compromissos', () => {
 
   it('o admin cria, altera e exclui', async () => {
     expect(await mudou('admin', INCLUIR)).toBe(1);
-    expect(await mudou('admin', `update compromissos set titulo = 'x'`)).toBe(10);
-    expect(await mudou('admin', 'delete from compromissos')).toBe(10);
+    expect(await mudou('admin', `update compromissos set titulo = 'x'`)).toBe(11);
+    expect(await mudou('admin', 'delete from compromissos')).toBe(11);
   });
 });
 
@@ -232,6 +240,7 @@ describe('usuarios', () => {
     expect(lista).toEqual([
       { email: 'admin@exemplo.com', papel: 'eevadm' },
       { email: 'comum@exemplo.com', papel: null },
+      { email: 'membro@exemplo.com', papel: 'eev01' },
       { email: 'musica@exemplo.com', papel: 'eev02' },
     ]);
   });
@@ -283,6 +292,6 @@ describe('mudança de papel', () => {
     await banco.query('delete from usuarios_papeis where usuario_id = $1', [pessoas.musica]);
     expect(await titulos('musica', 'compromissos')).toEqual([]);
     await darPapeis(banco, pessoas.musica, 'eev02');
-    expect(await titulos('musica', 'compromissos')).toHaveLength(9);
+    expect(await titulos('musica', 'compromissos')).toHaveLength(10);
   });
 });

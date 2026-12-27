@@ -10,6 +10,9 @@ import { PERMISSOES, PESSOAS } from './acessosIniciais';
 
 let guardado = null;
 
+/** Se quem está usando pode ver os compromissos dos membros. No banco de verdade quem diz é o token. */
+export const sessao = { veInternos: false };
+
 /** Sempre uma cópia, como a resposta de um banco. */
 export function lerBanco() {
   return structuredClone(guardado ?? comeco());
@@ -24,6 +27,7 @@ export function mudarBanco(mudar) {
 
 export function recomecarBanco() {
   guardado = null;
+  sessao.veInternos = false;
 }
 
 function comeco() {

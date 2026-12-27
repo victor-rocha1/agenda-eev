@@ -10,7 +10,10 @@ export const daMaisNova = (consulta) => consulta.order('data', { ascending: fals
 export const COLUNAS =
   'id, titulo, tipo, quem_ve, data, hora_inicio, hora_fim, local, descricao, exige_preparo, status, motivo_cancelamento';
 
-/** Só o que é público, mesmo para a liderança. É o que entra no resumo para WhatsApp. */
+/**
+ * O que aparece na agenda: o que é de todos e, para quem pode ver_internos, também o que é dos
+ * membros. Nunca traz as missas da escala. É o que entra no resumo para WhatsApp.
+ */
 export async function lerAgendaPublica() {
   const linhas = await pedir(daMaisNova(supabase.from('agenda_publica').select()));
   return linhas.map(({ nome_da_tag, cor_da_tag, ...compromisso }) => ({

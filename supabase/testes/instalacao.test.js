@@ -33,10 +33,12 @@ it('traz o calendário de 2027 inteiro, e o público só vê o que é público',
   const contar = async (tabela) =>
     (await banco.query(`select count(*)::int as total from ${tabela}`)).rows[0].total;
   const todos = calendarioDe2027();
-  const daEquipe = todos.filter(({ quem_ve }) => quem_ve === 'musica');
+  const internos = todos.filter(
+    ({ tipo, quem_ve }) => tipo === 'intercessao' || ['musica', 'membros'].includes(quem_ve),
+  );
   expect(await contar('compromissos')).toBe(todos.length);
-  expect(daEquipe.length).toBeGreaterThan(0);
-  expect(await contar('agenda_publica')).toBe(todos.length - daEquipe.length);
+  expect(internos.length).toBeGreaterThan(0);
+  expect(await contar('agenda_publica')).toBe(todos.length - internos.length);
 });
 
 it('colar de novo não muda nada', async () => {

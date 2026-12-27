@@ -7,7 +7,7 @@ import { SectionTitle } from '../../components/Page/Page';
 import Table, { Cell, Heading, Row, RowCard } from '../../components/Table/Table';
 import { AccessTag } from '../../components/Tag/Tag';
 import { useSessao } from '../../../data/sessao';
-import { acessosDe, filtrarPessoas } from '../../../utils/acessos';
+import { acessosDe, filtrarPessoas, SEM_ACESSO } from '../../../utils/acessos';
 
 /** Quem já entrou no site, com o acesso de cada um. "aoMudar" recebe a pessoa escolhida. */
 export default function Pessoas({ pessoas, papeis, aoMudar }) {
@@ -25,7 +25,7 @@ export default function Pessoas({ pessoas, papeis, aoMudar }) {
   return (
     <section className="flex flex-col gap-3 lg:gap-4">
       <SectionTitle titulo="Pessoas">
-        Quem entra com a conta Google aparece aqui como Membro.
+        Quem entra com o Google aparece aqui como Visitante, até você marcar o acesso.
       </SectionTitle>
       <div role="search" aria-label="Filtros" className="flex gap-3 lg:items-end lg:gap-5">
         <div className="min-w-0 flex-[210] lg:max-w-90">
@@ -42,7 +42,10 @@ export default function Pessoas({ pessoas, papeis, aoMudar }) {
             rotulo="Acesso"
             opcoes={[
               { valor: 'todos', rotulo: 'Todos' },
-              ...papeis.map(({ codigo, nome }) => ({ valor: codigo, rotulo: nome })),
+              ...[SEM_ACESSO, ...papeis].map(({ codigo, nome }) => ({
+                valor: codigo,
+                rotulo: nome,
+              })),
             ]}
             valor={filtros.papel}
             aoMudar={(papel) => mudar({ papel })}

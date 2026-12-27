@@ -1,6 +1,6 @@
 import { FUNCIONALIDADES, PAPEIS } from './acessosIniciais';
 import { lerBanco, mudarBanco } from './bancoLocal';
-import { acessosDe, pessoaPode } from '../../utils/acessos';
+import { pessoaPode } from '../../utils/acessos';
 
 /** Pessoas, acessos e permissões. No Supabase, só quem gerencia acessos recebe todas as pessoas. */
 export async function lerAcessos() {
@@ -36,7 +36,9 @@ export function acessoDe(pessoa, permissoes = lerBanco().permissoes) {
     id,
     nome,
     email,
-    acessos: acessosDe(pessoa, PAPEIS).map((papel) => papel.nome),
+    acessos: PAPEIS.filter(({ codigo }) => pessoa.papeis.includes(codigo)).map(
+      (papel) => papel.nome,
+    ),
     permissoes: FUNCIONALIDADES.map(({ codigo }) => codigo).filter((codigo) =>
       pessoaPode(pessoa, permissoes, codigo),
     ),

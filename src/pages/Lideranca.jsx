@@ -146,7 +146,7 @@ function Filtros({ tags, filtros, aoMudar }) {
   );
 }
 
-/** O resumo do WhatsApp vem da leitura pública, para nunca levar nada interno. */
+/** O resumo do WhatsApp vem da agenda, para nunca levar o que é só da música ou da liderança. */
 async function lerTudo() {
   const [compromissos, publicos, opcoes, textos] = await Promise.all([
     lerCompromissos(),

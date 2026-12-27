@@ -21,7 +21,7 @@ export default function Permissoes({
   return (
     <section className="flex flex-col gap-3 lg:gap-4">
       <SectionTitle titulo="O que cada acesso pode fazer">
-        A agenda pública todo mundo vê, mesmo sem entrar. Aqui você escolhe o resto.
+        Quem não tem acesso vê só os compromissos de todos. Aqui você escolhe o resto.
       </SectionTitle>
       <Table
         nome="Permissões"

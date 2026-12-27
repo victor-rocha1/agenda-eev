@@ -16,8 +16,13 @@ export default function useAgenda() {
   const agora = useAgora();
   const ehDaEquipe = usePode('ver_musica');
   const podeCadastrar = usePode('cadastrar_compromissos');
+  const veInternos = usePode('ver_internos');
   const { leitura, atualizar, tentarDeNovo } = useLeitura(
-    useCallback(() => lerAgenda(ehDaEquipe, podeCadastrar), [ehDaEquipe, podeCadastrar]),
+    // O banco responde de acordo com o que a pessoa pode ver, então entrar ou sair busca de novo.
+    useCallback(
+      () => lerAgenda(ehDaEquipe, podeCadastrar, veInternos),
+      [ehDaEquipe, podeCadastrar, veInternos],
+    ),
   );
   const [visualizacao, mudarVisualizacao] = useState('lista');
   const [resumoAberto, setResumoAberto] = useState(false);

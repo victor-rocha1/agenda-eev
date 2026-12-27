@@ -1,18 +1,20 @@
 import { simplificar } from './texto';
 
 /*
- * Uma pessoa pode ter vários papéis, e pode tudo o que eles podem. Membro não fica guardado nela:
- * todo mundo que entrou é.
+ * Uma pessoa pode ter vários papéis, e pode tudo o que eles podem. Quem entrou e ainda não tem
+ * nenhum vê o mesmo que o visitante, e aparece com esse nome.
  */
 
-/** Os acessos que aparecem na tela para uma pessoa. Sem nenhum papel, aparece Membro. */
+export const SEM_ACESSO = { codigo: 'visitante', nome: 'Visitante' };
+
+/** Os acessos que aparecem na tela para uma pessoa. */
 export function acessosDe({ papeis }, todos) {
-  const codigos = papeis.length > 0 ? papeis : ['membro'];
-  return todos.filter(({ codigo }) => codigos.includes(codigo));
+  if (papeis.length === 0) return [SEM_ACESSO];
+  return todos.filter(({ codigo }) => papeis.includes(codigo));
 }
 
 export function pessoaPode({ papeis }, permissoes, funcionalidade) {
-  return ['membro', ...papeis].some((papel) => temPermissao(permissoes, papel, funcionalidade));
+  return papeis.some((papel) => temPermissao(permissoes, papel, funcionalidade));
 }
 
 /** Acha por nome ou e-mail, sem ligar para acento nem maiúscula. */
@@ -21,7 +23,9 @@ export function filtrarPessoas(pessoas, { busca, papel }) {
   return pessoas.filter(
     (pessoa) =>
       (papel === 'todos' ||
-        (papel === 'membro' ? pessoa.papeis.length === 0 : pessoa.papeis.includes(papel))) &&
+        (papel === SEM_ACESSO.codigo
+          ? pessoa.papeis.length === 0
+          : pessoa.papeis.includes(papel))) &&
       [pessoa.nome, pessoa.email].some((texto) => simplificar(texto).includes(procurado)),
   );
 }

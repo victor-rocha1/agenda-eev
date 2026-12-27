@@ -104,7 +104,7 @@ function todoMes() {
         data: segundo,
         hora_inicio: '08:30',
         tipo: 'reuniao',
-        quem_ve: 'todos',
+        quem_ve: 'membros',
         titulo: 'Reunião do Ministério Em Espírito e em Verdade',
       }),
       missa(segundo, '19:00'),

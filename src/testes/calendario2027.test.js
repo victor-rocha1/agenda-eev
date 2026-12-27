@@ -54,7 +54,7 @@ describe('calendário de 2027', () => {
     expect(reunioes[0]).toMatchObject({
       data: '2027-01-10',
       hora_inicio: '08:30',
-      quem_ve: 'todos',
+      quem_ve: 'membros',
     });
   });
 

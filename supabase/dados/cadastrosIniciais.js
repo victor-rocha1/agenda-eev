@@ -41,7 +41,7 @@ const criarTag = ([codigo, nome, cor, quem_ve, tem_repertorio = false, modelo = 
 export const TAGS = [
   ['missa', 'Missa', 'azul', null, true, 'missa'],
   ['noite_louvor', 'Noite de Louvor', 'rosa', 'todos', true, 'noite_louvor'],
-  ['intercessao', 'Intercessão', 'vermelho', 'todos'],
+  ['intercessao', 'Intercessão', 'vermelho', 'membros'],
   ['evento', 'Evento', 'cinza', 'todos'],
   ['missao', 'Missão', 'verde', 'todos', true],
   ['ensaio', 'Ensaio', 'turquesa', 'musica'],

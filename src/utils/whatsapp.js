@@ -35,7 +35,7 @@ function tituloDoPeriodo(titulo, periodo) {
 }
 
 /**
- * Resumo agrupado por dia. Recebe só a agenda pública, então as missas da escala ficam de fora.
+ * Resumo agrupado por dia. Recebe só o que aparece na agenda, então as missas da escala ficam de fora.
  * Devolve null quando não há nada no período.
  */
 export function textoDaAgenda(compromissos, periodo, agora, titulo) {

@@ -112,7 +112,7 @@ describe('o que vai ser criado', () => {
     expect(lista[0]).toEqual({
       titulo: 'Intercessão',
       tipo: 'intercessao',
-      quem_ve: 'todos',
+      quem_ve: 'membros',
       data: '2027-01-22',
       hora_inicio: '19:30',
       hora_fim: '22:00',

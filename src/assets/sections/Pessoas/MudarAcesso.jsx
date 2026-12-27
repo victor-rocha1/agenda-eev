@@ -8,7 +8,6 @@ import { useAcao } from '../../../utils/hooks';
 
 export default function MudarAcesso({ pessoa, papeis, aoSalvar, aoFechar }) {
   const [marcados, setMarcados] = useState(pessoa.papeis);
-  const outros = papeis.filter(({ codigo }) => codigo !== 'membro');
   const [recusa, setRecusa] = useState();
   const envio = useAcao('Não foi possível salvar. Confira a internet e tente de novo.');
 
@@ -29,8 +28,8 @@ export default function MudarAcesso({ pessoa, papeis, aoSalvar, aoFechar }) {
       </p>
       <CheckboxGroup
         rotulo="Acesso"
-        explicacao="Todo mundo que entra é Membro. Marque o que esta pessoa também é."
-        opcoes={outros.map(({ codigo, nome, explicacao }) => ({
+        explicacao="Sem nenhum marcado, a pessoa vê só o que o visitante vê."
+        opcoes={papeis.map(({ codigo, nome, explicacao }) => ({
           valor: codigo,
           rotulo: nome,
           explicacao,

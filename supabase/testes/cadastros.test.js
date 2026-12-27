@@ -95,7 +95,7 @@ describe('tags', () => {
     expect(rows.map((tag) => Object.values(tag))).toEqual([
       ['missa', 'azul', null, true, 'missa', false],
       ['noite_louvor', 'rosa', 'todos', true, 'noite_louvor', false],
-      ['intercessao', 'vermelho', 'todos', false, null, false],
+      ['intercessao', 'vermelho', 'membros', false, null, false],
       ['evento', 'cinza', 'todos', false, null, false],
       ['missao', 'verde', 'todos', true, null, false],
       ['ensaio', 'turquesa', 'musica', false, null, false],

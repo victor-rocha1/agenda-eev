@@ -4,7 +4,7 @@ Responda e escreva em português do Brasil, em frases simples.
 
 ## Fontes
 
-- Requisitos, banco e histórias: `docs/requisitos` (cópia do Notion, que é a fonte oficial).
+- Requisitos, banco e histórias: `docs/requisitos` (cópia do Notion, que é a fonte oficial). A pasta `docs` fica só no computador, fora do git.
 - Visual: Figma `On3zlu4CmCiL1qBAZgZoMx`. Use as medidas, as variáveis de cor e as imagens de lá. Ignore a página "Modo claro: opções".
 - Se duas fontes discordarem, pare e pergunte. Não invente tela, regra ou função.
 
@@ -15,12 +15,12 @@ Responda e escreva em português do Brasil, em frases simples.
 
 ## Regras do produto
 
-- Uma pessoa pode ter mais de um papel e pode tudo o que eles podem: `eev02` é Músico e `eevadm` é Liderança. Todo mundo que entra é Membro, e isso não fica guardado. A lista fica na tabela `papeis`, os de cada pessoa em `usuarios_papeis`, e o que cada um pode em `permissoes`.
+- Uma pessoa pode ter mais de um papel e pode tudo o que eles podem: `eev01` é Membro, `eev02` é Músico e `eevadm` é Liderança. Entrar com o Google não dá acesso a nada: a pessoa aparece como Visitante até a Liderança marcar. Decisão do Victor em 27/12/2026. A lista fica na tabela `papeis`, os de cada pessoa em `usuarios_papeis`, e o que cada um pode em `permissoes`.
 - O papel e as permissões mudam na aba Acessos da Liderança. A Liderança nunca perde `gerenciar_acessos`, e a última pessoa dela é protegida pelo banco. Decisão do Victor em 27/12/2026, que muda a regra antiga do Notion.
 - A tela pergunta pela permissão (`usePode('montar_musica')`), nunca pelo papel.
 - Nenhum texto manda a pessoa pedir acesso.
-- Esconder o menu não basta: a permissão vale no banco (RLS), com teste para visitante, Membro, Músico e Liderança.
-- O público lê só a visão `agenda_publica`, que nunca traz `exige_preparo`.
+- Esconder o menu não basta: a permissão vale no banco (RLS), com teste para visitante, quem só entrou, Membro, Músico e Liderança.
+- A agenda sai só da visão `agenda_publica`, que nunca traz `exige_preparo`. Ela responde de acordo com quem pergunta: todo mundo recebe `todos`, e quem pode `ver_internos` recebe também `membros`.
 - Toda conta com data ou hora passa por `src/utils/datas.js`. Não use `new Date()` com o fuso do aparelho.
 - HU19: o status aparece em cada item também no celular, mesmo que o Figma marque só os cancelados.
 - Toda página usa `Title`, com a parte leve em itálico e a forte em negrito, como na agenda.
@@ -36,7 +36,7 @@ Responda e escreva em português do Brasil, em frases simples.
 - Controle com menos de 44px leva a classe `toque`, que mantém a área de toque.
 - Estado sem desenho no Figma (foco, desligado, carregando, vazio, sem internet) usa as cores e os componentes que já existem.
 - As datas do Figma são do calendário de 2025. Para comparar telas, use o relógio em 26/12/2025.
-- Texto para o WhatsApp só sai de `src/utils/whatsapp.js`. O resumo lê só a agenda pública, também na Liderança.
+- Texto para o WhatsApp só sai de `src/utils/whatsapp.js`. O resumo leva só o que aparece na agenda de quem copia, nunca o que é só da música ou da liderança.
 - A página da agenda fica montada atrás de `/compromisso/:id`, para o detalhe fechar sem perder a rolagem.
 
 ## Organização
@@ -63,10 +63,10 @@ Responda e escreva em português do Brasil, em frases simples.
 - Tag em uso não é apagada, é arquivada. O endereço salvo se liga ao compromisso pelo nome do lugar, e apagar um endereço não muda o compromisso.
 - Os títulos da agenda e do resumo para WhatsApp ficam na tabela `textos`. `TEXTOS`, em `src/utils/cadastros.js`, é o que o banco traz no começo.
 - Horário e local podem ficar vazios: a tela mostra "a confirmar". Nunca inventar o que falta.
-- Quem vê vem da tag (`tags.quem_ve`). Quando a tag deixa vazio, como Missa e Reunião, cada compromisso escolhe em `compromissos.quem_ve`: `todos`, `musica` ou `lideranca`.
+- Quem vê vem da tag (`tags.quem_ve`). Quando a tag deixa vazio, como Missa e Reunião, cada compromisso escolhe em `compromissos.quem_ve`: `todos`, `membros`, `musica` ou `lideranca`.
 - A missa da escala é só da equipe de música (`quem_ve` = `musica`). A de todos, como Páscoa e tríduos, aparece na agenda pública (`todos`). Pedido do Victor em 27/12/2026.
 - Evento (retiro, encontro, festa) é cinza e público, sem escala nem repertório. O calendário de 2027 está em `supabase/dados/calendario2027.js`.
-- Intercessão é vermelha e pública, como a Missa. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
+- Intercessão é vermelha. Ela e a Reunião do ministério são dos membros: o visitante e quem só entrou com o Google não veem. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
 - A Música só grava pela função `salvar_musica`, que salva tudo ou nada e recusa versão velha.
 - Função com `security definer` leva `set search_path = ''`.
 

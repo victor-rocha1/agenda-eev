@@ -1,17 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { recomecarBanco } from './banco/bancoLocal';
-import { abrir, ana, endereco, joao, victor } from './abrir';
+import { abrir, ana, bia, endereco, joao, victor } from './abrir';
+import { usarExemplos } from './exemplos';
 
 afterEach(recomecarBanco);
 
 const janela = async (nome) => within(await screen.findByRole('dialog', { name: nome }));
 
 describe('entrar', () => {
-  it('tem só o Google e a volta, e diz o que guarda', async () => {
+  it('tem só o Google e a volta', async () => {
     const entrar = vi.fn(() => Promise.resolve());
     const { usuario } = abrir('/entrar', null, { entrar });
-    expect(screen.getByText(/Salvamos só o nome e o e-mail/)).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Entrar' })).toBeNull();
     await usuario.click(screen.getByRole('button', { name: 'Entrar com Google' }));
     expect(entrar).toHaveBeenCalledOnce();
@@ -40,8 +40,7 @@ describe('entrar', () => {
   });
 
   it('a página de privacidade explica como apagar', async () => {
-    const { usuario } = abrir('/entrar');
-    await usuario.click(screen.getByRole('link', { name: 'Privacidade' }));
+    abrir('/privacidade');
     expect(screen.getByRole('heading', { name: 'Como apagar' })).toBeTruthy();
   });
 });
@@ -98,6 +97,7 @@ describe('minha conta', () => {
   });
 
   it.each([
+    [bia, 'Visitante'],
     [joao, 'Membro'],
     [ana, 'Músico'],
     [victor, 'Músico'],
@@ -152,5 +152,38 @@ describe('minha conta', () => {
       (await janela('Só você está na liderança')).getByRole('button', { name: 'Voltar' }),
     );
     expect(endereco()).toBe('/conta');
+  });
+});
+
+describe('compromissos dos membros', () => {
+  const interno = () => screen.queryByText('Noite de Intercessão');
+
+  it('o visitante não vê, nem abrindo o endereço', async () => {
+    usarExemplos();
+    const { fechar } = abrir('/');
+    expect(await screen.findAllByText('Noite de Louvor')).not.toEqual([]);
+    expect(interno()).toBeNull();
+    fechar();
+    abrir('/compromisso/intercessao');
+    expect(await screen.findByText(/é só para os membros/)).toBeTruthy();
+  });
+
+  it('quem só entrou, sem acesso, também não vê', async () => {
+    usarExemplos();
+    const { fechar } = abrir('/', bia);
+    expect(await screen.findAllByText('Noite de Louvor')).not.toEqual([]);
+    expect(interno()).toBeNull();
+    fechar();
+    abrir('/compromisso/intercessao', bia);
+    expect(await screen.findByText(/é só para os membros\.$/)).toBeTruthy();
+  });
+
+  it('o membro vê na agenda, e ao sair some', async () => {
+    usarExemplos();
+    const { usuario } = abrir('/', joao);
+    expect(await screen.findByText('Noite de Intercessão')).toBeTruthy();
+    await usuario.click(screen.getAllByRole('link', { name: 'Sair' })[0]);
+    await waitFor(() => expect(interno()).toBeNull());
+    expect(screen.getByRole('link', { name: 'Entrar' })).toBeTruthy();
   });
 });

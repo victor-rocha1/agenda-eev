@@ -56,9 +56,11 @@ describe('usuarios', () => {
     await expect(darPapeis(banco, ana, 'eev02')).rejects.toThrow('usuarios_papeis_pkey');
   });
 
-  it('não guarda Membro, porque todo mundo é', async () => {
+  it('quem entra começa sem papel, e Membro é guardado como os outros', async () => {
     const ana = await criarConta('ana@exemplo.com');
-    await expect(darPapeis(banco, ana, 'membro')).rejects.toThrow('todos_sao_membros');
+    expect(await contar('usuarios_papeis')).toBe(0);
+    await darPapeis(banco, ana, 'eev01');
+    expect(await contar('usuarios_papeis')).toBe(1);
   });
 
   it('recusa nome vazio', async () => {

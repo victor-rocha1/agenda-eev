@@ -82,7 +82,7 @@ export function intercessaoAntesDe(data) {
   return {
     titulo: 'Intercessão',
     tipo: 'intercessao',
-    quem_ve: 'todos',
+    quem_ve: 'membros',
     data: somarDias(data, -dias),
     hora_inicio: '19:30',
     hora_fim: '22:00',

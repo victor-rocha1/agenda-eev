@@ -7,6 +7,7 @@ import { ConfirmModal, ModalActions } from '../assets/components/Modal/Modal';
 import Page, { CenterCard } from '../assets/components/Page/Page';
 import Topo from '../assets/sections/Topo/Topo';
 import { useSessao } from '../data/sessao';
+import { SEM_ACESSO } from '../utils/acessos';
 import { useAcao } from '../utils/hooks';
 
 export default function Conta() {
@@ -104,7 +105,7 @@ function SecaoDosDados({ pessoa, controlador }) {
         </Informacao>
         <Informacao titulo="Acesso">
           <div className="my-1 flex flex-wrap gap-2">
-            {pessoa.acessos.map((acesso) => (
+            {(pessoa.acessos.length > 0 ? pessoa.acessos : [SEM_ACESSO.nome]).map((acesso) => (
               <span
                 key={acesso}
                 className="rounded-tag bg-texto-principal px-2 py-1 tipo-badge text-texto-invertido"
