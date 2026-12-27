@@ -13,4 +13,6 @@ if (typeof HTMLDialogElement !== 'undefined') {
     this.open = false;
   };
   Element.prototype.scrollIntoView = () => undefined;
+  // Tela de celular, sem pedido de menos movimento.
+  window.matchMedia = () => ({ matches: false }) as MediaQueryList;
 }

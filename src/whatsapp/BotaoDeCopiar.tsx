@@ -28,7 +28,7 @@ export function BotaoDeCopiar({ children, variante, copia, desligado }: Props) {
       >
         {copiado ? 'Texto copiado' : children}
       </Botao>
-      <MensagemRapida visivel={copiado}>Texto copiado. Agora é só colar no grupo.</MensagemRapida>
+      <MensagemRapida texto={copiado ? 'Texto copiado. Agora é só colar no grupo.' : ''} />
     </>
   );
 }

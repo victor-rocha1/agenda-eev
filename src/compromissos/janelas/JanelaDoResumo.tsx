@@ -4,7 +4,7 @@ import { Opcoes } from '../../componentes/Opcoes';
 import { BotaoDeCopiar } from '../../whatsapp/BotaoDeCopiar';
 import { PreviaDoTexto } from '../../whatsapp/PreviaDoTexto';
 import type { CompromissoPublico } from '../compromisso';
-import { useControladorDoResumo } from '../controladores/useControladorDoResumo';
+import { useControladorDoResumo } from './useControladorDoResumo';
 
 const PERIODOS = [
   { valor: '7', rotulo: '7 dias' },

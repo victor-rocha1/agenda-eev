@@ -1,7 +1,5 @@
-import type { Database } from '../banco/tipos';
+import type { TipoDeCompromisso } from '../compromissos/compromisso';
 import { Icone } from './Icone';
-
-export type TipoDeCompromisso = Database['public']['Enums']['tipo_de_compromisso'];
 
 /** "ponto" usa a cor do texto da tag, que aparece bem sobre o cartão nos dois temas. */
 export const TIPOS: Record<TipoDeCompromisso, { rotulo: string; cores: string; ponto: string }> = {
@@ -36,6 +34,12 @@ export const TIPOS: Record<TipoDeCompromisso, { rotulo: string; cores: string; p
     ponto: 'bg-tag-reuniao-texto',
   },
 };
+
+/** Na ordem em que aparecem nos filtros e no cadastro. */
+export const OPCOES_DE_TIPO = (Object.keys(TIPOS) as TipoDeCompromisso[]).map((valor) => ({
+  valor,
+  rotulo: TIPOS[valor].rotulo,
+}));
 
 export function TagDeTipo({ tipo }: { tipo: TipoDeCompromisso }) {
   const { rotulo, cores } = TIPOS[tipo];

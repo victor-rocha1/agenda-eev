@@ -1,5 +1,5 @@
 import { diaDaSemana, diaEMes, formatarHora, nomeDoDia } from '../../datas/brasilia';
-import type { CompromissoPublico } from '../compromisso';
+import type { CompromissoPublico } from '../../compromissos/compromisso';
 
 /** Frase do topo. Ocupa a linha mesmo vazia, para a tela não pular quando a agenda chega. */
 export function ProximoCompromisso({

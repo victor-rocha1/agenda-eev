@@ -1,11 +1,28 @@
-import { useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import {
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { BotaoIcone } from './BotaoIcone';
+
+const ContextoDaJanela = createContext<{ fechar: () => void }>({ fechar: () => undefined });
+
+/** Dá a quem está dentro da janela o mesmo "fechar" do X. */
+export function useJanela() {
+  return use(ContextoDaJanela);
+}
 
 interface Props {
   titulo: string;
   /** Risca o título de um compromisso cancelado. */
   riscado?: boolean;
   aoFechar: () => void;
+  /** Quando devolve falso, a janela continua aberta. Serve para perguntar antes de perder algo. */
+  podeFechar?: () => boolean;
   children: ReactNode;
 }
 
@@ -13,7 +30,7 @@ interface Props {
  * No celular sobe do rodapé, e no computador fica no centro. O elemento dialog do navegador já
  * prende o foco, fecha com Esc e devolve o foco a quem abriu.
  */
-export function Janela({ titulo, riscado = false, aoFechar, children }: Props) {
+export function Janela({ titulo, riscado = false, aoFechar, podeFechar, children }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const idDoTitulo = useId();
 
@@ -28,7 +45,7 @@ export function Janela({ titulo, riscado = false, aoFechar, children }: Props) {
   /** Espera a janela sair de cena antes de avisar quem a abriu. */
   const fechar = async () => {
     const elemento = janela.current;
-    if (!elemento?.open) return;
+    if (!elemento?.open || podeFechar?.() === false) return;
     elemento.close();
     const saidas = elemento.getAnimations?.({ subtree: true }) ?? [];
     await Promise.allSettled(saidas.map((saida) => saida.finished));
@@ -47,6 +64,8 @@ export function Janela({ titulo, riscado = false, aoFechar, children }: Props) {
       aria-labelledby={idDoTitulo}
       onClick={fecharSeForFora}
       onCancel={(evento) => {
+        // Um campo de data ou uma janela de cima também avisam por aqui.
+        if (evento.target !== janela.current) return;
         evento.preventDefault();
         void fechar();
       }}
@@ -62,7 +81,7 @@ export function Janela({ titulo, riscado = false, aoFechar, children }: Props) {
           </h2>
           <BotaoIcone rotulo="Fechar" icone="fechar" onClick={() => void fechar()} />
         </div>
-        {children}
+        <ContextoDaJanela value={{ fechar: () => void fechar() }}>{children}</ContextoDaJanela>
       </div>
     </dialog>
   );

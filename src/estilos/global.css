@@ -59,6 +59,27 @@
   }
 }
 
+/*
+ * Data e hora abrem o seletor do próprio aparelho. O botão do navegador continua lá, invisível, por
+ * cima do nosso desenho.
+ */
+@utility com-icone {
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+  }
+  &::-webkit-date-and-time-value {
+    text-align: left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

@@ -1,8 +1,8 @@
 import { LinkDeJanela } from '../../componentes/LinkDeJanela';
 import { TIPOS } from '../../componentes/Tag';
 import { diaEMes, nomeDoDia } from '../../datas/brasilia';
-import { enderecoDoCompromisso } from '../../enderecos';
-import type { CompromissoPublico } from '../compromisso';
+import { enderecoDe } from '../../enderecos';
+import type { CompromissoPublico } from '../../compromissos/compromisso';
 import type { DiaDoMes } from '../controladores/useControladorDoCalendario';
 
 /** Cabem quatro pontos no dia do celular. A lista embaixo mostra todos. */
@@ -43,7 +43,7 @@ export function DiaDoCalendario({ dia, aoEscolher }: Props) {
       {compromissos.map((compromisso) => (
         <LinkDeJanela
           key={compromisso.id}
-          to={enderecoDoCompromisso(compromisso.id)}
+          to={enderecoDe('compromisso', compromisso.id)}
           aria-label={descrever(compromisso)}
           title={compromisso.titulo}
           className={`relative hidden truncate rounded-tag px-1.5 py-[3px] tipo-badge transition duration-200 hover:brightness-110 active:scale-97 lg:block ${TIPOS[compromisso.tipo].cores} ${compromisso.status === 'cancelado' ? 'line-through' : ''}`}

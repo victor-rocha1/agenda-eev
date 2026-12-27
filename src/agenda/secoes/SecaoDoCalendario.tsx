@@ -1,11 +1,14 @@
 import { useRef } from 'react';
 import { Aviso } from '../../componentes/Aviso';
+import { Botao } from '../../componentes/Botao';
 import { BotaoIcone } from '../../componentes/BotaoIcone';
-import { TagDeTipo, type TipoDeCompromisso } from '../../componentes/Tag';
+import { useAbrirJanela } from '../../componentes/LinkDeJanela';
+import { TagDeTipo } from '../../componentes/Tag';
 import { diaDaSemana, diaEMes, nomeDoDia, nomeDoMes } from '../../datas/brasilia';
-import { CartoesDeCompromisso } from '../componentes/CartoesDeCompromisso';
+import { CartoesDeCompromisso } from '../../compromissos/componentes/CartoesDeCompromisso';
 import { DiaDoCalendario } from '../componentes/DiaDoCalendario';
-import type { CompromissoPublico } from '../compromisso';
+import type { CompromissoNaLista, TipoDeCompromisso } from '../../compromissos/compromisso';
+import { enderecoDe, enderecoDeNovoNoDia } from '../../enderecos';
 import {
   useControladorDoCalendario,
   type DiaDoMes,
@@ -16,19 +19,30 @@ const DESLIZE = { anterior: 'animate-da-esquerda', seguinte: 'animate-da-direita
 
 interface Props {
   /** Todos os compromissos públicos, inclusive os que já passaram. */
-  compromissos: readonly CompromissoPublico[];
+  compromissos: readonly CompromissoNaLista[];
   agora: Date;
+  /** Para o admin, tocar no dia também abre o cadastro. */
+  podeCadastrar: boolean;
 }
 
-export function SecaoDoCalendario({ compromissos, agora }: Props) {
+export function SecaoDoCalendario({ compromissos, agora, podeCadastrar }: Props) {
   const { mes, sentido, dias, diaEscolhido, escolher, trocarMes } = useControladorDoCalendario(
     compromissos,
     agora,
   );
   const doDia = useRef<HTMLDivElement>(null);
+  const abrirJanela = useAbrirJanela();
+  const cadastrarNoDia = (data: string) => abrirJanela(enderecoDeNovoNoDia(data));
 
   const escolherEMostrar = (dia: DiaDoMes) => {
     escolher(dia.data);
+    // No celular, o dia só tem pontos. Se já houver algo marcado, primeiro a pessoa vê o que é, e o
+    // botão embaixo do dia abre o cadastro.
+    const soTemPontos = !window.matchMedia('(min-width: 1024px)').matches;
+    if (podeCadastrar && !(soTemPontos && dia.compromissos.length > 0)) {
+      cadastrarNoDia(dia.data);
+      return;
+    }
     // Em tela baixa, os cartões do dia ficam escondidos abaixo do calendário.
     if (dia.compromissos.length > 0) requestAnimationFrame(() => mostrar(doDia.current));
   };
@@ -77,20 +91,41 @@ export function SecaoDoCalendario({ compromissos, agora }: Props) {
       </ul>
 
       <div ref={doDia} aria-live="polite" className="scroll-mb-5">
-        {diaEscolhido && <CompromissosDoDia key={diaEscolhido.data} dia={diaEscolhido} />}
+        {diaEscolhido && (
+          <CompromissosDoDia
+            key={diaEscolhido.data}
+            dia={diaEscolhido}
+            aoCadastrar={podeCadastrar ? () => cadastrarNoDia(diaEscolhido.data) : undefined}
+          />
+        )}
       </div>
     </>
   );
 }
 
-function CompromissosDoDia({ dia: { data, compromissos } }: { dia: DiaDoMes }) {
+interface PropsDoDia {
+  dia: DiaDoMes;
+  aoCadastrar: (() => void) | undefined;
+}
+
+function CompromissosDoDia({ dia: { data, compromissos }, aoCadastrar }: PropsDoDia) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="animate-entrar tipo-secao">
-        {nomeDoDia(data)}, {diaEMes(data)}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="animate-entrar tipo-secao">
+          {nomeDoDia(data)}, {diaEMes(data)}
+        </h2>
+        {aoCadastrar && (
+          <Botao variante="secundario" tamanho="compacto" icone="mais" onClick={aoCadastrar}>
+            Novo compromisso
+          </Botao>
+        )}
+      </div>
       {compromissos.length > 0 ? (
-        <CartoesDeCompromisso compromissos={compromissos} />
+        <CartoesDeCompromisso
+          compromissos={compromissos}
+          endereco={({ id }) => enderecoDe('compromisso', id)}
+        />
       ) : (
         <Aviso>Nenhum compromisso marcado</Aviso>
       )}

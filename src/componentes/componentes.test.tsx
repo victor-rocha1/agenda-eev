@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Botao } from './Botao';
 import { BotaoGoogle } from './BotaoGoogle';
 import { Campo } from './Campo';
-import { CartaoCompromisso } from './CartaoCompromisso';
+import { CartaoCompromisso } from '../compromissos/componentes/CartaoCompromisso';
 
 const missa = {
   titulo: 'Missa da Juventude',
@@ -85,7 +85,7 @@ describe('CartaoCompromisso', () => {
   });
 
   it('mostra "Exige preparo" só quando a tela pede', () => {
-    render(<CartaoCompromisso para="/x" compromisso={missa} exigePreparo />, {
+    render(<CartaoCompromisso para="/x" compromisso={{ ...missa, exige_preparo: true }} />, {
       wrapper: MemoryRouter,
     });
     expect(screen.getByText('Exige preparo')).toBeDefined();

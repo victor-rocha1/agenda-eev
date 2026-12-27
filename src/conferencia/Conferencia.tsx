@@ -4,7 +4,7 @@ import { BotaoGoogle } from '../componentes/BotaoGoogle';
 import { BotaoIcone } from '../componentes/BotaoIcone';
 import { Cabecalho } from '../componentes/Cabecalho';
 import { Campo, CampoSelecao } from '../componentes/Campo';
-import { CartaoCarregando, CartaoCompromisso } from '../componentes/CartaoCompromisso';
+import { CartaoCarregando, CartaoCompromisso } from '../compromissos/componentes/CartaoCompromisso';
 import { BlocoDeTexto, Dado, ListaDeDados } from '../componentes/Detalhes';
 import { Janela } from '../componentes/Janela';
 import { Opcoes } from '../componentes/Opcoes';
@@ -65,9 +65,15 @@ export default function Conferencia() {
         <Secao titulo="Compromisso">
           <div className="flex flex-col gap-3">
             <CartaoCompromisso para="#compromisso" compromisso={reuniao} />
-            <CartaoCompromisso para="#compromisso" compromisso={reuniao} exigePreparo />
+            <CartaoCompromisso
+              para="#compromisso"
+              compromisso={{ ...reuniao, exige_preparo: true }}
+            />
             <CartaoCompromisso para="#compromisso" compromisso={vigilia} />
-            <CartaoCompromisso para="#compromisso" compromisso={semFim} exigePreparo />
+            <CartaoCompromisso
+              para="#compromisso"
+              compromisso={{ ...semFim, exige_preparo: true }}
+            />
             <CartaoCarregando />
           </div>
         </Secao>

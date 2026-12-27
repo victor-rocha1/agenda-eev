@@ -9,6 +9,12 @@ export function LinkDeJanela(props: Omit<ComponentProps<typeof Link>, 'state'>) 
   return <Link {...props} state={DO_SITE} />;
 }
 
+/** O mesmo que o link, para quando a janela abre por uma ação. */
+export function useAbrirJanela(): (endereco: string) => void {
+  const navegar = useNavigate();
+  return (endereco) => void navegar(endereco, { state: DO_SITE });
+}
+
 /** Fecha a janela voltando no histórico. Quem abriu o link direto vai para "saida". */
 export function useFecharJanela(saida: string): () => void {
   const navegar = useNavigate();

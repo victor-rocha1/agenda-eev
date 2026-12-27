@@ -30,7 +30,7 @@ Os papéis são mudados só no banco. A pessoa vê as novas áreas ao recarregar
 |---|---|---|---|
 | Missa | Sim | Sim | Sim |
 | Noite de Louvor | Sim | Sim | Sim |
-| Intercessão (pedido do Victor em 27/12/2026) | Sim | A decidir | A decidir |
+| Intercessão (pedido do Victor em 27/12/2026) | Sim | Não | Não |
 | Missão | Sim | Sim | Sim |
 | Ensaio | Não | Sim | Não |
 | Reunião de todos os membros | Sim | Não | Não |

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { hojeEmBrasilia } from '../../datas/brasilia';
-import type { CompromissoPublico } from '../compromisso';
-import { diasDoCalendario, futuros, mudarMes, ordenar, proximo } from '../regras';
+import type { CompromissoNaLista } from '../../compromissos/compromisso';
+import { diasDoCalendario, futuros, mudarMes, ordenar, proximo } from '../../compromissos/regras';
 
 export type Sentido = 'anterior' | 'seguinte';
 
 /** Mês à vista, dia escolhido e o que há em cada dia. */
 export function useControladorDoCalendario(
-  compromissos: readonly CompromissoPublico[],
+  compromissos: readonly CompromissoNaLista[],
   agora: Date,
 ) {
   const hoje = hojeEmBrasilia(agora);

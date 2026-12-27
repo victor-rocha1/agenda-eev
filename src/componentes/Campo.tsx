@@ -1,32 +1,68 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
+import {
+  useId,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react';
 import { Girando } from './Girando';
 import { Icone } from './Icone';
+import type { NomeDoIcone } from './tracos';
 
 interface Comum {
   rotulo: string;
   /** Diz como resolver. A borda vermelha nunca aparece sozinha. */
-  erro?: string;
+  erro?: string | undefined;
+  /** Avisa sem impedir de salvar. */
+  aviso?: string | undefined;
   carregando?: boolean;
 }
 
 /* O erro usa sombra interna de 2px para o texto não sair do lugar quando a borda engrossa. */
 const CAIXA =
-  'h-11 w-full appearance-none rounded-controle border border-borda-controle bg-fundo-base px-3 tipo-corpo text-texto-principal placeholder:text-texto-secundario disabled:cursor-not-allowed disabled:border-borda-sutil disabled:bg-fundo-elevado disabled:text-texto-secundario disabled:opacity-100 aria-invalid:border-estado-erro aria-invalid:shadow-[inset_0_0_0_1px_var(--estado-erro)] lg:h-12.5 lg:px-3.5';
+  'min-h-11 w-full appearance-none rounded-controle border border-borda-controle bg-fundo-base px-3 tipo-corpo text-texto-principal placeholder:text-texto-secundario disabled:cursor-not-allowed disabled:border-borda-sutil disabled:bg-fundo-elevado disabled:text-texto-secundario disabled:opacity-100 aria-invalid:border-estado-erro aria-invalid:shadow-[inset_0_0_0_1px_var(--estado-erro)] lg:min-h-12.5 lg:px-3.5';
 
 export function Campo({
   rotulo,
   erro,
+  aviso,
   carregando = false,
+  icone,
   ...atributos
-}: Comum & Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id'>) {
-  const ids = useIds(erro);
+}: Comum & {
+  /** Desenho no fim do campo de data ou de hora, no lugar do que vem do navegador. */
+  icone?: NomeDoIcone;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id'>) {
+  const ids = useIds(erro ?? aviso, Boolean(erro));
+  const final = carregando ? <Girando /> : icone && <Icone nome={icone} />;
   return (
-    <Moldura rotulo={rotulo} erro={erro} ids={ids} final={carregando && <Girando />}>
+    <Moldura rotulo={rotulo} erro={erro} aviso={aviso} ids={ids} final={final}>
       <input
         {...atributos}
         {...ids.campo}
         aria-busy={carregando || undefined}
-        className={`${CAIXA} ${carregando ? 'pr-10 lg:pr-10' : ''}`}
+        className={`${CAIXA} ${icone ? 'com-icone' : ''} ${carregando ? 'pr-10 lg:pr-10' : ''}`}
+      />
+    </Moldura>
+  );
+}
+
+/** Começa com uma linha, como os outros campos, e cresce com o texto. */
+export function CampoLongo({
+  rotulo,
+  erro,
+  aviso,
+  ...atributos
+}: Omit<Comum, 'carregando'> &
+  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className' | 'id'>) {
+  const ids = useIds(erro ?? aviso, Boolean(erro));
+  return (
+    <Moldura rotulo={rotulo} erro={erro} aviso={aviso} ids={ids} final={null}>
+      <textarea
+        rows={1}
+        {...atributos}
+        {...ids.campo}
+        className={`${CAIXA} block resize-none field-sizing-content py-2.5 lg:py-3`}
       />
     </Moldura>
   );
@@ -35,15 +71,17 @@ export function Campo({
 export function CampoSelecao({
   rotulo,
   erro,
+  aviso,
   carregando = false,
   children,
   ...atributos
 }: Comum & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className' | 'id'>) {
-  const ids = useIds(erro);
+  const ids = useIds(erro ?? aviso, Boolean(erro));
   return (
     <Moldura
       rotulo={rotulo}
       erro={erro}
+      aviso={aviso}
       ids={ids}
       final={carregando ? <Girando /> : <Icone nome="baixo" />}
     >
@@ -59,15 +97,15 @@ export function CampoSelecao({
   );
 }
 
-function useIds(erro: string | undefined) {
+function useIds(recado: string | undefined, comErro: boolean) {
   const id = useId();
-  const idDoErro = `${id}-erro`;
+  const idDoRecado = `${id}-recado`;
   return {
-    idDoErro,
+    idDoRecado,
     campo: {
       id,
-      'aria-invalid': erro ? true : undefined,
-      'aria-describedby': erro ? idDoErro : undefined,
+      'aria-invalid': comErro || undefined,
+      'aria-describedby': recado ? idDoRecado : undefined,
     },
   };
 }
@@ -75,10 +113,11 @@ function useIds(erro: string | undefined) {
 function Moldura({
   rotulo,
   erro,
+  aviso,
   ids,
   final,
   children,
-}: Pick<Comum, 'rotulo' | 'erro'> & {
+}: Pick<Comum, 'rotulo' | 'erro' | 'aviso'> & {
   ids: ReturnType<typeof useIds>;
   final: ReactNode;
   children: ReactNode;
@@ -96,9 +135,13 @@ function Moldura({
           </span>
         )}
       </div>
-      {erro && (
-        <p id={ids.idDoErro} className="tipo-apoio text-estado-erro">
-          {erro}
+      {(erro ?? aviso) && (
+        <p
+          id={ids.idDoRecado}
+          role={erro ? undefined : 'status'}
+          className={`tipo-apoio ${erro ? 'text-estado-erro' : 'text-texto-secundario'}`}
+        >
+          {erro ?? aviso}
         </p>
       )}
     </div>

@@ -1,0 +1,242 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as fonte from '../administracao/dados/fonte';
+import { lerBanco, recomecarBanco } from '../banco/local';
+import { abrir, endereco } from './abrir-no-teste';
+
+const admin = { nome: 'Victor', papel: 'eevadm' } as const;
+const musico = { nome: 'Ana', papel: 'eev02' } as const;
+const membro = { nome: 'João', papel: null } as const;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
+});
+afterEach(() => {
+  recomecarBanco();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+const janela = (nome: string | RegExp) => screen.findByRole('dialog', { name: nome });
+const noBanco = (titulo: string) => lerBanco().compromissos.find((c) => c.titulo === titulo);
+const cartoes = () => screen.getAllByRole('listitem').map((item) => item.textContent);
+
+describe('acesso', () => {
+  it.each([null, membro, musico])('devolve %o para a agenda', async (pessoa) => {
+    for (const inicio of ['/admin', '/admin/novo', '/admin/compromisso/missa', '/novo']) {
+      const { fechar } = abrir(inicio, pessoa);
+      await screen.findAllByText('Reunião do Grupo');
+      expect(endereco()).toBe('/');
+      expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+      fechar();
+    }
+  });
+});
+
+describe('lista', () => {
+  it('mostra todos os tipos, com status em cada item, e deixa os anteriores no fim', async () => {
+    abrir('/admin', admin);
+    await screen.findAllByText('Reunião de Coordenadores');
+    const itens = cartoes();
+    expect(itens[0]).toContain('Missa 27/12');
+    expect(itens.at(-1)).toContain('Missa 29/11');
+    expect(itens.every((item) => /Ativo|\[CANCELADO\]/.test(item))).toBe(true);
+    const linha = screen.getByRole('row', { name: /Reunião de Coordenadores/ });
+    expect(within(linha).getByText('Só administração')).toBeTruthy();
+  });
+
+  it('filtra por tipo, status e preparo, e avisa quando não sobra nada', async () => {
+    const { usuario } = abrir('/admin', admin);
+    await screen.findAllByText('Vigília Jovem');
+    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'noite_louvor');
+    expect(cartoes()).toHaveLength(2);
+    await usuario.selectOptions(screen.getByRole('combobox', { name: 'Status' }), 'cancelado');
+    expect(cartoes()).toHaveLength(1);
+    await usuario.click(screen.getByLabelText('Exige preparo'));
+    expect(screen.getByText('Nenhum compromisso com esses filtros')).toBeTruthy();
+  });
+});
+
+describe('cadastro', () => {
+  it('mostra os erros nos campos, leva ao primeiro e não salva', async () => {
+    const { usuario } = abrir('/admin', admin);
+    await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
+    await janela('Novo compromisso');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar compromisso' }));
+    expect(screen.getByLabelText('Título').getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(screen.getByLabelText('Título'));
+    expect(screen.getByText('Preencha a data.')).toBeTruthy();
+    expect(endereco()).toBe('/admin/novo');
+  });
+
+  it('cadastra uma reunião só depois de dizer quem participa', async () => {
+    const { usuario } = abrir('/admin', admin);
+    await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
+    const tela = within(await janela('Novo compromisso'));
+    await usuario.type(tela.getByLabelText('Título'), 'Reunião de Planejamento');
+    expect(tela.queryByRole('group', { name: 'Quem participa' })).toBeNull();
+    await usuario.click(tela.getByRole('button', { name: 'Reunião' }));
+    await usuario.type(tela.getByLabelText('Data'), '2025-12-20');
+    await usuario.type(tela.getByLabelText('Início'), '22:00');
+    await usuario.type(tela.getByLabelText('Fim (opcional)'), '01:00');
+    await usuario.type(tela.getByLabelText('Local'), 'Sala');
+    expect(tela.getByText('Esta data já passou.')).toBeTruthy();
+    expect(tela.getByText('Termina no dia seguinte.')).toBeTruthy();
+    await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
+    expect(tela.getByText('Escolha quem participa.')).toBeTruthy();
+    await usuario.click(tela.getByRole('radio', { name: /Administração/ }));
+    await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
+
+    await waitFor(() => expect(endereco()).toBe('/admin'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(noBanco('Reunião de Planejamento')).toMatchObject({
+      tipo: 'reuniao',
+      participantes: 'administracao',
+      hora_fim: '01:00',
+      descricao: null,
+      exige_preparo: false,
+      status: 'ativo',
+    });
+    expect((await screen.findAllByText('Reunião de Planejamento')).length).toBeGreaterThan(0);
+    expect(screen.getByText('Compromisso salvo.')).toBeTruthy();
+  });
+
+  it('mantém o que foi digitado quando o banco não responde', async () => {
+    vi.spyOn(fonte, 'alterarCompromisso').mockRejectedValue(new Error('sem internet'));
+    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    await usuario.type(await screen.findByLabelText('Título'), ' Solene');
+    await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível salvar.');
+    expect(screen.getByLabelText('Título')).toHaveProperty('value', 'Missa 27/12 Solene');
+  });
+});
+
+describe('edição', () => {
+  it('abre com os dados atuais e muda na agenda pública', async () => {
+    const { usuario } = abrir('/admin/compromisso/noite-de-louvor', admin);
+    const tela = within(await janela('Editar compromisso'));
+    expect(tela.getByLabelText('Data')).toHaveProperty('value', '2026-01-03');
+    expect(tela.getByLabelText('Início')).toHaveProperty('value', '19:30');
+    await usuario.clear(tela.getByLabelText('Título'));
+    await usuario.type(tela.getByLabelText('Título'), 'Noite de Adoração');
+    await usuario.click(tela.getByRole('button', { name: 'Ensaio' }));
+    expect(tela.getByText(/ficam escondidos/)).toBeTruthy();
+    await usuario.click(tela.getByRole('button', { name: 'Noite de Louvor' }));
+    await usuario.click(tela.getByRole('button', { name: 'Salvar alterações' }));
+    await usuario.click(await screen.findByRole('link', { name: 'Agenda' }));
+    expect(await screen.findByText('Noite de Adoração')).toBeTruthy();
+    expect(lerBanco().musica['noite-de-louvor']).toBeTruthy();
+  });
+
+  it('pergunta antes de fechar ou sair com mudanças não salvas', async () => {
+    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    await usuario.type(await screen.findByLabelText('Título'), ' Solene');
+    await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
+    let pergunta = within(await janela('Sair sem salvar?'));
+    await usuario.click(pergunta.getByRole('button', { name: 'Continuar editando' }));
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1));
+
+    await usuario.click(screen.getByRole('link', { name: 'Agenda' }));
+    pergunta = within(await janela('Sair sem salvar?'));
+    expect(endereco()).toBe('/admin/compromisso/missa');
+    await usuario.click(pergunta.getByRole('button', { name: 'Sair sem salvar' }));
+    await waitFor(() => expect(endereco()).toBe('/'));
+    expect(noBanco('Missa 27/12')).toBeTruthy();
+  });
+
+  it('salva e sai', async () => {
+    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    await usuario.type(await screen.findByLabelText('Título'), ' Solene');
+    await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
+    await usuario.click(await screen.findByRole('button', { name: 'Salvar e sair' }));
+    await waitFor(() => expect(endereco()).toBe('/admin'));
+    expect(noBanco('Missa 27/12 Solene')).toBeTruthy();
+  });
+
+  it('volta para a lista quando o compromisso não existe', async () => {
+    abrir('/admin/compromisso/nao-existe', admin);
+    await waitFor(() => expect(endereco()).toBe('/admin'));
+  });
+});
+
+describe('cancelar, reativar, excluir e duplicar', () => {
+  it('cancela com motivo e depois reativa', async () => {
+    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar evento' }));
+    const pergunta = within(await janela('Cancelar Missa 27/12?'));
+    await usuario.type(pergunta.getByLabelText('Motivo (opcional)'), 'Chuva forte');
+    await usuario.click(pergunta.getByRole('button', { name: 'Cancelar evento' }));
+    await waitFor(() => expect(endereco()).toBe('/admin'));
+    expect(noBanco('Missa 27/12')).toMatchObject({
+      status: 'cancelado',
+      motivo_cancelamento: 'Chuva forte',
+    });
+    expect(lerBanco().musica.missa).toBeTruthy();
+
+    await usuario.click(screen.getByRole('link', { name: /^Editar Missa 27\/12/ }));
+    expect(await screen.findByText('Motivo: Chuva forte')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancelar evento' })).toBeNull();
+    await usuario.click(screen.getByRole('button', { name: 'Reativar evento' }));
+    await waitFor(() => expect(endereco()).toBe('/admin'));
+    expect(noBanco('Missa 27/12')).toMatchObject({ status: 'ativo', motivo_cancelamento: null });
+  });
+
+  it('exclui só depois de confirmar, com escala e repertório', async () => {
+    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    const excluir = { name: 'Excluir definitivamente' };
+    await usuario.click(await screen.findByRole('button', excluir));
+    await usuario.click(
+      within(await janela('Excluir Missa 27/12?')).getByRole('button', { name: 'Voltar' }),
+    );
+    expect(noBanco('Missa 27/12')).toBeTruthy();
+    await usuario.click(screen.getByRole('button', excluir));
+    await usuario.click(within(await janela('Excluir Missa 27/12?')).getByRole('button', excluir));
+    await waitFor(() => expect(endereco()).toBe('/admin'));
+    expect(noBanco('Missa 27/12')).toBeUndefined();
+    expect(lerBanco().musica.missa).toBeUndefined();
+  });
+
+  it('duplica sem a data, ativo, e só cria ao salvar', async () => {
+    const total = lerBanco().compromissos.length;
+    const { usuario } = abrir('/admin/compromisso/vigilia-jovem', admin);
+    await usuario.click(await screen.findByRole('button', { name: 'Duplicar compromisso' }));
+    const tela = within(await janela('Novo compromisso'));
+    expect(tela.getByLabelText('Título')).toHaveProperty('value', 'Vigília Jovem');
+    expect(tela.getByLabelText('Data')).toHaveProperty('value', '');
+    expect(lerBanco().compromissos).toHaveLength(total);
+    await usuario.type(tela.getByLabelText('Data'), '2026-02-09');
+    await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
+    await waitFor(() => expect(lerBanco().compromissos).toHaveLength(total + 1));
+    expect(lerBanco().compromissos.at(-1)).toMatchObject({
+      data: '2026-02-09',
+      status: 'ativo',
+      motivo_cancelamento: null,
+    });
+  });
+});
+
+describe('dia do calendário', () => {
+  it('abre o cadastro com a data do dia, só para o admin, e volta para o calendário', async () => {
+    const { usuario } = abrir('/', admin);
+    await screen.findByText('Reunião do Grupo');
+    await usuario.click(screen.getByRole('button', { name: 'Calendário' }));
+    await usuario.click(screen.getByRole('button', { name: 'Terça-feira, 30/12' }));
+    const tela = within(await janela('Novo compromisso'));
+    expect(tela.getByLabelText('Data')).toHaveProperty('value', '2025-12-30');
+    await usuario.type(tela.getByLabelText('Título'), 'Missa Extra');
+    await usuario.type(tela.getByLabelText('Início'), '10:00');
+    await usuario.type(tela.getByLabelText('Local'), 'Matriz');
+    await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
+    await waitFor(() => expect(endereco()).toBe('/'));
+    expect(await screen.findByRole('button', { name: /30\/12. Missa Extra/ })).toBeTruthy();
+  });
+
+  it('para o visitante, só mostra o dia', async () => {
+    const { usuario } = abrir('/');
+    await screen.findByText('Reunião do Grupo');
+    await usuario.click(screen.getByRole('button', { name: 'Calendário' }));
+    await usuario.click(screen.getByRole('button', { name: 'Terça-feira, 30/12' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Novo compromisso' })).toBeNull();
+  });
+});

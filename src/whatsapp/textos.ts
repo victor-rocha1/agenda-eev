@@ -1,5 +1,5 @@
-import type { CompromissoPublico } from '../agenda/compromisso';
-import { futuros } from '../agenda/regras';
+import type { CompromissoPublico } from '../compromissos/compromisso';
+import { futuros } from '../compromissos/regras';
 import { formatarData, formatarPeriodo, hojeEmBrasilia, somarDias } from '../datas/brasilia';
 
 /*

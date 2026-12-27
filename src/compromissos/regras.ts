@@ -14,6 +14,14 @@ export function futuros<T extends CompromissoPublico>(
   return ordenar(compromissos.filter((compromisso) => !jaTerminou(compromisso, agora)));
 }
 
+/** O que já terminou, do mais recente para o mais antigo. */
+export function anteriores<T extends CompromissoPublico>(
+  compromissos: readonly T[],
+  agora: Date,
+): T[] {
+  return ordenar(compromissos.filter((compromisso) => jaTerminou(compromisso, agora))).reverse();
+}
+
 /** Primeiro compromisso que vai mesmo acontecer. Recebe a lista de futuros já em ordem. */
 export function proximo<T extends CompromissoPublico>(emOrdem: readonly T[]): T | undefined {
   return emOrdem.find((compromisso) => compromisso.status === 'ativo');

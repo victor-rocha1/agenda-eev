@@ -1,19 +1,20 @@
+import { Outlet } from 'react-router';
 import { useControladorDaAgenda } from '../agenda/controladores/useControladorDaAgenda';
-import { JanelaDoCompromisso } from '../agenda/janelas/JanelaDoCompromisso';
-import { JanelaDoResumo } from '../agenda/janelas/JanelaDoResumo';
-import { SecaoCarregando } from '../agenda/secoes/SecaoCarregando';
 import { SecaoDaLista } from '../agenda/secoes/SecaoDaLista';
 import { SecaoDeAcoes } from '../agenda/secoes/SecaoDeAcoes';
 import { SecaoDoCalendario } from '../agenda/secoes/SecaoDoCalendario';
 import { SecaoDoTopo } from '../agenda/secoes/SecaoDoTopo';
-import { Aviso } from '../componentes/Aviso';
+import { JanelaDeCadastro } from '../administracao/janelas/JanelaDeCadastro';
+import { Conteudo } from '../componentes/Conteudo';
+import { MensagemRapida } from '../componentes/MensagemRapida';
 import { CorpoDaPagina } from '../componentes/Pagina';
+import { JanelaDoCompromisso } from '../compromissos/janelas/JanelaDoCompromisso';
+import { JanelaDoResumo } from '../compromissos/janelas/JanelaDoResumo';
 import { PaginaNaoEncontrada } from './PaginaNaoEncontrada';
 
 export function PaginaDaAgenda() {
   const agenda = useControladorDaAgenda();
-  const { situacao, visualizacao, compromissos, agora, detalhe, resumo } = agenda;
-  const pronta = situacao === 'pronta';
+  const { leitura, visualizacao, agora, detalhe, resumo } = agenda;
   if (detalhe.naoEncontrado) return <PaginaNaoEncontrada />;
 
   return (
@@ -25,30 +26,43 @@ export function PaginaDaAgenda() {
           visualizacao={visualizacao}
           aoMudarVisualizacao={agenda.mudarVisualizacao}
           aoAbrirResumo={resumo.abrir}
-          resumoDesligado={!pronta}
+          resumoDesligado={leitura.situacao !== 'pronta'}
         />
-        {situacao === 'carregando' && <SecaoCarregando />}
-        {situacao === 'erro' && (
-          <Aviso aoTentarDeNovo={agenda.tentarDeNovo}>
-            Não foi possível carregar a agenda. Confira a internet e tente de novo.
-          </Aviso>
-        )}
-        {pronta && visualizacao === 'lista' && <SecaoDaLista compromissos={agenda.futuros} />}
-        {pronta && visualizacao === 'calendario' && (
-          <SecaoDoCalendario compromissos={compromissos} agora={agora} />
-        )}
+        <Conteudo leitura={leitura} oQue="a agenda" aoTentarDeNovo={agenda.tentarDeNovo}>
+          {(compromissos) =>
+            visualizacao === 'lista' ? (
+              <SecaoDaLista compromissos={agenda.futuros} />
+            ) : (
+              <SecaoDoCalendario
+                compromissos={compromissos}
+                agora={agora}
+                podeCadastrar={agenda.podeCadastrar}
+              />
+            )
+          }
+        </Conteudo>
       </CorpoDaPagina>
 
       {detalhe.compromisso && (
         <JanelaDoCompromisso
           key={detalhe.compromisso.id}
           compromisso={detalhe.compromisso}
-          aoFechar={detalhe.fechar}
+          aoFechar={agenda.fecharJanela}
+        />
+      )}
+      {agenda.cadastro && (
+        <JanelaDeCadastro
+          inicial={agenda.cadastro.inicial}
+          aoSalvar={agenda.aoSalvar}
+          aoFechar={agenda.fecharJanela}
         />
       )}
       {resumo.aberto && (
-        <JanelaDoResumo compromissos={compromissos} agora={agora} aoFechar={resumo.fechar} />
+        <JanelaDoResumo compromissos={agenda.compromissos} agora={agora} aoFechar={resumo.fechar} />
       )}
+      <MensagemRapida {...agenda.mensagem} />
+      {/* Endereços que só algumas pessoas abrem. */}
+      <Outlet />
     </>
   );
 }

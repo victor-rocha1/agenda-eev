@@ -1,38 +1,21 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { compromissosDeExemplo } from '../agenda/dados/exemplos';
+import { compromissosDeExemplo } from '../banco/exemplos';
 import { lerAgendaPublica } from '../agenda/dados/fonte';
-import { App } from '../App';
+import { ehPublico } from '../compromissos/visibilidade';
+import { abrir, endereco } from './abrir-no-teste';
 
 vi.mock('../agenda/dados/fonte');
 const ler = vi.mocked(lerAgendaPublica);
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
-  ler.mockImplementation(async () => compromissosDeExemplo());
+  ler.mockImplementation(async () => compromissosDeExemplo().filter(ehPublico));
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
-
-function abrir(endereco: string) {
-  const usuario = userEvent.setup();
-  render(
-    <MemoryRouter initialEntries={[endereco]}>
-      <App />
-      <EnderecoAtual />
-    </MemoryRouter>,
-  );
-  return { usuario };
-}
-
-function EnderecoAtual() {
-  return <span data-testid="endereco">{useLocation().pathname}</span>;
-}
-const endereco = () => screen.getByTestId('endereco').textContent;
 
 describe('lista', () => {
   it('mostra os futuros por mês e deixa de fora o que já passou', async () => {
@@ -161,7 +144,7 @@ describe('copiar para o WhatsApp', () => {
     await usuario.click(screen.getByRole('button', { name: 'Copiar texto' }));
     expect(await navigator.clipboard.readText()).toBe(previa().textContent);
     expect(screen.getByRole('button', { name: 'Texto copiado' })).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('Agora é só colar no grupo.');
+    expect(screen.getByText('Texto copiado. Agora é só colar no grupo.')).toBeTruthy();
   });
 
   it('desliga o botão e explica quando não há nada no período', async () => {

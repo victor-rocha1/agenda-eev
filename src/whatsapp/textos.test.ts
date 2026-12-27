@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CompromissoPublico } from '../agenda/compromisso';
+import type { CompromissoPublico } from '../compromissos/compromisso';
 import { textoDaAgenda, textoDaMusica, textoDoCompromisso } from './textos';
 
 const criar = (dados: Partial<CompromissoPublico>): CompromissoPublico => ({

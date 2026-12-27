@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CabecalhoDoSite } from '../sessao/CabecalhoDoSite';
 
 interface Props {
   cabecalho: ReactNode;
@@ -24,6 +25,24 @@ export function TituloDaAgenda() {
       <span className="tipo-cartaz-italico">agenda</span>{' '}
       <span className="tipo-cartaz">Espírito em Verdade</span>
     </h1>
+  );
+}
+
+/** Topo das páginas de dentro, com o cabeçalho do site, o título e uma linha de apoio. */
+export function TopoDaPagina({
+  titulo,
+  children,
+  riscado,
+}: {
+  titulo: string;
+  children: ReactNode;
+  riscado?: boolean;
+}) {
+  return (
+    <Topo cabecalho={<CabecalhoDoSite />}>
+      <TituloDaTela>{riscado ? <s>{titulo}</s> : titulo}</TituloDaTela>
+      <ApoioDoTopo>{children}</ApoioDoTopo>
+    </Topo>
   );
 }
 

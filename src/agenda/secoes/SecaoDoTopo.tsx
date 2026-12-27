@@ -1,12 +1,11 @@
-import { Cabecalho } from '../../componentes/Cabecalho';
 import { ApoioDoTopo, TituloDaAgenda, Topo } from '../../componentes/Topo';
-import { ENDERECOS } from '../../enderecos';
+import { CabecalhoDoSite } from '../../sessao/CabecalhoDoSite';
 import { ProximoCompromisso } from '../componentes/ProximoCompromisso';
-import type { CompromissoPublico } from '../compromisso';
+import type { CompromissoPublico } from '../../compromissos/compromisso';
 
 export function SecaoDoTopo({ proximo }: { proximo: CompromissoPublico | undefined }) {
   return (
-    <Topo cabecalho={<Cabecalho hrefDeEntrar={ENDERECOS.entrar} />}>
+    <Topo cabecalho={<CabecalhoDoSite />}>
       <TituloDaAgenda />
       <ApoioDoTopo>
         <ProximoCompromisso compromisso={proximo} />

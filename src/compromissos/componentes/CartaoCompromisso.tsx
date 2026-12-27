@@ -1,14 +1,14 @@
-import type { CompromissoPublico } from '../agenda/compromisso';
-import { diaDaSemana, diaEMes, formatarPeriodo } from '../datas/brasilia';
-import { Icone } from './Icone';
-import { LinkDeJanela } from './LinkDeJanela';
-import { SeloExigePreparo, TagCancelado, TagDeTipo } from './Tag';
+import type { CompromissoNaLista } from '../compromisso';
+import { diaDaSemana, diaEMes, formatarPeriodo } from '../../datas/brasilia';
+import { Icone } from '../../componentes/Icone';
+import { LinkDeJanela } from '../../componentes/LinkDeJanela';
+import { SeloExigePreparo, TagCancelado, TagDeTipo } from '../../componentes/Tag';
 
 interface Props {
-  compromisso: Omit<CompromissoPublico, 'id' | 'descricao' | 'motivo_cancelamento'>;
+  compromisso: Omit<CompromissoNaLista, 'id' | 'descricao' | 'motivo_cancelamento'>;
   /** Endereço que abre o compromisso. */
   para: string;
-  exigePreparo?: boolean;
+  comStatus?: boolean | undefined;
 }
 
 const MOLDURA =
@@ -16,7 +16,7 @@ const MOLDURA =
 const LINHA = 'flex items-start gap-1.5 lg:gap-2';
 const ICONE_DA_LINHA = 'mt-[3px] size-3.5 lg:mt-0.5 lg:size-4';
 
-export function CartaoCompromisso({ compromisso, para, exigePreparo = false }: Props) {
+export function CartaoCompromisso({ compromisso, para, comStatus = false }: Props) {
   const { titulo, tipo, data, hora_inicio, hora_fim, local, status } = compromisso;
   const cancelado = status === 'cancelado';
   const risco = cancelado ? 'text-texto-secundario line-through' : 'text-texto-principal';
@@ -49,8 +49,11 @@ export function CartaoCompromisso({ compromisso, para, exigePreparo = false }: P
         </span>
         <span className="flex flex-wrap items-center gap-2 lg:shrink-0">
           <TagDeTipo tipo={tipo} />
-          {exigePreparo && <SeloExigePreparo />}
+          {compromisso.exige_preparo && <SeloExigePreparo />}
           {cancelado && <TagCancelado />}
+          {comStatus && !cancelado && (
+            <span className="tipo-badge text-texto-secundario">Ativo</span>
+          )}
         </span>
       </span>
       <Icone
