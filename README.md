@@ -18,7 +18,7 @@ npm run dev
 
 O site abre em http://localhost:5173 e lê o banco de verdade: o que você cadastra ali aparece para todo mundo. Sem o `.env` preenchido, ele não abre e diz o que falta.
 
-Para montar um banco novo, ligar o login com Google e liberar a primeira pessoa da Liderança, siga [docs/ligar-supabase.md](docs/ligar-supabase.md). Cada pessoa fica conectada por 30 dias. O prazo está em `src/data/SessaoDoGoogle.jsx`.
+Para montar um banco novo, ligar o login com Google e liberar a primeira pessoa da Liderança, siga `docs/ligar-supabase.md`. Cada pessoa fica conectada por 30 dias. O prazo está em `src/data/SessaoDoGoogle.jsx`.
 
 ## Comandos
 
@@ -38,7 +38,7 @@ Tudo que começa com `VITE_` vai para o navegador. A chave de serviço do Supaba
 
 ## Banco
 
-A descrição completa, com tabelas, ligações e permissões, está em [docs/banco.md](docs/banco.md). Ela é gerada do próprio banco por `npm run banco`, e um teste falha se ficar desatualizada.
+A descrição completa, com tabelas, ligações e permissões, fica em `docs/banco.md`. Ela é gerada do próprio banco por `npm run banco`, e um teste falha se ficar desatualizada.
 
 As migrações ficam em `supabase/migrations` e rodam em ordem, em um banco vazio. O `npm test` aplica todas em um Postgres na memória, que vem com o `npm install`. Nenhum teste encosta no Supabase de verdade.
 
@@ -48,19 +48,21 @@ Os dados inventados ficam só nas pastas de teste, `src/testes` e `supabase/test
 
 ### Liberar o acesso de uma pessoa
 
-1. A pessoa entra no site uma vez com o Google. Ela começa como Membro.
+1. A pessoa entra no site uma vez com o Google. Ela começa como Visitante e vê só o que é aberto.
 2. Alguém da Liderança abre Liderança, aba Acessos, e toca em "Mudar acesso" na linha dela.
 3. A pessoa recarrega a página.
 
 Na mesma aba fica a tabela com o que cada acesso pode fazer.
 
-A primeira pessoa da Liderança é a única liberada direto no banco, como está em [docs/ligar-supabase.md](docs/ligar-supabase.md). O banco recusa tirar o acesso ou apagar a última.
+A primeira pessoa da Liderança é a única liberada direto no banco, como está em `docs/ligar-supabase.md`. O banco recusa tirar o acesso ou apagar a última.
 
 ## Publicar, voltar e fazer backup
 
-O passo a passo e as regras dos planos da Vercel e do Supabase estão em [docs/publicacao.md](docs/publicacao.md). Para voltar à versão anterior, use Instant Rollback no projeto da Vercel.
+O passo a passo e as regras dos planos da Vercel e do Supabase estão em `docs/publicacao.md`. Para voltar à versão anterior, use Instant Rollback no projeto da Vercel.
 
 ## Pastas
+
+A pasta `docs` fica só no computador, fora do git. `npm run banco` cria de novo o `docs/banco.md`.
 
 O caminho de uma tela é sempre o mesmo: `App.jsx` liga o endereço à página, a página junta as seções, e as seções usam os componentes.
 
