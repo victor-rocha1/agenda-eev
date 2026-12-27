@@ -1,6 +1,5 @@
 import { lerBanco, mudarBanco } from './bancoLocal';
-import { MUSICOS_DE_EXEMPLO } from './exemplos';
-import { lerPessoa } from './perfisDeTeste';
+import { lerPessoa, MUSICOS_DE_EXEMPLO } from './perfisDeTeste';
 import { ehDaMusica, temRepertorio } from '../utils/compromissos';
 
 /** Os compromissos que envolvem a equipe de música. */

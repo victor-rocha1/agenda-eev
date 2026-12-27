@@ -1,8 +1,16 @@
-import { jaTerminou, posicaoNaSemana, somarDias } from './datas';
+import { formatarPeriodo, jaTerminou, posicaoNaSemana, somarDias } from './datas';
 
 export function ordenar(compromissos) {
-  const chave = (c) => `${c.data} ${c.hora_inicio.slice(0, 5)} ${c.titulo}`;
+  // Sem horário, fica antes dos outros do mesmo dia.
+  const chave = (c) => `${c.data} ${c.hora_inicio?.slice(0, 5) ?? ''} ${c.titulo}`;
   return [...compromissos].sort((a, b) => chave(a).localeCompare(chave(b), 'pt-BR'));
+}
+
+/** "19h00 às 21h00, Matriz", para o meio de uma frase. Diz o que falta confirmar. */
+export function horarioELocal({ hora_inicio, hora_fim, local }) {
+  if (!hora_inicio && !local) return 'horário e local a confirmar';
+  const horario = hora_inicio ? formatarPeriodo(hora_inicio, hora_fim) : 'horário a confirmar';
+  return `${horario}, ${local ?? 'local a confirmar'}`;
 }
 
 /** O que ainda não terminou, em ordem. Os cancelados continuam. */
@@ -59,7 +67,9 @@ export function temRepertorio(tipo) {
 }
 
 export function ehPublico({ tipo, participantes }) {
-  return temRepertorio(tipo) || tipo === 'intercessao' || participantes === 'todos';
+  return (
+    temRepertorio(tipo) || tipo === 'intercessao' || tipo === 'evento' || participantes === 'todos'
+  );
 }
 
 export function ehDaMusica({ tipo, participantes }) {

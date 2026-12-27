@@ -1,5 +1,5 @@
-import { futuros } from './compromissos';
-import { formatarData, formatarPeriodo, hojeEmBrasilia, somarDias } from './datas';
+import { futuros, horarioELocal } from './compromissos';
+import { formatarData, hojeEmBrasilia, somarDias } from './datas';
 
 /*
  * Textos para colar no WhatsApp, onde *texto* sai em negrito e ~texto~ sai riscado.
@@ -8,8 +8,7 @@ import { formatarData, formatarPeriodo, hojeEmBrasilia, somarDias } from './data
 
 const negrito = (texto) => `*${texto}*`;
 const cancelado = (titulo) => `[CANCELADO] ~${titulo}~`;
-const horarioELocal = ({ hora_inicio, hora_fim, local }) =>
-  `${formatarPeriodo(hora_inicio, hora_fim)}, ${local}`;
+const comMaiuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 /** Junta as partes com uma linha em branco, sem deixar buraco no lugar das vazias. */
 const juntar = (partes) => partes.filter(Boolean).join('\n\n');
 
@@ -34,7 +33,7 @@ export function textoDaAgenda(compromissos, periodo, agora) {
     return [
       ...(novoDia ? [negrito(formatarData(data))] : []),
       status === 'cancelado' ? cancelado(titulo) : titulo,
-      horarioELocal(compromisso),
+      comMaiuscula(horarioELocal(compromisso)),
     ].join('\n');
   });
   return juntar([negrito('Agenda do Ministério'), ...partes]);

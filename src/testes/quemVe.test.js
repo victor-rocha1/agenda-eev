@@ -7,6 +7,7 @@ describe('quem vê cada tipo', () => {
     ['noite_louvor', null, 'Todos', true, true],
     ['missao', null, 'Todos', true, true],
     ['intercessao', null, 'Todos', false, false],
+    ['evento', null, 'Todos', false, false],
     ['ensaio', null, 'Música e liderança', true, false],
     ['reuniao', 'todos', 'Todos', false, false],
     ['reuniao', 'musica', 'Música e liderança', true, false],

@@ -91,9 +91,9 @@ function Linha({ compromisso }) {
         {exige_preparo && <PrepTag />}
       </Celula>
       <Celula className={`${apoio} ${cancelado ? 'line-through' : ''}`}>
-        {formatarPeriodo(hora_inicio, hora_fim)}
+        {hora_inicio ? formatarPeriodo(hora_inicio, hora_fim) : 'A confirmar'}
       </Celula>
-      <Celula className={apoio}>{local}</Celula>
+      <Celula className={apoio}>{local ?? 'A confirmar'}</Celula>
       <Celula className="flex">
         <Tag tipo={tipo} />
       </Celula>

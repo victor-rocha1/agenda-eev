@@ -73,6 +73,11 @@ Missa da Juventude
     expect(texto).not.toContain('Fora');
   });
 
+  it('começa a linha com maiúscula quando falta confirmar', () => {
+    const semDefinir = criar({ hora_inicio: null, hora_fim: null, local: null });
+    expect(textoDaAgenda([semDefinir], '7', agora)).toContain('\nHorário e local a confirmar');
+  });
+
   it('sem compromissos no período, não gera texto', () => {
     expect(textoDaAgenda([criar({ data: '2026-03-01' })], '7', agora)).toBeNull();
   });
@@ -89,6 +94,14 @@ describe('textoDoCompromisso', () => {
     expect(textoDoCompromisso(criar({ hora_fim: null, descricao: '  ' }))).toBe(
       '*Missa 27/12*\nSáb, 27/12, 19h00, Matriz',
     );
+  });
+
+  it.each([
+    [{ hora_inicio: null, hora_fim: null, local: null }, 'horário e local a confirmar'],
+    [{ hora_inicio: null, hora_fim: null }, 'horário a confirmar, Matriz'],
+    [{ local: null }, '19h00 às 20h30, local a confirmar'],
+  ])('diz o que falta confirmar: %o', (dados, esperado) => {
+    expect(textoDoCompromisso(criar(dados))).toBe(`*Missa 27/12*\nSáb, 27/12, ${esperado}`);
   });
 
   it('cancelado começa com [CANCELADO]', () => {

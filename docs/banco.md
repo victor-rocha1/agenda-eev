@@ -44,7 +44,7 @@ SELECT id,
     status,
     motivo_cancelamento
    FROM compromissos
-  WHERE (tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'intercessao'::tipo_de_compromisso, 'missao'::tipo_de_compromisso])) OR tipo = 'reuniao'::tipo_de_compromisso AND participantes = 'todos'::participantes_da_reuniao;
+  WHERE (tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'intercessao'::tipo_de_compromisso, 'evento'::tipo_de_compromisso, 'missao'::tipo_de_compromisso])) OR tipo = 'reuniao'::tipo_de_compromisso AND participantes = 'todos'::participantes_da_reuniao;
 ```
 
 ### blocos
@@ -104,9 +104,9 @@ Tudo que entra na agenda, público ou interno.
 | `tipo`                | tipo_de_compromisso      | Sim         |                                  | Missa, Noite de Louvor, Intercessão, Missão, Ensaio ou Reunião. Decide a cor e quem vê. |
 | `participantes`       | participantes_da_reuniao | Não         |                                  | Só em reunião: quem participa e, por isso, quem vê.                                     |
 | `data`                | date                     | Sim         |                                  | Data em Brasília.                                                                       |
-| `hora_inicio`         | time without time zone   | Sim         |                                  | Hora de início em Brasília.                                                             |
+| `hora_inicio`         | time without time zone   | Não         |                                  | Hora de início em Brasília. Vazia: a confirmar.                                         |
 | `hora_fim`            | time without time zone   | Não         |                                  | Vazia: sem horário de fim. Menor que o início: termina no dia seguinte.                 |
-| `local`               | text                     | Sim         |                                  | Onde acontece.                                                                          |
+| `local`               | text                     | Não         |                                  | Onde acontece. Vazio: a confirmar.                                                      |
 | `descricao`           | text                     | Não         |                                  | Texto livre que aparece no detalhe.                                                     |
 | `exige_preparo`       | boolean                  | Sim         | `false`                          | Marca interna. O público nunca recebe.                                                  |
 | `status`              | status_do_compromisso    | Sim         | `'ativo'::status_do_compromisso` | O cancelado continua na agenda, riscado.                                                |
@@ -119,6 +119,7 @@ Tudo que entra na agenda, público ou interno.
 | O que é        | Nome                          | Regra                                                                                |
 | -------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
 | Chave primária | `compromissos_pkey`           | `PRIMARY KEY (id)`                                                                   |
+| Conferência    | `fim_so_com_inicio`           | `CHECK (hora_fim IS NULL OR hora_inicio IS NOT NULL)`                                |
 | Conferência    | `local_preenchido`            | `CHECK (btrim(local) <> ''::text)`                                                   |
 | Conferência    | `motivo_so_em_cancelado`      | `CHECK (motivo_cancelamento IS NULL OR status = 'cancelado'::status_do_compromisso)` |
 | Conferência    | `participantes_so_em_reuniao` | `CHECK ((tipo = 'reuniao'::tipo_de_compromisso) = (participantes IS NOT NULL))`      |
@@ -374,13 +375,13 @@ Quem entrou com o Google. Nasce como usuário comum.
 
 ## Listas de valores
 
-| Nome                       | Valores                                                   |
-| -------------------------- | --------------------------------------------------------- |
-| `modelo_de_repertorio`     | missa, noite_louvor                                       |
-| `papel_de_usuario`         | eev02, eevadm                                             |
-| `participantes_da_reuniao` | todos, musica, administracao                              |
-| `status_do_compromisso`    | ativo, cancelado                                          |
-| `tipo_de_compromisso`      | missa, noite_louvor, intercessao, missao, ensaio, reuniao |
+| Nome                       | Valores                                                           |
+| -------------------------- | ----------------------------------------------------------------- |
+| `modelo_de_repertorio`     | missa, noite_louvor                                               |
+| `papel_de_usuario`         | eev02, eevadm                                                     |
+| `participantes_da_reuniao` | todos, musica, administracao                                      |
+| `status_do_compromisso`    | ativo, cancelado                                                  |
+| `tipo_de_compromisso`      | missa, noite_louvor, intercessao, evento, missao, ensaio, reuniao |
 
 ## Migrações
 
@@ -395,3 +396,5 @@ Rodam nesta ordem, em um banco vazio.
 7. `20261227130000_salvar_musica.sql`
 8. `20261227140000_excluir_minha_conta.sql`
 9. `20261227150000_descricoes.sql`
+10. `20261227160000_tipo_evento.sql`
+11. `20261227160100_horario_e_local_a_confirmar.sql`

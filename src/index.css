@@ -136,8 +136,8 @@
   --tag-missa-texto: #b5d5f7;
   --tag-louvor-fundo: #5a2340;
   --tag-louvor-texto: #f6bbd3;
-  --tag-encontro-fundo: #3b3f48;
-  --tag-encontro-texto: #e1e3e8;
+  --tag-evento-fundo: #3b3f48;
+  --tag-evento-texto: #e1e3e8;
   --tag-intercessao-fundo: #7a1717;
   --tag-intercessao-texto: #ffc4bf;
   --tag-missao-fundo: #1d4433;
@@ -182,8 +182,8 @@
   --tag-missa-texto: #17457a;
   --tag-louvor-fundo: #f9dfea;
   --tag-louvor-texto: #8a1f52;
-  --tag-encontro-fundo: #e3e5ea;
-  --tag-encontro-texto: #383c45;
+  --tag-evento-fundo: #e3e5ea;
+  --tag-evento-texto: #383c45;
   --tag-intercessao-fundo: #fcd2ce;
   --tag-intercessao-texto: #9c1010;
   --tag-missao-fundo: #d8f0e3;
@@ -239,8 +239,8 @@
   --color-tag-missa-texto: var(--tag-missa-texto);
   --color-tag-louvor-fundo: var(--tag-louvor-fundo);
   --color-tag-louvor-texto: var(--tag-louvor-texto);
-  --color-tag-encontro-fundo: var(--tag-encontro-fundo);
-  --color-tag-encontro-texto: var(--tag-encontro-texto);
+  --color-tag-evento-fundo: var(--tag-evento-fundo);
+  --color-tag-evento-texto: var(--tag-evento-texto);
   --color-tag-intercessao-fundo: var(--tag-intercessao-fundo);
   --color-tag-intercessao-texto: var(--tag-intercessao-texto);
   --color-tag-missao-fundo: var(--tag-missao-fundo);

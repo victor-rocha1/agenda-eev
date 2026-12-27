@@ -32,10 +32,14 @@ describe('validar', () => {
     expect(validar(rascunhoVazio())).toEqual({
       titulo: 'Preencha o título.',
       data: 'Preencha a data.',
-      hora_inicio: 'Preencha o início.',
-      local: 'Preencha o local.',
     });
     expect(validar({ ...completo, hora_fim: '', descricao: '' })).toEqual({});
+  });
+
+  it('não aceita fim sem início', () => {
+    expect(validar({ ...completo, hora_inicio: '' })).toEqual({
+      hora_inicio: 'Preencha o início ou tire o fim.',
+    });
   });
 
   it('não aceita só espaços e exige quem participa da reunião', () => {
@@ -95,4 +99,12 @@ it('os filtros valem juntos', () => {
   expect(ids({ tipo: 'noite_louvor', status: 'cancelado', soComPreparo: true })).toEqual([
     'vigilia',
   ]);
+});
+
+describe('horário e local a confirmar', () => {
+  it('guarda vazio o que não foi preenchido e abre de novo sem erro', () => {
+    const salvo = paraSalvar({ ...completo, hora_inicio: '', hora_fim: '', local: '  ' });
+    expect(salvo).toMatchObject({ hora_inicio: null, hora_fim: null, local: null });
+    expect(rascunhoDe(salvo)).toMatchObject({ hora_inicio: '', hora_fim: '', local: '' });
+  });
 });

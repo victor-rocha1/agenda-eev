@@ -35,6 +35,15 @@ describe('futuros', () => {
     expect(futuros(vigilia, emBrasilia('2025-12-27T02:00:00'))).toHaveLength(0);
   });
 
+  it('mostra primeiro, no dia, o que ainda não tem horário, e mantém até o dia acabar', () => {
+    const lista = [
+      criar({ titulo: 'Missa', data: '2027-03-28', hora_inicio: '07:00', hora_fim: null }),
+      criar({ titulo: 'Páscoa', data: '2027-03-28', hora_inicio: null, hora_fim: null }),
+    ];
+    expect(titulos(futuros(lista, emBrasilia('2027-03-28T23:59:00')))).toEqual(['Páscoa', 'Missa']);
+    expect(futuros(lista, emBrasilia('2027-03-29T00:00:00'))).toHaveLength(0);
+  });
+
   it('mantém os cancelados', () => {
     expect(
       futuros([criar({ status: 'cancelado' })], emBrasilia('2025-12-26T12:00:00')),

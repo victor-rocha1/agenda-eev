@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lerAgendaPublica } from '../data/compromissos';
-import { compromissosDeExemplo } from '../data/exemplos';
+import { compromissosDeExemplo } from './exemplos';
 import { abrir, endereco } from './abrir';
 import { ehPublico } from '../utils/compromissos';
 
@@ -15,6 +15,16 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+it('o topo diz quando o horário e o local do próximo ainda não foram definidos', async () => {
+  const [missa] = compromissosDeExemplo();
+  const ramos = { ...missa, id: 'ramos', data: '2025-12-28', local: null };
+  ler.mockResolvedValue([{ ...ramos, hora_inicio: null, hora_fim: null }]);
+  abrir('/');
+  expect(
+    await screen.findByText('Próximo compromisso: domingo, 28/12, horário e local a confirmar'),
+  ).toBeTruthy();
 });
 
 describe('lista', () => {

@@ -64,7 +64,7 @@ export function SessaoDeTeste({ children }) {
           </select>
         </label>
         <button type="button" onClick={recomecar} className="h-11 underline underline-offset-4">
-          Recomeçar os exemplos
+          Recomeçar os dados
         </button>
       </aside>
     </ContextoDaSessao>

@@ -76,6 +76,13 @@ describe('CartaoCompromisso', () => {
     expect(texto).not.toContain('[CANCELADO]');
   });
 
+  it('avisa quando o horário e o local ainda não foram definidos', () => {
+    const semDefinir = { ...missa, hora_inicio: null, hora_fim: null, local: null };
+    render(<CartaoCompromisso para="/x" compromisso={semDefinir} />, { wrapper: MemoryRouter });
+    expect(screen.getByText('Horário a confirmar')).toBeDefined();
+    expect(screen.getByText('Local a confirmar')).toBeDefined();
+  });
+
   it('escreve [CANCELADO], sem depender só do risco', () => {
     render(<CartaoCompromisso para="/x" compromisso={{ ...missa, status: 'cancelado' }} />, {
       wrapper: MemoryRouter,

@@ -96,12 +96,22 @@ describe('compromissos', () => {
     await expect(criarCompromisso('reuniao')).rejects.toThrow('participantes_so_em_reuniao');
   });
 
-  it.each(['missa', 'noite_louvor', 'missao', 'intercessao', 'ensaio'])(
+  it.each(['missa', 'noite_louvor', 'missao', 'intercessao', 'evento', 'ensaio'])(
     'recusa %s com participantes',
     async (tipo) => {
       await expect(criarCompromisso(tipo, 'todos')).rejects.toThrow('participantes_so_em_reuniao');
     },
   );
+
+  it('aceita horário e local a confirmar, mas não um fim sem início nem um local em branco', async () => {
+    await criarCompromisso();
+    const mudar = (campos) => banco.query(`update compromissos set ${campos}`);
+    await expect(mudar('hora_inicio = null, local = null')).resolves.toBeDefined();
+    await banco.exec('savepoint antes');
+    await expect(mudar(`hora_fim = '20:00'`)).rejects.toThrow('fim_so_com_inicio');
+    await banco.exec('rollback to antes');
+    await expect(mudar(`local = ' '`)).rejects.toThrow('local_preenchido');
+  });
 
   it('recusa motivo em compromisso ativo', async () => {
     await criarCompromisso();

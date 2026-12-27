@@ -1,4 +1,4 @@
-import { compromissosDeExemplo, musicaDeExemplo } from './exemplos';
+import { calendarioDe2027 } from './calendario2027';
 
 /*
  * Banco de mentira, só para usar as telas antes do Supabase. Fica guardado neste navegador e não
@@ -6,12 +6,12 @@ import { compromissosDeExemplo, musicaDeExemplo } from './exemplos';
  * falam com ele, e são eles que passam para o Supabase na etapa do login.
  */
 
-const CHAVE = 'agenda-eev:exemplo';
+const CHAVE = 'agenda-eev:2027';
 
 export function lerBanco() {
   const guardado = localStorage.getItem(CHAVE);
   if (guardado) return JSON.parse(guardado);
-  return { compromissos: compromissosDeExemplo(), musica: musicaDeExemplo() };
+  return { compromissos: calendarioDe2027(), musica: {} };
 }
 
 export function mudarBanco(mudar) {

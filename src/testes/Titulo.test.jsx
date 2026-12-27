@@ -1,12 +1,17 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { recomecarBanco } from '../data/bancoLocal';
 import { abrir, joao, victor } from './abrir';
+import { usarExemplos } from './exemplos';
+
+beforeEach(usarExemplos);
+afterEach(recomecarBanco);
 
 describe('título', () => {
   it.each([
     ['/', null, 'agenda', 'Espírito em Verdade'],
     ['/musica', victor, 'equipe de', 'Música'],
-    ['/lideranca', victor, 'área da', 'Liderança'],
+    ['/lideranca', victor, 'equipe de', 'Liderança'],
     ['/musica/repertorio/noite-de-louvor', victor, 'repertório', 'Noite de Louvor'],
     ['/conta', joao, 'minha', 'Conta'],
     ['/entrar', null, 'entrar na', 'Agenda'],

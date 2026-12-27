@@ -17,6 +17,11 @@ export const TIPOS = {
     cores: 'bg-tag-intercessao-fundo text-tag-intercessao-texto',
     ponto: 'bg-tag-intercessao-texto',
   },
+  evento: {
+    rotulo: 'Evento',
+    cores: 'bg-tag-evento-fundo text-tag-evento-texto',
+    ponto: 'bg-tag-evento-texto',
+  },
   missao: {
     rotulo: 'Missão',
     cores: 'bg-tag-missao-fundo text-tag-missao-texto',

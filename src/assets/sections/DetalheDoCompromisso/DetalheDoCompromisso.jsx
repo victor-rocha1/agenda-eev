@@ -23,7 +23,7 @@ export default function DetalheDoCompromisso({ compromisso, aoFechar }) {
       <InfoList>
         <InfoItem icone="calendario">{formatarData(data)}</InfoItem>
         <InfoItem icone="relogio">{formatarPeriodo(hora_inicio, hora_fim)}</InfoItem>
-        <InfoItem icone="local">{local}</InfoItem>
+        <InfoItem icone="local">{local ?? 'Local a confirmar'}</InfoItem>
       </InfoList>
       {cancelado && (
         <TextBlock titulo="Motivo do cancelamento" texto={compromisso.motivo_cancelamento} />

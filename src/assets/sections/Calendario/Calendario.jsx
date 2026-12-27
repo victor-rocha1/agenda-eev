@@ -8,7 +8,7 @@ import { diasDoCalendario, futuros, mudarMes, ordenar, proximo } from '../../../
 import { diaDaSemana, diaEMes, hojeEmBrasilia, nomeDoDia, nomeDoMes } from '../../../utils/datas';
 import { enderecoDe, enderecoDeNovoNoDia } from '../../../utils/enderecos';
 
-const LEGENDA = ['missa', 'noite_louvor', 'intercessao', 'reuniao', 'missao'];
+const LEGENDA = ['missa', 'noite_louvor', 'intercessao', 'evento', 'reuniao', 'missao'];
 const DESLIZE = { anterior: 'animate-da-esquerda', seguinte: 'animate-da-direita' };
 
 export default function Calendario({ compromissos, agora, podeCadastrar }) {

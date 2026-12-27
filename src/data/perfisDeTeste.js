@@ -13,6 +13,13 @@ const PESSOAS = {
   Liderança: { nome: 'Victor', email: 'victor@exemplo.com', papel: 'eevadm' },
 };
 
+export const MUSICOS_DE_EXEMPLO = [
+  { id: 'ana', nome: 'Ana' },
+  { id: 'lucas', nome: 'Lucas' },
+  { id: 'pedro', nome: 'Pedro' },
+  { id: 'victor', nome: 'Victor' },
+];
+
 export const PERFIS = Object.keys(PESSOAS);
 
 export function lerPerfil() {

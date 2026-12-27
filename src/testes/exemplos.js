@@ -1,6 +1,8 @@
+import { mudarBanco } from '../data/bancoLocal';
+import { MUSICOS_DE_EXEMPLO } from '../data/perfisDeTeste';
 import { diaEMes, hojeEmBrasilia, somarDias } from '../utils/datas';
 
-/** Compromissos das telas do Figma, contados a partir de hoje. Saem quando o Supabase entrar. */
+/** Só para os testes: os compromissos das telas do Figma, contados a partir de hoje. */
 export function compromissosDeExemplo() {
   const hoje = hojeEmBrasilia();
   const noDia = (emDias) => somarDias(hoje, emDias);
@@ -99,13 +101,6 @@ export function compromissosDeExemplo() {
   ];
 }
 
-export const MUSICOS_DE_EXEMPLO = [
-  { id: 'ana', nome: 'Ana' },
-  { id: 'lucas', nome: 'Lucas' },
-  { id: 'pedro', nome: 'Pedro' },
-  { id: 'victor', nome: 'Victor' },
-];
-
 /** Escala e repertório da tela 09 do Figma. */
 export function musicaDeExemplo() {
   const bloco = (nome, musicas = []) => ({
@@ -161,4 +156,12 @@ export function musicaDeExemplo() {
       ],
     },
   };
+}
+
+/** Põe os exemplos no lugar do calendário de verdade. */
+export function usarExemplos() {
+  mudarBanco((banco) => {
+    banco.compromissos = compromissosDeExemplo();
+    banco.musica = musicaDeExemplo();
+  });
 }

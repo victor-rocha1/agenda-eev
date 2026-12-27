@@ -62,7 +62,7 @@ export default function Musica() {
 const TIPOS_DO_FILTRO = [
   { valor: 'todos', rotulo: 'Todos' },
   // A Intercessão não envolve a equipe de música.
-  ...OPCOES_DE_TIPO.filter(({ valor }) => valor !== 'intercessao'),
+  ...OPCOES_DE_TIPO.filter(({ valor }) => valor !== 'intercessao' && valor !== 'evento'),
 ];
 const PERIODOS = [
   { valor: 'proximos', rotulo: 'Próximos' },

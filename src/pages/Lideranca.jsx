@@ -27,7 +27,7 @@ export default function Lideranca() {
   return (
     <>
       <Topo>
-        <Title leve="área da" forte="Liderança">
+        <Title leve="equipe de" forte="Liderança">
           Cadastre e organize todos os compromissos.
         </Title>
       </Topo>

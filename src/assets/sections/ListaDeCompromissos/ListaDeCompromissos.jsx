@@ -70,7 +70,7 @@ export function CartaoCompromisso({ compromisso, para, comStatus = false }) {
             </span>
             <span className={LINHA}>
               <Icon nome="local" className={ICONE_DA_LINHA} />
-              <span className="min-w-0 break-words">{local}</span>
+              <span className="min-w-0 break-words">{local ?? 'Local a confirmar'}</span>
             </span>
           </span>
         </span>

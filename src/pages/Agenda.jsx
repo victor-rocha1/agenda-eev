@@ -14,7 +14,8 @@ import ResumoParaWhatsApp from '../assets/sections/ResumoParaWhatsApp/ResumoPara
 import Topo from '../assets/sections/Topo/Topo';
 import NaoEncontrado from './NaoEncontrado';
 import useAgenda from './useAgenda';
-import { diaDaSemana, diaEMes, formatarHora, nomeDoDia } from '../utils/datas';
+import { horarioELocal } from '../utils/compromissos';
+import { diaDaSemana, diaEMes, nomeDoDia } from '../utils/datas';
 import { enderecoDe } from '../utils/enderecos';
 
 export default function Agenda() {
@@ -120,16 +121,17 @@ function Lista({ compromissos }) {
 /** Frase do topo. Ocupa a linha mesmo vazia, para a tela não pular quando a agenda chega. */
 function ProximoCompromisso({ compromisso }) {
   if (!compromisso) return <>&nbsp;</>;
-  const { data, hora_inicio, local } = compromisso;
+  const { data, hora_inicio } = compromisso;
   const dia = diaEMes(data);
-  const hora = formatarHora(hora_inicio);
+  const quando = horarioELocal({ ...compromisso, hora_fim: null });
   return (
     <>
       <span className="lg:hidden">
-        Próximo: {diaDaSemana(data).toLowerCase()}, {dia}, {hora}, {local}
+        Próximo: {diaDaSemana(data).toLowerCase()}, {dia}, {quando}
       </span>
       <span className="hidden lg:inline">
-        Próximo compromisso: {nomeDoDia(data).toLowerCase()}, {dia}, às {hora}, {local}
+        Próximo compromisso: {nomeDoDia(data).toLowerCase()}, {dia}, {hora_inicio && 'às '}
+        {quando}
       </span>
     </>
   );

@@ -42,7 +42,15 @@ beforeAll(async () => {
       pessoas[pessoa],
     ]);
   }
-  for (const tipo of ['missa', 'noite_louvor', 'missao', 'intercessao', 'ensaio', 'reuniao']) {
+  for (const tipo of [
+    'missa',
+    'noite_louvor',
+    'missao',
+    'intercessao',
+    'evento',
+    'ensaio',
+    'reuniao',
+  ]) {
     const { rows } = await banco.query(
       `insert into compromissos (titulo, tipo, participantes, data, hora_inicio, local)
        values ($1, $1::text::tipo_de_compromisso, $2, '2026-12-27', '19:00', 'Matriz')
@@ -190,11 +198,14 @@ describe('salvar_musica', () => {
     });
   });
 
-  it.each(['ensaio', 'reuniao', 'intercessao'])('recusa %s, até do admin', async (tipo) => {
-    await como(banco, pessoas.victor, async (consultar) => {
-      await expect(salvar(consultar, 0, DADOS, tipo)).rejects.toThrow(/não tem escala/);
-    });
-  });
+  it.each(['ensaio', 'reuniao', 'intercessao', 'evento'])(
+    'recusa %s, até do admin',
+    async (tipo) => {
+      await como(banco, pessoas.victor, async (consultar) => {
+        await expect(salvar(consultar, 0, DADOS, tipo)).rejects.toThrow(/não tem escala/);
+      });
+    },
+  );
 
   it('recusa compromisso que não existe', async () => {
     await como(banco, pessoas.ana, async (consultar) => {

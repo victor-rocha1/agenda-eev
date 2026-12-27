@@ -26,9 +26,9 @@ export function rascunhoDe(compromisso) {
     participantes,
     data,
     // O banco guarda os segundos, e o campo de hora só usa horas e minutos.
-    hora_inicio: hora_inicio.slice(0, 5),
+    hora_inicio: hora_inicio?.slice(0, 5) ?? '',
     hora_fim: hora_fim?.slice(0, 5) ?? '',
-    local,
+    local: local ?? '',
     descricao: descricao ?? '',
     exige_preparo: compromisso.exige_preparo,
   };
@@ -51,8 +51,9 @@ export function validar(rascunho) {
     erros.participantes = 'Escolha quem participa.';
   }
   if (!rascunho.data) erros.data = 'Preencha a data.';
-  if (!rascunho.hora_inicio) erros.hora_inicio = 'Preencha o início.';
-  if (!rascunho.local.trim()) erros.local = 'Preencha o local.';
+  if (rascunho.hora_fim && !rascunho.hora_inicio) {
+    erros.hora_inicio = 'Preencha o início ou tire o fim.';
+  }
   return erros;
 }
 
@@ -74,8 +75,9 @@ export function paraSalvar(rascunho) {
   return {
     ...rascunho,
     titulo: rascunho.titulo.trim(),
-    local: rascunho.local.trim(),
+    local: rascunho.local.trim() || null,
     descricao: rascunho.descricao.trim() || null,
+    hora_inicio: rascunho.hora_inicio || null,
     hora_fim: rascunho.hora_fim || null,
   };
 }

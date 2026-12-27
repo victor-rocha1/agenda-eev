@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lerBanco, recomecarBanco } from '../data/bancoLocal';
 import * as fonte from '../data/compromissos';
 import { abrir, ana, endereco, joao, victor } from './abrir';
+import { usarExemplos } from './exemplos';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
+  usarExemplos();
 });
 afterEach(() => {
   recomecarBanco();
@@ -78,9 +80,9 @@ describe('cadastro', () => {
     expect(tela.queryByRole('group', { name: 'Quem participa' })).toBeNull();
     await usuario.click(tela.getByRole('button', { name: 'Reunião' }));
     await usuario.type(tela.getByLabelText('Data'), '2025-12-20');
-    await usuario.type(tela.getByLabelText('Início'), '22:00');
+    await usuario.type(tela.getByLabelText('Início (opcional)'), '22:00');
     await usuario.type(tela.getByLabelText('Fim (opcional)'), '01:00');
-    await usuario.type(tela.getByLabelText('Local'), 'Sala');
+    await usuario.type(tela.getByLabelText('Local (opcional)'), 'Sala');
     expect(tela.getByText('Esta data já passou.')).toBeTruthy();
     expect(tela.getByText('Termina no dia seguinte.')).toBeTruthy();
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
@@ -102,6 +104,20 @@ describe('cadastro', () => {
     expect(screen.getByText('Compromisso salvo.')).toBeTruthy();
   });
 
+  it('cadastra um evento só com a data, e a agenda mostra o que falta confirmar', async () => {
+    const { usuario } = abrir('/lideranca', victor);
+    await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
+    const tela = within(await janela('Novo compromisso'));
+    await usuario.type(tela.getByLabelText('Título'), 'Retiro');
+    await usuario.click(tela.getByRole('button', { name: 'Evento' }));
+    await usuario.type(tela.getByLabelText('Data'), '2026-02-20');
+    await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
+    expect(noBanco('Retiro')).toMatchObject({ tipo: 'evento', hora_inicio: null, local: null });
+    const linha = await screen.findByRole('row', { name: /Retiro/ });
+    expect(within(linha).getAllByText('A confirmar')).toHaveLength(2);
+  });
+
   it('mantém o que foi digitado quando o banco não responde', async () => {
     vi.spyOn(fonte, 'alterarCompromisso').mockRejectedValue(new Error('sem internet'));
     const { usuario } = abrir('/lideranca/compromisso/missa', victor);
@@ -117,7 +133,7 @@ describe('edição', () => {
     const { usuario } = abrir('/lideranca/compromisso/noite-de-louvor', victor);
     const tela = within(await janela('Editar compromisso'));
     expect(tela.getByLabelText('Data')).toHaveProperty('value', '2026-01-03');
-    expect(tela.getByLabelText('Início')).toHaveProperty('value', '19:30');
+    expect(tela.getByLabelText('Início (opcional)')).toHaveProperty('value', '19:30');
     await usuario.clear(tela.getByLabelText('Título'));
     await usuario.type(tela.getByLabelText('Título'), 'Noite de Adoração');
     await usuario.click(tela.getByRole('button', { name: 'Ensaio' }));
@@ -225,8 +241,8 @@ describe('dia do calendário', () => {
     const tela = within(await janela('Novo compromisso'));
     expect(tela.getByLabelText('Data')).toHaveProperty('value', '2025-12-30');
     await usuario.type(tela.getByLabelText('Título'), 'Missa Extra');
-    await usuario.type(tela.getByLabelText('Início'), '10:00');
-    await usuario.type(tela.getByLabelText('Local'), 'Matriz');
+    await usuario.type(tela.getByLabelText('Início (opcional)'), '10:00');
+    await usuario.type(tela.getByLabelText('Local (opcional)'), 'Matriz');
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
     await waitFor(() => expect(endereco()).toBe('/'));
     expect(await screen.findByRole('button', { name: /30\/12. Missa Extra/ })).toBeTruthy();

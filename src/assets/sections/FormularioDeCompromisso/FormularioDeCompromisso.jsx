@@ -126,7 +126,7 @@ function Campos({ controlador, rotuloDeSalvar }) {
       />
       <div className="grid grid-cols-2 gap-3">
         <Field
-          rotulo="Início"
+          rotulo="Início (opcional)"
           type="time"
           icone="relogio"
           value={rascunho.hora_inicio}
@@ -143,10 +143,9 @@ function Campos({ controlador, rotuloDeSalvar }) {
         />
       </div>
       <Field
-        rotulo="Local"
+        rotulo="Local (opcional)"
         placeholder="Onde vai acontecer"
         value={rascunho.local}
-        erro={erros.local}
         onChange={(evento) => mudar({ local: evento.target.value })}
       />
       <LongField

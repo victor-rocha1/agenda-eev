@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lerBanco, mudarBanco, recomecarBanco } from '../data/bancoLocal';
 import * as fonte from '../data/musica';
 import { abrir, ana, endereco, joao, victor } from './abrir';
+import { usarExemplos } from './exemplos';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
+  usarExemplos();
   window.scrollTo = () => undefined;
 });
 afterEach(() => {

@@ -113,8 +113,9 @@ export function formatarHora(hora) {
   return `${hora.slice(0, 2)}h${hora.slice(3, 5)}`;
 }
 
-/** "19h00 às 21h00" ou, sem horário de fim, "19h00". */
+/** "19h00 às 21h00", "19h00" sem horário de fim ou "Horário a confirmar" sem nenhum. */
 export function formatarPeriodo(inicio, fim) {
+  if (inicio === null) return 'Horário a confirmar';
   return fim === null ? formatarHora(inicio) : `${formatarHora(inicio)} às ${formatarHora(fim)}`;
 }
 

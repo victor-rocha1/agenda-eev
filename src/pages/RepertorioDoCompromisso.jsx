@@ -15,7 +15,8 @@ import useRepertorio from '../assets/sections/Repertorio/useRepertorio';
 import Topo from '../assets/sections/Topo/Topo';
 import { lerMusica } from '../data/musica';
 import NaoEncontrado from './NaoEncontrado';
-import { formatarData, formatarPeriodo } from '../utils/datas';
+import { horarioELocal } from '../utils/compromissos';
+import { formatarData } from '../utils/datas';
 import { ENDERECOS } from '../utils/enderecos';
 import { useLeitura } from '../utils/hooks';
 
@@ -53,7 +54,7 @@ export default function RepertorioDoCompromisso() {
 
 function Conteudo({ dados }) {
   const { compromisso, musicos } = dados;
-  const { titulo, tipo, data, hora_inicio, hora_fim, local, exige_preparo } = compromisso;
+  const { titulo, tipo, data, exige_preparo } = compromisso;
   const cancelado = compromisso.status === 'cancelado';
   const controlador = useRepertorio(dados);
   const { rascunho } = controlador;
@@ -63,7 +64,7 @@ function Conteudo({ dados }) {
     <>
       <Topo>
         <Title leve="repertório" forte={titulo} tamanho="menor" riscado={cancelado}>
-          {formatarData(data)}, {formatarPeriodo(hora_inicio, hora_fim)}, {local}
+          {formatarData(data)}, {horarioELocal(compromisso)}
         </Title>
       </Topo>
 

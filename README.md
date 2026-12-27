@@ -17,7 +17,7 @@ O site abre em http://localhost:5173.
 
 ### Antes do login e do Supabase
 
-Por enquanto o site usa os dados de exemplo de `src/data/exemplos.js`, contados a partir de hoje. O que você cadastra fica guardado só no seu navegador, e "Recomeçar os exemplos", no rodapé, volta ao começo.
+Por enquanto o site usa o calendário de 2027, que está em `src/data/calendario2027.js`. O que você cadastra fica guardado só no seu navegador, e "Recomeçar os dados", no rodapé, volta ao começo.
 
 No mesmo rodapé, "Ver como" troca de pessoa sem senha: Visitante, Membro, Músico ou Liderança. O site abre como Liderança, com tudo liberado. Cada aba guarda a sua pessoa, então duas abas servem para testar duas pessoas ao mesmo tempo. "Entrar com Google" ainda não fala com o Google: entra como Membro. O rodapé não existe na versão publicada.
 
