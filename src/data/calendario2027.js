@@ -1,5 +1,6 @@
 import { mudarMes } from '../utils/compromissos';
-import { posicaoNaSemana, somarDias } from '../utils/datas';
+import { naSemanaDoMes } from '../utils/datas';
+import { intercessaoAntesDe } from '../utils/repeticao';
 
 /*
  * Calendário de 2027 que o Victor mandou em 27/12/2026. Horário ou local vazio aparece como
@@ -81,20 +82,13 @@ export function calendarioDe2027() {
     }),
   );
   const louvores = marcados.filter(({ tipo }) => tipo === 'noite_louvor');
-  return [...marcados, ...louvores.map(intercessaoAntesDe), ...todoMes()].map(
-    (compromisso, posicao) => ({ id: `calendario-2027-${posicao + 1}`, ...compromisso }),
+  const intercessoes = louvores.map(({ data }) =>
+    criar({ ...intercessaoAntesDe(data), quem_ve: null }),
   );
-}
-
-/** Toda Noite de Louvor tem uma Intercessão na sexta-feira anterior. */
-function intercessaoAntesDe({ data }) {
-  return criar({
-    data: somarDias(data, -1),
-    tipo: 'intercessao',
-    titulo: 'Intercessão',
-    hora_inicio: '19:30',
-    hora_fim: '22:00',
-  });
+  return [...marcados, ...intercessoes, ...todoMes()].map((compromisso, posicao) => ({
+    id: `calendario-2027-${posicao + 1}`,
+    ...compromisso,
+  }));
 }
 
 /** Missas da escala, que só a equipe de música vê, no 2º e no 4º domingo, e a reunião do 2º domingo. */
@@ -123,9 +117,7 @@ function todoMes() {
 }
 
 function domingoDoMes(mes, qual) {
-  const primeiroDia = `${mes}-01`;
-  const primeiroDomingo = somarDias(primeiroDia, (7 - posicaoNaSemana(primeiroDia)) % 7);
-  return somarDias(primeiroDomingo, 7 * (qual - 1));
+  return naSemanaDoMes(mes, 0, qual);
 }
 
 function criar({ quem_ve, hora_inicio, hora_fim, local, descricao, ...dados }) {

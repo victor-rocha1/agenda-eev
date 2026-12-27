@@ -3,7 +3,7 @@ import { lerBanco, mudarBanco, recomecarBanco } from '../data/bancoLocal';
 import * as cadastros from '../data/cadastros';
 import {
   alterarCompromisso,
-  criarCompromisso,
+  criarCompromissos,
   lerAgendaPublica,
   lerCompromissos,
 } from '../data/compromissos';
@@ -39,7 +39,7 @@ describe('tags', () => {
   });
 
   it('a que está em uso é arquivada, e a outra é apagada', async () => {
-    await criarCompromisso(compromisso());
+    await criarCompromissos([compromisso()]);
     expect(await cadastros.excluirTag('missao')).toBe('arquivada');
     expect(daTag('missao').arquivada).toBe(true);
     expect(await cadastros.excluirTag('evento')).toBe('excluida');
@@ -48,14 +48,14 @@ describe('tags', () => {
   });
 
   it('passar a escolher em cada compromisso mantém os antigos como estavam', async () => {
-    await criarCompromisso(compromisso());
+    await criarCompromissos([compromisso()]);
     await cadastros.salvarTag({ ...daTag('missao'), quem_ve: null });
     expect(lerBanco().compromissos[0].quem_ve).toBe('todos');
     expect(await publicos()).toEqual(['Teste']);
   });
 
   it('a tag decide quem vê, e limpa o que vier no compromisso', async () => {
-    await criarCompromisso(compromisso({ tipo: 'ensaio', quem_ve: 'todos' }));
+    await criarCompromissos([compromisso({ tipo: 'ensaio', quem_ve: 'todos' })]);
     expect(lerBanco().compromissos[0].quem_ve).toBeNull();
     await alterarCompromisso(lerBanco().compromissos[0].id, compromisso({ quem_ve: 'musica' }));
     expect(lerBanco().compromissos[0]).toMatchObject({ tipo: 'missao', quem_ve: null });
@@ -65,7 +65,7 @@ describe('tags', () => {
 describe('endereços', () => {
   it('o compromisso traz o endereço do lugar, e acompanha a mudança de nome', async () => {
     await cadastros.salvarEndereco({ nome: 'Matriz', endereco: 'Rua A, 10' });
-    await criarCompromisso(compromisso({ local: 'Matriz' }));
+    await criarCompromissos([compromisso({ local: 'Matriz' })]);
     expect(await lerAgendaPublica()).toMatchObject([{ local: 'Matriz', endereco: 'Rua A, 10' }]);
 
     const matriz = lerBanco().enderecos.find(({ nome }) => nome === 'Matriz');

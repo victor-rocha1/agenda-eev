@@ -32,9 +32,9 @@ export function rascunhoDe(compromisso) {
   };
 }
 
-/** Mesmos dados e data vazia. A cópia nasce ativa, sem escala e sem repertório. */
+/** Mesmos dados e data vazia. A cópia é uma só, nasce ativa, sem escala e sem repertório. */
 export function copiaDe(compromisso) {
-  return { ...rascunhoDe(compromisso), data: '' };
+  return { ...rascunhoDe(compromisso), data: '', com_intercessao: false };
 }
 
 /** O que tem escala começa só para a equipe de música, e a pessoa abre para todos se quiser. */

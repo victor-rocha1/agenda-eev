@@ -58,7 +58,8 @@ Responda e escreva em português do Brasil, em frases simples.
 - Mudança no banco é sempre uma migração nova em `supabase/migrations`. Ela diz com `comment on` para que serve cada tabela, coluna e função nova. Depois dela, rode `npm run banco`, que refaz `docs/banco.md`.
 - O Supabase libera tudo que nasce em `public`. Toda tabela, visão ou função nova começa com `revoke all ... from public, anon, authenticated`, e só o necessário volta com `grant`.
 - Regra de acesso no banco chama `public.pode('codigo')`, e não compara papel. Permissão nova entra em `funcionalidades` e em `src/data/acessosIniciais.js`, e ganha teste em `supabase/testes` para visitante, Membro, Músico e Liderança.
-- O tipo do compromisso é uma tag da tabela `tags`, uma por compromisso. A tag diz a cor, quem vê, se tem escala e repertório e o modelo sugerido. Nenhuma tela ou regra compara o código de uma tag. Se a tag mudar, a escala e o repertório ficam guardados e escondidos.
+- O tipo do compromisso é uma tag da tabela `tags`, uma por compromisso. A tag diz a cor, quem vê, se tem escala e repertório e o modelo sugerido. Nenhuma tela ou regra compara o código de uma tag, menos a que cria a Intercessão junto da Noite de Louvor. Se a tag mudar, a escala e o repertório ficam guardados e escondidos.
+- Repetir todo mês (`src/utils/repeticao.js`) só existe no cadastro novo e cria compromissos comuns, no máximo 24 de uma vez. Não há série: cada um se edita e se cancela sozinho.
 - Tag em uso não é apagada, é arquivada. O endereço salvo se liga ao compromisso pelo nome do lugar, e apagar um endereço não muda o compromisso.
 - Os títulos da agenda e do resumo para WhatsApp ficam na tabela `textos`. `src/data/cadastrosIniciais.js` é o que o banco traz no começo.
 - Horário e local podem ficar vazios: a tela mostra "a confirmar". Nunca inventar o que falta.

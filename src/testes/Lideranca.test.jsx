@@ -139,6 +139,45 @@ describe('cadastro', () => {
     expect(within(linha).getAllByText('A confirmar')).toHaveLength(2);
   });
 
+  it('repete todo mês e cria a Intercessão junto da Noite de Louvor', async () => {
+    const { usuario } = abrir('/lideranca', victor);
+    await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
+    const tela = within(await janela('Novo compromisso'));
+    expect(tela.queryByRole('switch', { name: /^Criar a Intercessão junto/ })).toBeNull();
+    await usuario.type(tela.getByLabelText('Título'), 'Louvor de 2027');
+    await usuario.click(tela.getByRole('button', { name: 'Noite de Louvor' }));
+    expect(tela.getByRole('switch', { name: /^Criar a Intercessão junto/ })).toHaveProperty(
+      'checked',
+      true,
+    );
+    await usuario.type(tela.getByLabelText('Data'), '2027-10-23');
+    expect(tela.queryByLabelText('Até')).toBeNull();
+    await usuario.selectOptions(tela.getByLabelText('Repetir'), 'Todo mês, no 4º sábado');
+    expect(tela.getByLabelText('Até')).toHaveProperty('value', '2027-12-31');
+    expect(tela.getByText('Vai criar 3 compromissos: 23/10, 27/11 e 25/12.')).toBeTruthy();
+    const antes = lerBanco().compromissos.length;
+    await usuario.click(tela.getByRole('button', { name: 'Salvar compromissos' }));
+
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
+    expect(screen.getByText('6 compromissos salvos.')).toBeTruthy();
+    const novos = lerBanco().compromissos.slice(antes);
+    expect(novos.map(({ data }) => data)).toEqual([
+      '2027-10-22',
+      '2027-10-23',
+      '2027-11-26',
+      '2027-11-27',
+      '2027-12-24',
+      '2027-12-25',
+    ]);
+    expect(new Set(novos.map(({ id }) => id)).size).toBe(6);
+  });
+
+  it('a repetição não aparece na edição', async () => {
+    abrir('/lideranca/compromisso/missa', victor);
+    await screen.findByLabelText('Título');
+    expect(screen.queryByLabelText('Repetir')).toBeNull();
+  });
+
   it('mantém o que foi digitado quando o banco não responde', async () => {
     vi.spyOn(fonte, 'alterarCompromisso').mockRejectedValue(new Error('sem internet'));
     const { usuario } = abrir('/lideranca/compromisso/missa', victor);

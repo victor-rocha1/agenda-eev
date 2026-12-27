@@ -94,8 +94,8 @@ it('salva sem espaços sobrando e com vazio no lugar do que não foi preenchido'
   });
 });
 
-it('a cópia tem os mesmos dados, sem data e sem o cancelamento', () => {
-  expect(copiaDe(vigilia)).toEqual({ ...rascunhoDe(vigilia), data: '' });
+it('a cópia tem os mesmos dados, sem data, sem o cancelamento e sem criar outra Intercessão', () => {
+  expect(copiaDe(vigilia)).toEqual({ ...rascunhoDe(vigilia), data: '', com_intercessao: false });
   expect(copiaDe(vigilia)).not.toHaveProperty('status');
 });
 

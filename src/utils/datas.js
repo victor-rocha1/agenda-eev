@@ -88,6 +88,15 @@ export function posicaoNaSemana(data) {
   return new Date(`${data}T00:00:00Z`).getUTCDay();
 }
 
+/** O dia da semana dentro do mês AAAA-MM. "qual" vai de 1 a 4 ou é "ultimo". */
+export function naSemanaDoMes(mes, posicao, qual) {
+  const comeco = `${mes}-01`;
+  const primeiro = somarDias(comeco, (posicao - posicaoNaSemana(comeco) + 7) % 7);
+  if (qual !== 'ultimo') return somarDias(primeiro, 7 * (qual - 1));
+  const quinto = somarDias(primeiro, 28);
+  return quinto.startsWith(mes) ? quinto : somarDias(primeiro, 21);
+}
+
 /** "2025-12-27" vira "Sáb". */
 export function diaDaSemana(data) {
   return nomeDoDia(data).slice(0, 3);

@@ -13,7 +13,7 @@ import {
   reativarCompromisso,
 } from '../../../data/compromissos';
 import { enderecoDeCopia } from '../../../utils/enderecos';
-import { rascunhoDe } from '../../../utils/formulario';
+import { paraSalvar, rascunhoDe } from '../../../utils/formulario';
 import { useAcao } from '../../../utils/hooks';
 
 export default function EdicaoDeCompromisso({ compromisso, opcoes, aoSalvar, aoFechar }) {
@@ -26,8 +26,8 @@ export default function EdicaoDeCompromisso({ compromisso, opcoes, aoSalvar, aoF
     inicial: rascunhoDe(compromisso),
     tagSalva: compromisso.tag,
     opcoes,
-    salvar: async (dados) => {
-      await alterarCompromisso(id, dados);
+    salvar: async (rascunho) => {
+      await alterarCompromisso(id, paraSalvar(rascunho));
       aoSalvar('Alterações salvas.');
     },
   });

@@ -54,14 +54,17 @@ export async function lerOpcoesDoCadastro() {
   return { tags, enderecos };
 }
 
-export async function criarCompromisso(dados) {
+/** Grava a lista inteira de uma vez, ou nada. */
+export async function criarCompromissos(lista) {
   mudarBanco((banco) =>
-    banco.compromissos.push({
-      id: crypto.randomUUID(),
-      status: 'ativo',
-      motivo_cancelamento: null,
-      ...conferirQuemVe(dados, banco),
-    }),
+    banco.compromissos.push(
+      ...lista.map((dados) => ({
+        id: crypto.randomUUID(),
+        status: 'ativo',
+        motivo_cancelamento: null,
+        ...conferirQuemVe(dados, banco),
+      })),
+    ),
   );
 }
 
