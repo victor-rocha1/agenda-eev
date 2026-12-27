@@ -189,6 +189,23 @@ describe('endereços', () => {
 });
 
 describe('modelos', () => {
+  it('não salva com uma parte digitada e não adicionada', async () => {
+    const { usuario } = abrir(MODELOS, victor);
+    await usuario.click(
+      (await screen.findAllByRole('button', { name: 'Editar Noite de Louvor' }))[0],
+    );
+    const tela = await janela('Editar modelo');
+    await usuario.type(tela.getByLabelText('Nova parte'), 'Envio');
+    await usuario.click(tela.getByRole('button', { name: 'Salvar modelo' }));
+    expect(tela.getByText('Toque em Adicionar ou apague a parte.')).toBeTruthy();
+    await usuario.click(tela.getByRole('button', { name: 'Adicionar' }));
+    await usuario.click(tela.getByRole('button', { name: 'Salvar modelo' }));
+    expect(await screen.findByText('Modelo salvo.')).toBeTruthy();
+    const { blocos, ...resto } = lerBanco().modelos[1];
+    expect(blocos.at(-1)).toBe('Envio');
+    expect(resto).not.toHaveProperty('parte');
+  });
+
   it('monta as partes na ordem, e o repertório novo já abre com elas', async () => {
     const { usuario } = abrir(MODELOS, victor);
     await usuario.click(

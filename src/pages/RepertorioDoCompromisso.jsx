@@ -60,7 +60,7 @@ function Conteudo({ dados }) {
   const podeMontar = usePode('montar_musica');
   const cancelado = compromisso.status === 'cancelado';
   const controlador = useRepertorio(dados);
-  const { rascunho } = controlador;
+  const { rascunho, area } = controlador;
   const voltar = useCloseModal(ENDERECOS.musica);
 
   return (
@@ -85,7 +85,10 @@ function Conteudo({ dados }) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div
+          ref={area}
+          className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_400px]"
+        >
           <div className="flex min-w-0 flex-col gap-6 lg:order-2 lg:gap-4">
             <Button icone="copiar" larguraTotal onClick={controlador.copiar}>
               <span>
@@ -94,6 +97,8 @@ function Conteudo({ dados }) {
             </Button>
             <Escala
               escala={rascunho.escala}
+              digitado={rascunho.nome_digitado}
+              erro={controlador.erros.escala}
               musicos={musicos}
               podeMudar={podeMontar}
               aoMudar={controlador.mudarEscala}

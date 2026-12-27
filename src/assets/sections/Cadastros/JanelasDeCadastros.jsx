@@ -18,6 +18,7 @@ import {
 import {
   adicionarParte,
   enderecoParaSalvar,
+  modeloParaEditar,
   modeloParaSalvar,
   moverParte,
   NOVA_TAG,
@@ -175,7 +176,7 @@ export function JanelaDoEndereco({ item, aoSalvar, aoFechar }) {
 
 export function JanelaDoModelo({ item, aoSalvar, aoFechar }) {
   const controlador = useCadastro({
-    inicial: item ?? NOVO_MODELO,
+    inicial: modeloParaEditar(item ?? NOVO_MODELO),
     validar: validarModelo,
     gravar: (modelo) => salvarModelo(modeloParaSalvar(modelo)),
     aoGravar: () => aoSalvar('Modelo salvo.'),
@@ -206,11 +207,7 @@ export function JanelaDoModelo({ item, aoSalvar, aoFechar }) {
     >
       <CampoDeNome controlador={controlador} rotulo="Nome" placeholder="Ex.: Vigília" />
       <Partes blocos={rascunho.blocos} aoMudar={(blocos) => mudar({ blocos })} />
-      <NovaParte
-        blocos={rascunho.blocos}
-        erro={erros.blocos}
-        aoMudar={(blocos) => mudar({ blocos })}
-      />
+      <NovaParte rascunho={rascunho} erro={erros.parte ?? erros.blocos} aoMudar={mudar} />
     </FormModal>
   );
 }
@@ -250,24 +247,22 @@ function Partes({ blocos, aoMudar }) {
   );
 }
 
-function NovaParte({ blocos, erro, aoMudar }) {
-  const [digitada, setDigitada] = useState('');
+function NovaParte({ rascunho: { blocos, parte }, erro, aoMudar }) {
   const [recusa, setRecusa] = useState();
   const adicionar = () => {
-    const resultado = adicionarParte(blocos, digitada);
+    const resultado = adicionarParte(blocos, parte);
     setRecusa(resultado.erro);
     if (resultado.erro) return;
-    aoMudar(resultado.blocos);
-    setDigitada('');
+    aoMudar({ blocos: resultado.blocos, parte: '' });
   };
   return (
     <AddField
       rotulo="Nova parte"
       placeholder="Ex.: Entrada"
-      value={digitada}
+      value={parte}
       erro={recusa ?? erro}
       onChange={(evento) => {
-        setDigitada(evento.target.value);
+        aoMudar({ parte: evento.target.value });
         setRecusa(undefined);
       }}
       aoAdicionar={adicionar}

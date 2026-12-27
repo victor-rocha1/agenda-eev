@@ -21,12 +21,19 @@ export function abrirRepertorio(tag, salva, modelos) {
   if (!salva) {
     const modelo = modelos.find(({ codigo }) => codigo === tag.modelo);
     const blocos = modelo ? trocarModelo([], modelo) : [];
-    return { modelo: modelo?.codigo ?? null, link_cifra: '', escala: [], blocos };
+    return {
+      modelo: modelo?.codigo ?? null,
+      link_cifra: '',
+      escala: [],
+      nome_digitado: '',
+      blocos,
+    };
   }
   return {
     modelo: salva.modelo,
     link_cifra: encurtarLink(salva.link_cifra ?? ''),
     escala: salva.escala,
+    nome_digitado: '',
     blocos: salva.blocos.map((bloco) => ({
       ...bloco,
       id: novoId(),
@@ -49,9 +56,10 @@ export function paraSalvar({ modelo, link_cifra, escala, blocos }) {
   };
 }
 
-/** Compara o conteúdo e também um link ainda errado, que "paraSalvar" descarta. */
+/** Compara o conteúdo e também o que "paraSalvar" descarta: link errado e nome não adicionado. */
 export function saoIguais(a, b) {
-  const chave = (r) => JSON.stringify([paraSalvar(r), lerLink(r.link_cifra).erro]);
+  const chave = (r) =>
+    JSON.stringify([paraSalvar(r), lerLink(r.link_cifra).erro, r.nome_digitado.trim()]);
   return chave(a) === chave(b);
 }
 

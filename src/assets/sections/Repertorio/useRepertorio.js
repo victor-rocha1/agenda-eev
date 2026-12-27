@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../../components/Message/Message';
 import { lerMusica, salvarMusica } from '../../../data/musica';
 import { useAcao, useMudancasNaoSalvas } from '../../../utils/hooks';
 import {
   abrirRepertorio,
+  adicionarNome,
   lerLink,
   paraSalvar,
   saoIguais,
@@ -12,7 +13,7 @@ import {
 } from '../../../utils/repertorio';
 
 /** Escala, link e repertório em edição, com o salvamento de tudo de uma vez. */
-export default function useRepertorio({ compromisso, salva, modelos }) {
+export default function useRepertorio({ compromisso, salva, modelos, musicos }) {
   const [versao, setVersao] = useState(salva?.versao ?? 0);
   const [salvo, setSalvo] = useState(() => abrirRepertorio(compromisso.tag, salva, modelos));
   const [rascunho, setRascunho] = useState(salvo);
@@ -26,6 +27,16 @@ export default function useRepertorio({ compromisso, salva, modelos }) {
   );
   const mudou = !saoIguais(rascunho, salvo);
   const mudancas = useMudancasNaoSalvas(mudou);
+
+  // O botão de salvar fica longe dos campos no celular. Leva a pessoa ao que falta corrigir, depois
+  // que a janela aberta fechar.
+  const area = useRef(null);
+  const levarAoErro = useRef(false);
+  useEffect(() => {
+    if (!levarAoErro.current || janela || conflito || mudancas.perguntando) return;
+    levarAoErro.current = false;
+    area.current?.querySelector('[aria-invalid="true"]')?.focus();
+  });
 
   /** Com o modelo apagado, o que já foi montado continua valendo. */
   const montado = Boolean(rascunho.modelo) || rascunho.blocos.length > 0;
@@ -41,13 +52,16 @@ export default function useRepertorio({ compromisso, salva, modelos }) {
   /** Devolve se salvou. "porCimaDe" é a versão que a pessoa aceitou substituir. */
   const salvar = async (porCimaDe = versao) => {
     const { erro } = lerLink(rascunho.link_cifra);
+    const esqueceuONome = adicionarNome(rascunho.escala, rascunho.nome_digitado, musicos).escala;
     const encontrados = {
       ...(!montado && { modelo: 'Escolha um modelo para salvar.' }),
       ...(erro && { link_cifra: erro }),
+      ...(esqueceuONome && { escala: 'Toque em Adicionar ou apague o nome.' }),
     };
     setErros(encontrados);
     if (Object.keys(encontrados).length > 0) {
       setConflito(null);
+      levarAoErro.current = true;
       return false;
     }
     let salvou = false;
@@ -82,6 +96,7 @@ export default function useRepertorio({ compromisso, salva, modelos }) {
   };
 
   return {
+    area,
     modelos,
     rascunho,
     montado,
@@ -93,7 +108,10 @@ export default function useRepertorio({ compromisso, salva, modelos }) {
     janela,
     abrirJanela: setJanela,
     fecharJanela: () => setJanela(null),
-    mudarEscala: (escala) => mudar({ escala }),
+    mudarEscala: (novo) => {
+      mudar(novo);
+      setErros((atuais) => ({ ...atuais, escala: undefined }));
+    },
     mudarBlocos: (blocos) => mudar({ blocos }),
     mudarCifra: (link_cifra) => {
       mudar({ link_cifra });

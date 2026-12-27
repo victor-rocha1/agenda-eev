@@ -5,23 +5,21 @@ import { SideCard } from '../../components/Page/Page';
 import Suggestions from '../../components/Suggestions/Suggestions';
 import { adicionarNome, sugerir } from '../../../utils/repertorio';
 
-export default function Escala({ escala, musicos, podeMudar, aoMudar }) {
+/** "digitado" é o nome que ainda não foi adicionado, e "aoMudar" recebe só o que mudou. */
+export default function Escala({ escala, digitado, erro, musicos, podeMudar, aoMudar }) {
   const titulo = useRef(null);
   const campo = useRef(null);
-  const [digitado, setDigitado] = useState('');
-  const [erro, setErro] = useState();
+  const [recusa, setRecusa] = useState();
 
   const adicionar = (nome) => {
     const resultado = adicionarNome(escala, nome, musicos);
     // O campo continua com o foco, para a pessoa já digitar o próximo.
     campo.current?.focus();
-    if (resultado.erro) return setErro(resultado.erro);
-    aoMudar(resultado.escala);
-    setDigitado('');
-    setErro(undefined);
+    setRecusa(resultado.erro);
+    if (!resultado.erro) aoMudar({ escala: resultado.escala, nome_digitado: '' });
   };
   const tirar = (alvo) => {
-    aoMudar(escala.filter((item) => item !== alvo));
+    aoMudar({ escala: escala.filter((item) => item !== alvo) });
     // O botão some junto com o nome, e o foco precisa de um lugar por perto.
     titulo.current?.focus();
   };
@@ -60,10 +58,10 @@ export default function Escala({ escala, musicos, podeMudar, aoMudar }) {
             rotulo="Novo nome"
             placeholder="Digite um nome"
             value={digitado}
-            erro={erro}
+            erro={recusa ?? erro}
             onChange={(evento) => {
-              setDigitado(evento.target.value);
-              setErro(undefined);
+              aoMudar({ nome_digitado: evento.target.value });
+              setRecusa(undefined);
             }}
             aoAdicionar={() => adicionar(digitado)}
           />

@@ -18,6 +18,8 @@ export function comTransicaoDeTema(trocar) {
   const { classList } = document.documentElement;
   classList.add('trocando-tema');
   const transicao = document.startViewTransition(trocar);
+  // Quem troca de novo rápido interrompe a mistura, e o tema muda do mesmo jeito.
+  transicao.ready.catch(() => undefined);
   transicao.finished.finally(() => classList.remove('trocando-tema'));
 }
 

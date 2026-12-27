@@ -188,6 +188,32 @@ describe('escala', () => {
   });
 });
 
+describe('nome digitado e não adicionado', () => {
+  it('não salva sem avisar, e leva a pessoa ao campo', async () => {
+    const { usuario } = abrir('/musica/repertorio/missa-da-juventude', ana);
+    const campo = await screen.findByLabelText('Novo nome');
+    await usuario.type(campo, 'Carla');
+    await usuario.click(botao('Salvar alterações'));
+    expect(screen.getByText('Toque em Adicionar ou apague o nome.')).toBeTruthy();
+    expect(document.activeElement).toBe(campo);
+    expect(salva('missa-da-juventude')).toBeUndefined();
+
+    await usuario.click(botao('Adicionar'));
+    expect(screen.queryByText('Toque em Adicionar ou apague o nome.')).toBeNull();
+    await usuario.click(botao('Salvar alterações'));
+    expect(await screen.findByText('Escala e repertório salvos.')).toBeTruthy();
+    expect(salva('missa-da-juventude').escala).toEqual([{ usuario_id: null, nome: 'Carla' }]);
+  });
+
+  it('com o link da cifra errado, também leva ao campo', async () => {
+    const { usuario } = abrir('/musica/repertorio/missa-da-juventude', ana);
+    const campo = await screen.findByLabelText('Link da lista (opcional)');
+    await usuario.type(campo, 'errado');
+    await usuario.click(botao('Salvar alterações'));
+    expect(document.activeElement).toBe(campo);
+  });
+});
+
 describe('repertório', () => {
   it('adiciona, corrige os erros, edita e remove músicas', async () => {
     const { usuario } = await abrirMissa();

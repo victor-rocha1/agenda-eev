@@ -54,15 +54,20 @@ export function linkDoMapa(local, endereco) {
 
 export const NOVO_MODELO = { nome: '', blocos: [] };
 
+/** "parte" é o que a pessoa digitou e ainda não adicionou. */
+export const modeloParaEditar = (modelo) => ({ ...modelo, parte: '' });
+
 export function validarModelo(modelo) {
-  return {
-    ...semNome(modelo),
-    ...(modelo.blocos.length === 0 && { blocos: 'Adicione pelo menos uma parte.' }),
+  const vazio = modelo.blocos.length === 0 && { blocos: 'Adicione pelo menos uma parte.' };
+  // A repetida não faz falta, então não segura o salvamento.
+  const esquecida = adicionarParte(modelo.blocos, modelo.parte).blocos && {
+    parte: 'Toque em Adicionar ou apague a parte.',
   };
+  return { ...semNome(modelo), ...(esquecida || vazio) };
 }
 
-export function modeloParaSalvar(modelo) {
-  return { ...modelo, nome: modelo.nome.trim() };
+export function modeloParaSalvar({ codigo, nome, blocos }) {
+  return { codigo, nome: nome.trim(), blocos };
 }
 
 export function adicionarParte(blocos, digitado) {
