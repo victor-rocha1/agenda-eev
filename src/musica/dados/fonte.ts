@@ -2,7 +2,7 @@ import { lerBanco, mudarBanco } from '../../banco/local';
 import { MUSICOS_DE_EXEMPLO } from '../../banco/exemplos';
 import type { Compromisso } from '../../compromissos/compromisso';
 import { ehDaMusica, temRepertorio } from '../../compromissos/visibilidade';
-import { lerPerfil, PERFIS } from '../../sessao/perfis-de-teste';
+import { lerPessoa } from '../../sessao/perfis-de-teste';
 import type { DadosDaMusica, MusicaSalva } from '../repertorio';
 
 /** Os compromissos que envolvem a equipe de música. */
@@ -57,7 +57,7 @@ export async function salvarMusica(
     musica[id] = {
       ...dados,
       versao: nova,
-      salvo_por: PERFIS[lerPerfil()]?.nome ?? null,
+      salvo_por: lerPessoa()?.nome ?? null,
       salvo_em: new Date().toISOString(),
     };
     return { salvo: true, versao: nova };

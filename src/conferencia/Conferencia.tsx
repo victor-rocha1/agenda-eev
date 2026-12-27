@@ -46,8 +46,6 @@ const menu = [
   { rotulo: 'Admin', href: '#admin' },
 ];
 
-const semAcao = () => undefined;
-
 export default function Conferencia() {
   const [visualizacao, setVisualizacao] = useState<'lista' | 'calendario'>('lista');
   const [periodo, setPeriodo] = useState<'7' | '30' | 'tudo'>('7');
@@ -176,7 +174,11 @@ export default function Conferencia() {
         </Secao>
       </main>
 
-      <Topo cabecalho={<Cabecalho conta={{ nome: 'Victor', menu, aoSair: semAcao }} />}>
+      <Topo
+        cabecalho={
+          <Cabecalho conta={{ nome: 'Victor', href: '#conta', menu, hrefDeSair: '#sair' }} />
+        }
+      >
         <TituloDaTela>Administração</TituloDaTela>
         <ApoioDoTopo>Cadastre e organize todos os compromissos.</ApoioDoTopo>
       </Topo>

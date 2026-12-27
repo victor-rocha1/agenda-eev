@@ -3,9 +3,13 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ENDERECOS } from './enderecos';
 import { PaginaDaAdministracao } from './paginas/PaginaDaAdministracao';
 import { PaginaDaAgenda } from './paginas/PaginaDaAgenda';
+import { PaginaDaConta } from './paginas/PaginaDaConta';
 import { PaginaDaMusica } from './paginas/PaginaDaMusica';
+import { PaginaDeEntrada } from './paginas/PaginaDeEntrada';
+import { PaginaDePrivacidade } from './paginas/PaginaDePrivacidade';
 import { PaginaDoRepertorio } from './paginas/PaginaDoRepertorio';
 import { AreaRestrita } from './sessao/AreaRestrita';
+import { Saida } from './sessao/Saida';
 
 // Só existe no ambiente local e não entra na versão publicada.
 const Conferencia = import.meta.env.DEV ? lazy(() => import('./conferencia/Conferencia')) : null;
@@ -21,6 +25,12 @@ export function App() {
           <Route element={<AreaRestrita area="admin" />}>
             <Route path={ENDERECOS.novoNaAgenda} element={null} />
           </Route>
+        </Route>
+        <Route path={ENDERECOS.entrar} element={<PaginaDeEntrada />} />
+        <Route path={ENDERECOS.sair} element={<Saida />} />
+        <Route path={ENDERECOS.privacidade} element={<PaginaDePrivacidade />} />
+        <Route element={<AreaRestrita area="conta" />}>
+          <Route path={ENDERECOS.conta} element={<PaginaDaConta />} />
         </Route>
         <Route element={<AreaRestrita area="musica" />}>
           <Route element={<PaginaDaMusica />}>

@@ -113,6 +113,7 @@ describe('toda tabela', () => {
     expect(rows).toEqual([
       { proname: 'eh_admin', papel: 'authenticated' },
       { proname: 'eh_musico', papel: 'authenticated' },
+      { proname: 'excluir_minha_conta', papel: 'authenticated' },
       { proname: 'listar_musicos', papel: 'authenticated' },
       { proname: 'salvar_musica', papel: 'authenticated' },
     ]);

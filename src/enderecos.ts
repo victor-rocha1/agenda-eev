@@ -5,6 +5,9 @@ export const ENDERECOS = {
   /** Cadastro por cima do calendário. Só o admin abre. */
   novoNaAgenda: '/novo',
   entrar: '/entrar',
+  sair: '/sair',
+  privacidade: '/privacidade',
+  conta: '/conta',
   musica: '/musica',
   detalheDaMusica: '/musica/compromisso/:id',
   repertorio: '/musica/repertorio/:id',

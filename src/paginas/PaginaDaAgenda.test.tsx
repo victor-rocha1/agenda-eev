@@ -106,7 +106,8 @@ describe('detalhe', () => {
     const janela = await screen.findByRole('dialog', { name: 'Reunião do Grupo' });
     expect(within(janela).queryByText('Descrição')).toBeNull();
     await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
-    expect(endereco()).toBe('/');
+    // A janela termina de sair de cena antes de o endereço mudar.
+    await waitFor(() => expect(endereco()).toBe('/'));
   });
 
   it('mostra o motivo do cancelamento', async () => {

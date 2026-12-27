@@ -6,18 +6,39 @@ import type { Pessoa } from './papel';
  */
 
 const CHAVE = 'agenda-eev:perfil';
+const CHAVE_DOS_NOMES = 'agenda-eev:nomes';
 
-export const PERFIS: Record<string, Pessoa | null> = {
+const PESSOAS = {
   Visitante: null,
-  Membro: { nome: 'João', papel: null },
-  Músico: { nome: 'Ana', papel: 'eev02' },
-  Admin: { nome: 'Victor', papel: 'eevadm' },
-};
+  Membro: { nome: 'João', email: 'joao@exemplo.com', papel: null },
+  Músico: { nome: 'Ana', email: 'ana@exemplo.com', papel: 'eev02' },
+  Admin: { nome: 'Victor', email: 'victor@exemplo.com', papel: 'eevadm' },
+} satisfies Record<string, Pessoa | null>;
 
-export function lerPerfil(): string {
-  return sessionStorage.getItem(CHAVE) ?? 'Admin';
+export type Perfil = keyof typeof PESSOAS;
+export const PERFIS = Object.keys(PESSOAS) as Perfil[];
+
+export function lerPerfil(): Perfil {
+  return PERFIS.find((perfil) => perfil === sessionStorage.getItem(CHAVE)) ?? 'Admin';
 }
 
-export function guardarPerfil(perfil: string): void {
+export function guardarPerfil(perfil: Perfil): void {
   sessionStorage.setItem(CHAVE, perfil);
+}
+
+const lerNomes = () =>
+  JSON.parse(sessionStorage.getItem(CHAVE_DOS_NOMES) ?? '{}') as Partial<Record<Perfil, string>>;
+
+export function lerPessoa(perfil: Perfil = lerPerfil()): Pessoa | null {
+  const pessoa = PESSOAS[perfil];
+  return pessoa && { ...pessoa, nome: lerNomes()[perfil] ?? pessoa.nome };
+}
+
+export function guardarNome(nome: string): void {
+  sessionStorage.setItem(CHAVE_DOS_NOMES, JSON.stringify({ ...lerNomes(), [lerPerfil()]: nome }));
+}
+
+export function recomecarPerfis(): void {
+  sessionStorage.removeItem(CHAVE);
+  sessionStorage.removeItem(CHAVE_DOS_NOMES);
 }

@@ -281,6 +281,7 @@ export interface Database {
     Functions: {
       eh_admin: { Args: never; Returns: boolean };
       eh_musico: { Args: never; Returns: boolean };
+      excluir_minha_conta: { Args: never; Returns: undefined };
       listar_musicos: { Args: never; Returns: { id: string; nome: string }[] };
       salvar_musica: {
         Args: { p_compromisso: string; p_versao: number; p_dados: unknown };

@@ -9,7 +9,7 @@ interface Item {
 
 interface Props {
   /** Sem conta, mostra "Entrar". Com conta, mostra o nome, o menu e "Sair". */
-  conta?: { nome: string; menu: readonly Item[]; aoSair: () => void; saindo?: boolean };
+  conta?: { nome: string; href: string; menu: readonly Item[]; hrefDeSair: string };
   hrefDeEntrar?: string;
 }
 
@@ -43,21 +43,19 @@ export function Cabecalho({ conta, hrefDeEntrar }: Props) {
       )}
       <div className={`flex min-w-0 items-center gap-2 ${conta ? 'lg:gap-3' : 'lg:gap-4'}`}>
         {conta && (
-          <span className="max-w-24 truncate tipo-rotulo text-topo-texto lg:max-w-48">
-            {conta.nome}
-          </span>
+          <Link
+            to={conta.href}
+            aria-label={`${conta.nome}, minha conta`}
+            className="toque flex h-8 min-w-0 items-center tipo-rotulo text-topo-texto underline-offset-4 hover:underline"
+          >
+            <span className="max-w-24 truncate lg:max-w-48">{conta.nome}</span>
+          </Link>
         )}
         <AlternadorDeTema />
         {conta ? (
-          <button
-            type="button"
-            onClick={conta.aoSair}
-            disabled={conta.saindo}
-            aria-busy={conta.saindo || undefined}
-            className={`${BOTAO} disabled:opacity-60`}
-          >
+          <Link to={conta.hrefDeSair} className={BOTAO}>
             Sair
-          </button>
+          </Link>
         ) : (
           hrefDeEntrar && (
             <Link to={hrefDeEntrar} className={BOTAO}>

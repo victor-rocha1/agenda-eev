@@ -32,6 +32,7 @@ const TIPOS: Record<string, string> = {
   time: 'string',
   timestamptz: 'string',
   uuid: 'string',
+  void: 'undefined',
 };
 
 const COLUNAS = `

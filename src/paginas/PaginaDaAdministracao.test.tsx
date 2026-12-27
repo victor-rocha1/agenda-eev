@@ -2,11 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fonte from '../administracao/dados/fonte';
 import { lerBanco, recomecarBanco } from '../banco/local';
-import { abrir, endereco } from './abrir-no-teste';
-
-const admin = { nome: 'Victor', papel: 'eevadm' } as const;
-const musico = { nome: 'Ana', papel: 'eev02' } as const;
-const membro = { nome: 'João', papel: null } as const;
+import { abrir, ana, endereco, joao, victor } from './abrir-no-teste';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
@@ -22,7 +18,7 @@ const noBanco = (titulo: string) => lerBanco().compromissos.find((c) => c.titulo
 const cartoes = () => screen.getAllByRole('listitem').map((item) => item.textContent);
 
 describe('acesso', () => {
-  it.each([null, membro, musico])('devolve %o para a agenda', async (pessoa) => {
+  it.each([null, joao, ana])('devolve %o para a agenda', async (pessoa) => {
     for (const inicio of ['/admin', '/admin/novo', '/admin/compromisso/missa', '/novo']) {
       const { fechar } = abrir(inicio, pessoa);
       await screen.findAllByText('Reunião do Grupo');
@@ -35,7 +31,7 @@ describe('acesso', () => {
 
 describe('lista', () => {
   it('mostra todos os tipos, com status em cada item, e deixa os anteriores no fim', async () => {
-    abrir('/admin', admin);
+    abrir('/admin', victor);
     await screen.findAllByText('Reunião de Coordenadores');
     const itens = cartoes();
     expect(itens[0]).toContain('Missa 27/12');
@@ -46,7 +42,7 @@ describe('lista', () => {
   });
 
   it('filtra por tipo, status e preparo, e avisa quando não sobra nada', async () => {
-    const { usuario } = abrir('/admin', admin);
+    const { usuario } = abrir('/admin', victor);
     await screen.findAllByText('Vigília Jovem');
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'noite_louvor');
     expect(cartoes()).toHaveLength(2);
@@ -59,7 +55,7 @@ describe('lista', () => {
 
 describe('cadastro', () => {
   it('mostra os erros nos campos, leva ao primeiro e não salva', async () => {
-    const { usuario } = abrir('/admin', admin);
+    const { usuario } = abrir('/admin', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
     await janela('Novo compromisso');
     await usuario.click(screen.getByRole('button', { name: 'Salvar compromisso' }));
@@ -70,7 +66,7 @@ describe('cadastro', () => {
   });
 
   it('cadastra uma reunião só depois de dizer quem participa', async () => {
-    const { usuario } = abrir('/admin', admin);
+    const { usuario } = abrir('/admin', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
     const tela = within(await janela('Novo compromisso'));
     await usuario.type(tela.getByLabelText('Título'), 'Reunião de Planejamento');
@@ -103,7 +99,7 @@ describe('cadastro', () => {
 
   it('mantém o que foi digitado quando o banco não responde', async () => {
     vi.spyOn(fonte, 'alterarCompromisso').mockRejectedValue(new Error('sem internet'));
-    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    const { usuario } = abrir('/admin/compromisso/missa', victor);
     await usuario.type(await screen.findByLabelText('Título'), ' Solene');
     await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível salvar.');
@@ -113,7 +109,7 @@ describe('cadastro', () => {
 
 describe('edição', () => {
   it('abre com os dados atuais e muda na agenda pública', async () => {
-    const { usuario } = abrir('/admin/compromisso/noite-de-louvor', admin);
+    const { usuario } = abrir('/admin/compromisso/noite-de-louvor', victor);
     const tela = within(await janela('Editar compromisso'));
     expect(tela.getByLabelText('Data')).toHaveProperty('value', '2026-01-03');
     expect(tela.getByLabelText('Início')).toHaveProperty('value', '19:30');
@@ -129,7 +125,7 @@ describe('edição', () => {
   });
 
   it('pergunta antes de fechar ou sair com mudanças não salvas', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    const { usuario } = abrir('/admin/compromisso/missa', victor);
     await usuario.type(await screen.findByLabelText('Título'), ' Solene');
     await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
     let pergunta = within(await janela('Sair sem salvar?'));
@@ -145,7 +141,7 @@ describe('edição', () => {
   });
 
   it('salva e sai', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    const { usuario } = abrir('/admin/compromisso/missa', victor);
     await usuario.type(await screen.findByLabelText('Título'), ' Solene');
     await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
     await usuario.click(await screen.findByRole('button', { name: 'Salvar e sair' }));
@@ -154,14 +150,14 @@ describe('edição', () => {
   });
 
   it('volta para a lista quando o compromisso não existe', async () => {
-    abrir('/admin/compromisso/nao-existe', admin);
+    abrir('/admin/compromisso/nao-existe', victor);
     await waitFor(() => expect(endereco()).toBe('/admin'));
   });
 });
 
 describe('cancelar, reativar, excluir e duplicar', () => {
   it('cancela com motivo e depois reativa', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    const { usuario } = abrir('/admin/compromisso/missa', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar evento' }));
     const pergunta = within(await janela('Cancelar Missa 27/12?'));
     await usuario.type(pergunta.getByLabelText('Motivo (opcional)'), 'Chuva forte');
@@ -182,7 +178,7 @@ describe('cancelar, reativar, excluir e duplicar', () => {
   });
 
   it('exclui só depois de confirmar, com escala e repertório', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', admin);
+    const { usuario } = abrir('/admin/compromisso/missa', victor);
     const excluir = { name: 'Excluir definitivamente' };
     await usuario.click(await screen.findByRole('button', excluir));
     await usuario.click(
@@ -198,7 +194,7 @@ describe('cancelar, reativar, excluir e duplicar', () => {
 
   it('duplica sem a data, ativo, e só cria ao salvar', async () => {
     const total = lerBanco().compromissos.length;
-    const { usuario } = abrir('/admin/compromisso/vigilia-jovem', admin);
+    const { usuario } = abrir('/admin/compromisso/vigilia-jovem', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Duplicar compromisso' }));
     const tela = within(await janela('Novo compromisso'));
     expect(tela.getByLabelText('Título')).toHaveProperty('value', 'Vigília Jovem');
@@ -217,7 +213,7 @@ describe('cancelar, reativar, excluir e duplicar', () => {
 
 describe('dia do calendário', () => {
   it('abre o cadastro com a data do dia, só para o admin, e volta para o calendário', async () => {
-    const { usuario } = abrir('/', admin);
+    const { usuario } = abrir('/', victor);
     await screen.findByText('Reunião do Grupo');
     await usuario.click(screen.getByRole('button', { name: 'Calendário' }));
     await usuario.click(screen.getByRole('button', { name: 'Terça-feira, 30/12' }));

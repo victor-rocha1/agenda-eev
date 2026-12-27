@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router';
+import { AvisoDeAcesso } from '../agenda/componentes/AvisoDeAcesso';
 import { useControladorDaAgenda } from '../agenda/controladores/useControladorDaAgenda';
 import { SecaoDaLista } from '../agenda/secoes/SecaoDaLista';
 import { SecaoDeAcoes } from '../agenda/secoes/SecaoDeAcoes';
@@ -22,6 +23,7 @@ export function PaginaDaAgenda() {
       <SecaoDoTopo proximo={agenda.proximo} />
 
       <CorpoDaPagina>
+        <AvisoDeAcesso />
         <SecaoDeAcoes
           visualizacao={visualizacao}
           aoMudarVisualizacao={agenda.mudarVisualizacao}

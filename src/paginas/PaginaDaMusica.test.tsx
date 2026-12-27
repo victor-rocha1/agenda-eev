@@ -2,10 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lerBanco, mudarBanco, recomecarBanco } from '../banco/local';
 import * as fonte from '../musica/dados/fonte';
-import { abrir, endereco } from './abrir-no-teste';
-
-const ana = { nome: 'Ana', papel: 'eev02' } as const;
-const admin = { nome: 'Victor', papel: 'eevadm' } as const;
+import { abrir, ana, endereco, joao, victor } from './abrir-no-teste';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2025-12-26T15:00:00-03:00') });
@@ -38,7 +35,7 @@ const outraPessoaSalva = () =>
   });
 
 describe('acesso', () => {
-  it.each([null, { nome: 'João', papel: null }])('devolve %o para a agenda', async (pessoa) => {
+  it.each([null, joao])('devolve %o para a agenda', async (pessoa) => {
     for (const inicio of ['/musica', '/musica/repertorio/missa']) {
       const { fechar } = abrir(inicio, pessoa);
       await screen.findAllByText('Reunião do Grupo');
@@ -48,7 +45,7 @@ describe('acesso', () => {
     }
   });
 
-  it.each([ana, admin])('abre para $nome', async (pessoa) => {
+  it.each([ana, victor])('abre para $nome', async (pessoa) => {
     abrir('/musica', pessoa);
     expect(await screen.findByRole('heading', { name: 'Equipe de Música' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Música' })).toBeTruthy();
@@ -277,6 +274,17 @@ describe('salvar sem perder nada', () => {
     await usuario.click(pergunta.getByRole('button', { name: 'Salvar e sair' }));
     await waitFor(() => expect(endereco()).toBe('/'));
     expect(salva()?.escala.at(-1)).toEqual({ usuario_id: null, nome: 'Beto' });
+  });
+
+  it('o botão Sair também pergunta, e só depois encerra o acesso', async () => {
+    const { usuario } = await abrirMissa();
+    await mudarEscala(usuario);
+    await usuario.click(screen.getByRole('link', { name: 'Sair' }));
+    const pergunta = await janela('Sair sem salvar?');
+    expect(screen.getByRole('link', { name: 'Ana, minha conta' })).toBeTruthy();
+    await usuario.click(pergunta.getByRole('button', { name: 'Sair sem salvar' }));
+    expect(await screen.findByRole('link', { name: 'Entrar' })).toBeTruthy();
+    expect(endereco()).toBe('/');
   });
 
   it('sem internet, mostra o erro e mantém o que foi digitado', async () => {
