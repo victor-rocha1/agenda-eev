@@ -287,7 +287,8 @@ export interface Database {
       papel_de_usuario: 'eev02' | 'eevadm';
       participantes_da_reuniao: 'todos' | 'musica' | 'administracao';
       status_do_compromisso: 'ativo' | 'cancelado';
-      tipo_de_compromisso: 'missa' | 'noite_louvor' | 'missao' | 'ensaio' | 'reuniao';
+      tipo_de_compromisso:
+        'missa' | 'noite_louvor' | 'intercessao' | 'missao' | 'ensaio' | 'reuniao';
     };
     CompositeTypes: Record<never, never>;
   };

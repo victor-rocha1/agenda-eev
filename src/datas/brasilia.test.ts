@@ -5,6 +5,9 @@ import {
   formatarHora,
   formatarPeriodo,
   jaTerminou,
+  nomeDoDia,
+  nomeDoMes,
+  somarDias,
   type Horario,
 } from './brasilia';
 
@@ -83,6 +86,11 @@ describe('textos', () => {
     expect(formatarData('2027-01-01')).toBe('Sex, 01/01');
   });
 
+  it('escreve o dia da semana e o mês por extenso', () => {
+    expect(nomeDoDia('2025-12-27')).toBe('Sábado');
+    expect(nomeDoMes('2026-03')).toBe('Março');
+  });
+
   it('escreve o horário como na agenda', () => {
     expect(formatarHora('19:00')).toBe('19h00');
     expect(formatarHora('08:05:00')).toBe('08h05');
@@ -92,4 +100,9 @@ describe('textos', () => {
     expect(formatarPeriodo('19:00', '21:00')).toBe('19h00 às 21h00');
     expect(formatarPeriodo('19:00', null)).toBe('19h00');
   });
+});
+
+it('soma dias atravessando mês e ano', () => {
+  expect(somarDias('2025-12-26', 7)).toBe('2026-01-02');
+  expect(somarDias('2026-03-01', -1)).toBe('2026-02-28');
 });

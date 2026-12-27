@@ -4,19 +4,15 @@ import { BotaoGoogle } from '../componentes/BotaoGoogle';
 import { BotaoIcone } from '../componentes/BotaoIcone';
 import { Cabecalho } from '../componentes/Cabecalho';
 import { Campo, CampoSelecao } from '../componentes/Campo';
-import {
-  CartaoCarregando,
-  CartaoCompromisso,
-  type Compromisso,
-} from '../componentes/CartaoCompromisso';
-import { Icone } from '../componentes/Icone';
+import { CartaoCarregando, CartaoCompromisso } from '../componentes/CartaoCompromisso';
+import { BlocoDeTexto, Dado, ListaDeDados } from '../componentes/Detalhes';
 import { Janela } from '../componentes/Janela';
 import { Opcoes } from '../componentes/Opcoes';
 import { SeloExigePreparo, TagCancelado, TagDeTipo } from '../componentes/Tag';
 import { ApoioDoTopo, TituloDaAgenda, TituloDaTela, Topo } from '../componentes/Topo';
 import { formatarData, formatarPeriodo } from '../datas/brasilia';
 
-const reuniao: Compromisso = {
+const reuniao = {
   titulo: 'Reunião do Grupo',
   tipo: 'reuniao',
   data: '2025-12-27',
@@ -24,8 +20,8 @@ const reuniao: Compromisso = {
   hora_fim: '21:00',
   local: 'Salão Paroquial',
   status: 'ativo',
-};
-const vigilia: Compromisso = {
+} as const;
+const vigilia = {
   titulo: 'Vigília Jovem',
   tipo: 'noite_louvor',
   data: '2026-01-09',
@@ -33,8 +29,8 @@ const vigilia: Compromisso = {
   hora_fim: '23:00',
   local: 'Capela',
   status: 'cancelado',
-};
-const semFim: Compromisso = {
+} as const;
+const semFim = {
   titulo: 'Missão na Comunidade com um título bem mais comprido que o normal',
   tipo: 'missao',
   data: '2026-01-11',
@@ -42,7 +38,7 @@ const semFim: Compromisso = {
   hora_fim: null,
   local: 'Praça da Matriz, ao lado do salão da comunidade Nossa Senhora Aparecida',
   status: 'ativo',
-};
+} as const;
 
 const menu = [
   { rotulo: 'Agenda', href: '#agenda', ativo: true },
@@ -68,10 +64,10 @@ export default function Conferencia() {
       <main className="flex flex-col gap-10 px-5 pt-1 pb-10 lg:px-20 lg:pt-2 lg:pb-18">
         <Secao titulo="Compromisso">
           <div className="flex flex-col gap-3">
-            <CartaoCompromisso href="#compromisso" compromisso={reuniao} />
-            <CartaoCompromisso href="#compromisso" compromisso={reuniao} exigePreparo />
-            <CartaoCompromisso href="#compromisso" compromisso={vigilia} />
-            <CartaoCompromisso href="#compromisso" compromisso={semFim} exigePreparo />
+            <CartaoCompromisso para="#compromisso" compromisso={reuniao} />
+            <CartaoCompromisso para="#compromisso" compromisso={reuniao} exigePreparo />
+            <CartaoCompromisso para="#compromisso" compromisso={vigilia} />
+            <CartaoCompromisso para="#compromisso" compromisso={semFim} exigePreparo />
             <CartaoCarregando />
           </div>
         </Secao>
@@ -153,6 +149,7 @@ export default function Conferencia() {
           <Fila>
             <TagDeTipo tipo="missa" />
             <TagDeTipo tipo="noite_louvor" />
+            <TagDeTipo tipo="intercessao" />
             <TagDeTipo tipo="missao" />
             <TagDeTipo tipo="ensaio" />
             <TagDeTipo tipo="reuniao" />
@@ -183,17 +180,15 @@ export default function Conferencia() {
           <div className="flex">
             <TagDeTipo tipo="missa" />
           </div>
-          <ul className="flex flex-col gap-3">
+          <ListaDeDados>
             <Dado icone="calendario">{formatarData('2025-12-28')}</Dado>
             <Dado icone="relogio">{formatarPeriodo('19:00', '20:30')}</Dado>
             <Dado icone="local">Matriz</Dado>
-          </ul>
-          <div className="flex flex-col gap-1">
-            <h3 className="tipo-rotulo">Descrição</h3>
-            <p className="text-texto-secundario">
-              Missa animada pelo ministério. Convide sua família e seus amigos.
-            </p>
-          </div>
+          </ListaDeDados>
+          <BlocoDeTexto
+            titulo="Descrição"
+            texto="Missa animada pelo ministério. Convide sua família e seus amigos."
+          />
           <Botao variante="secundario" icone="copiar" larguraTotal>
             Copiar este compromisso
           </Botao>
@@ -228,19 +223,4 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 function Fila({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center gap-3">{children}</div>;
-}
-
-function Dado({
-  icone,
-  children,
-}: {
-  icone: 'calendario' | 'relogio' | 'local';
-  children: string;
-}) {
-  return (
-    <li className="flex gap-2.5">
-      <Icone nome={icone} className="mt-0.5 size-5 text-texto-secundario" />
-      {children}
-    </li>
-  );
 }

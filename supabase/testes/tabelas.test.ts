@@ -97,7 +97,7 @@ describe('compromissos', () => {
     await expect(criarCompromisso('reuniao')).rejects.toThrow('participantes_so_em_reuniao');
   });
 
-  it.each(['missa', 'noite_louvor', 'missao', 'ensaio'])(
+  it.each(['missa', 'noite_louvor', 'missao', 'intercessao', 'ensaio'])(
     'recusa %s com participantes',
     async (tipo) => {
       await expect(criarCompromisso(tipo, 'todos')).rejects.toThrow('participantes_so_em_reuniao');

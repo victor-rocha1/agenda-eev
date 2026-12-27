@@ -25,7 +25,30 @@ const relogioDeBrasilia = new Intl.DateTimeFormat('en-CA', {
   hourCycle: 'h23',
 });
 
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DIAS = [
+  'Domingo',
+  'Segunda-feira',
+  'Terça-feira',
+  'Quarta-feira',
+  'Quinta-feira',
+  'Sexta-feira',
+  'Sábado',
+];
+
+const MESES = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+];
 
 /** Data e hora de Brasília em AAAA-MM-DDTHH:MM:SS. */
 export function agoraEmBrasilia(agora: Date = new Date()): string {
@@ -35,21 +58,27 @@ export function agoraEmBrasilia(agora: Date = new Date()): string {
   return `${partes.year}-${partes.month}-${partes.day}T${partes.hour}:${partes.minute}:${partes.second}`;
 }
 
+/** Dia de hoje em Brasília, em AAAA-MM-DD. */
+export function hojeEmBrasilia(agora: Date = new Date()): string {
+  return agoraEmBrasilia(agora).slice(0, 10);
+}
+
 function comSegundos(hora: string): string {
   return hora.length === 5 ? `${hora}:00` : hora;
 }
 
-function diaSeguinte(data: string): string {
+/** Soma dias a uma data AAAA-MM-DD. */
+export function somarDias(data: string, dias: number): string {
   const dia = new Date(`${data}T00:00:00Z`);
-  dia.setUTCDate(dia.getUTCDate() + 1);
+  dia.setUTCDate(dia.getUTCDate() + dias);
   return dia.toISOString().slice(0, 10);
 }
 
 /** Momento em que o compromisso acaba. Sem horário de fim, é a virada do dia. */
 export function fimDoCompromisso({ data, hora_inicio, hora_fim }: Horario): string {
-  if (hora_fim === null) return `${diaSeguinte(data)}T00:00:00`;
+  if (hora_fim === null) return `${somarDias(data, 1)}T00:00:00`;
   const fim = comSegundos(hora_fim);
-  const dia = fim < comSegundos(hora_inicio) ? diaSeguinte(data) : data;
+  const dia = fim < comSegundos(hora_inicio) ? somarDias(data, 1) : data;
   return `${dia}T${fim}`;
 }
 
@@ -63,9 +92,24 @@ export function formatarData(data: string): string {
   return `${diaDaSemana(data)}, ${diaEMes(data)}`;
 }
 
+/** Posição do dia na semana: domingo é 0 e sábado é 6. */
+export function posicaoNaSemana(data: string): number {
+  return new Date(`${data}T00:00:00Z`).getUTCDay();
+}
+
 /** "2025-12-27" vira "Sáb". */
 export function diaDaSemana(data: string): string {
-  return DIAS[new Date(`${data}T00:00:00Z`).getUTCDay()] ?? '';
+  return nomeDoDia(data).slice(0, 3);
+}
+
+/** "2025-12-27" vira "Sábado". */
+export function nomeDoDia(data: string): string {
+  return DIAS[posicaoNaSemana(data)] ?? '';
+}
+
+/** "2025-12" ou "2025-12-27" vira "Dezembro". */
+export function nomeDoMes(mes: string): string {
+  return MESES[Number(mes.slice(5, 7)) - 1] ?? '';
 }
 
 /** "2025-12-27" vira "27/12". */

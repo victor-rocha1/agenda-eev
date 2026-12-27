@@ -1,18 +1,13 @@
-import { diaDaSemana, diaEMes, formatarPeriodo, type Horario } from '../datas/brasilia';
+import type { CompromissoPublico } from '../agenda/compromisso';
+import { diaDaSemana, diaEMes, formatarPeriodo } from '../datas/brasilia';
 import { Icone } from './Icone';
-import { SeloExigePreparo, TagCancelado, TagDeTipo, type TipoDeCompromisso } from './Tag';
-
-export interface Compromisso extends Horario {
-  titulo: string;
-  tipo: TipoDeCompromisso;
-  local: string;
-  status: 'ativo' | 'cancelado';
-}
+import { LinkDeJanela } from './LinkDeJanela';
+import { SeloExigePreparo, TagCancelado, TagDeTipo } from './Tag';
 
 interface Props {
-  compromisso: Compromisso;
+  compromisso: Omit<CompromissoPublico, 'id' | 'descricao' | 'motivo_cancelamento'>;
   /** Endereço que abre o compromisso. */
-  href: string;
+  para: string;
   exigePreparo?: boolean;
 }
 
@@ -21,12 +16,15 @@ const MOLDURA =
 const LINHA = 'flex items-start gap-1.5 lg:gap-2';
 const ICONE_DA_LINHA = 'mt-[3px] size-3.5 lg:mt-0.5 lg:size-4';
 
-export function CartaoCompromisso({ compromisso, href, exigePreparo = false }: Props) {
+export function CartaoCompromisso({ compromisso, para, exigePreparo = false }: Props) {
   const { titulo, tipo, data, hora_inicio, hora_fim, local, status } = compromisso;
   const cancelado = status === 'cancelado';
   const risco = cancelado ? 'text-texto-secundario line-through' : 'text-texto-principal';
   return (
-    <a href={href} className={`${MOLDURA} hover:border-borda-controle`}>
+    <LinkDeJanela
+      to={para}
+      className={`group ${MOLDURA} transition duration-200 hover:-translate-y-0.5 hover:border-borda-controle active:translate-y-0 active:scale-99`}
+    >
       <span className="flex w-18 shrink-0 flex-col gap-0.5 lg:w-32 lg:gap-0">
         <span className="tipo-rotulo text-texto-secundario">{diaDaSemana(data)}</span>
         <time dateTime={data} className={`tipo-numero ${risco}`}>
@@ -55,8 +53,11 @@ export function CartaoCompromisso({ compromisso, href, exigePreparo = false }: P
           {cancelado && <TagCancelado />}
         </span>
       </span>
-      <Icone nome="direita" className="hidden size-4 text-texto-secundario lg:block" />
-    </a>
+      <Icone
+        nome="direita"
+        className="hidden size-4 text-texto-secundario transition-transform duration-200 group-hover:translate-x-1 lg:block"
+      />
+    </LinkDeJanela>
   );
 }
 

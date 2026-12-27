@@ -15,6 +15,8 @@ npm run dev
 
 O site abre em http://localhost:5173. A página http://localhost:5173/conferencia mostra todos os componentes e só existe no ambiente local.
 
+Por enquanto a agenda usa os dados de exemplo de `src/agenda/dados/exemplos.ts`, contados a partir de hoje.
+
 ## Comandos
 
 | Comando            | O que faz                                     |
@@ -48,14 +50,25 @@ O primeiro admin é liberado do mesmo jeito. O banco recusa trocar o papel ou ap
 
 ## Pastas
 
-| Pasta             | O que tem                                                |
-| ----------------- | -------------------------------------------------------- |
-| `src/componentes` | Botões, campos, cartões, janela e topo                   |
-| `src/datas`       | Regra única de datas e horários de Brasília              |
-| `src/estilos`     | Cores, textos e fontes do Figma                          |
-| `src/tema`        | Tema escuro e claro                                      |
-| `src/conferencia` | Página local para conferir os componentes                |
-| `ferramentas`     | Checagens da montagem                                    |
-| `src/banco`       | Tipos gerados a partir do banco                          |
-| `supabase`        | Migrações, dados de exemplo e testes do banco            |
-| `docs/requisitos` | Cópia dos requisitos e das histórias que estão no Notion |
+O caminho de uma tela é sempre o mesmo: `App.tsx` escolhe a página, a página monta as seções, o controlador guarda o estado, e as seções só mostram o que recebem.
+
+| Pasta                      | O que tem                                                      |
+| -------------------------- | -------------------------------------------------------------- |
+| `src/App.tsx`              | Os endereços do site e a página de cada um                     |
+| `src/paginas`              | Páginas. Cada uma só junta seções e janelas                    |
+| `src/agenda/secoes`        | Partes da página da agenda: topo, ações, lista e calendário    |
+| `src/agenda/janelas`       | Detalhe do compromisso e resumo                                |
+| `src/agenda/controladores` | Estado e ações da agenda, sem nada de visual                   |
+| `src/agenda/componentes`   | Peças usadas só na agenda                                      |
+| `src/agenda/dados`         | De onde vêm os compromissos                                    |
+| `src/agenda/regras.ts`     | Ordem, próximo compromisso, meses e dias do calendário         |
+| `src/componentes`          | Peças de todo o site: botões, campos, cartões, avisos e janela |
+| `src/whatsapp`             | Textos e cópia para o WhatsApp                                 |
+| `src/datas`                | Regra única de datas e horários de Brasília                    |
+| `src/estilos`              | Cores, textos, fontes e movimentos                             |
+| `src/tema`                 | Tema escuro e claro                                            |
+| `src/banco`                | Tipos gerados a partir do banco                                |
+| `src/conferencia`          | Página local para conferir os componentes                      |
+| `ferramentas`              | Checagens da montagem                                          |
+| `supabase`                 | Migrações, dados de exemplo e testes do banco                  |
+| `docs/requisitos`          | Cópia dos requisitos e das histórias que estão no Notion       |

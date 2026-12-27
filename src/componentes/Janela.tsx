@@ -3,6 +3,8 @@ import { BotaoIcone } from './BotaoIcone';
 
 interface Props {
   titulo: string;
+  /** Risca o título de um compromisso cancelado. */
+  riscado?: boolean;
   aoFechar: () => void;
   children: ReactNode;
 }
@@ -11,7 +13,7 @@ interface Props {
  * No celular sobe do rodapé, e no computador fica no centro. O elemento dialog do navegador já
  * prende o foco, fecha com Esc e devolve o foco a quem abriu.
  */
-export function Janela({ titulo, aoFechar, children }: Props) {
+export function Janela({ titulo, riscado = false, aoFechar, children }: Props) {
   const janela = useRef<HTMLDialogElement>(null);
   const idDoTitulo = useId();
 
@@ -23,8 +25,18 @@ export function Janela({ titulo, aoFechar, children }: Props) {
     return () => elemento?.close();
   }, []);
 
+  /** Espera a janela sair de cena antes de avisar quem a abriu. */
+  const fechar = async () => {
+    const elemento = janela.current;
+    if (!elemento?.open) return;
+    elemento.close();
+    const saidas = elemento.getAnimations?.({ subtree: true }) ?? [];
+    await Promise.allSettled(saidas.map((saida) => saida.finished));
+    aoFechar();
+  };
+
   const fecharSeForFora = (evento: MouseEvent<HTMLDialogElement>) => {
-    if (evento.target === janela.current) aoFechar();
+    if (evento.target === janela.current) void fechar();
   };
 
   return (
@@ -36,16 +48,19 @@ export function Janela({ titulo, aoFechar, children }: Props) {
       onClick={fecharSeForFora}
       onCancel={(evento) => {
         evento.preventDefault();
-        aoFechar();
+        void fechar();
       }}
-      className="mt-auto mb-0 max-h-[calc(100dvh-24px)] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-modal border border-borda-sutil bg-fundo-superficie text-texto-principal backdrop:bg-fundo-escurecimento backdrop:opacity-72 md:m-auto md:max-w-140 md:rounded-modal"
+      className="janela mt-auto mb-0 max-h-[calc(100dvh-24px)] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-modal border border-borda-sutil bg-fundo-superficie text-texto-principal md:m-auto md:max-w-140 md:rounded-modal"
     >
       <div className="flex flex-col gap-5 px-5 pt-3 pb-7 lg:px-7 lg:pt-5">
         <div className="flex items-center gap-2">
-          <h2 id={idDoTitulo} className="min-w-0 flex-1 tipo-secao break-words">
+          <h2
+            id={idDoTitulo}
+            className={`min-w-0 flex-1 tipo-secao break-words ${riscado ? 'line-through' : ''}`}
+          >
             {titulo}
           </h2>
-          <BotaoIcone rotulo="Fechar" icone="fechar" onClick={aoFechar} />
+          <BotaoIcone rotulo="Fechar" icone="fechar" onClick={() => void fechar()} />
         </div>
         {children}
       </div>

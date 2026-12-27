@@ -34,7 +34,7 @@ export function Opcoes<T extends string>({
           disabled={opcao.desligada}
           aria-pressed={opcao.valor === valor}
           onClick={() => aoMudar(opcao.valor)}
-          className={`toque flex h-9 flex-1 items-center justify-center rounded-controle px-2.5 tipo-rotulo text-texto-secundario enabled:hover:text-texto-principal disabled:cursor-not-allowed disabled:text-borda-controle aria-pressed:bg-selecao-fundo aria-pressed:text-selecao-texto lg:h-11 lg:px-3.5 ${larguraTotal ? '' : 'lg:flex-none'}`}
+          className={`toque flex h-9 flex-1 items-center justify-center rounded-controle px-2.5 tipo-rotulo text-texto-secundario transition duration-200 enabled:active:scale-97 enabled:not-aria-pressed:hover:text-texto-principal disabled:cursor-not-allowed disabled:text-borda-controle aria-pressed:bg-selecao-fundo aria-pressed:text-selecao-texto lg:h-11 lg:px-3.5 ${larguraTotal ? '' : 'lg:flex-none'}`}
         >
           {opcao.rotulo}
         </button>

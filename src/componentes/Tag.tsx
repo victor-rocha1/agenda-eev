@@ -1,13 +1,40 @@
+import type { Database } from '../banco/tipos';
 import { Icone } from './Icone';
 
-export type TipoDeCompromisso = 'missa' | 'noite_louvor' | 'missao' | 'ensaio' | 'reuniao';
+export type TipoDeCompromisso = Database['public']['Enums']['tipo_de_compromisso'];
 
-const TIPOS: Record<TipoDeCompromisso, { rotulo: string; cores: string }> = {
-  missa: { rotulo: 'Missa', cores: 'bg-tag-missa-fundo text-tag-missa-texto' },
-  noite_louvor: { rotulo: 'Noite de Louvor', cores: 'bg-tag-louvor-fundo text-tag-louvor-texto' },
-  missao: { rotulo: 'Missão', cores: 'bg-tag-missao-fundo text-tag-missao-texto' },
-  ensaio: { rotulo: 'Ensaio', cores: 'bg-tag-ensaio-fundo text-tag-ensaio-texto' },
-  reuniao: { rotulo: 'Reunião', cores: 'bg-tag-reuniao-fundo text-tag-reuniao-texto' },
+/** "ponto" usa a cor do texto da tag, que aparece bem sobre o cartão nos dois temas. */
+export const TIPOS: Record<TipoDeCompromisso, { rotulo: string; cores: string; ponto: string }> = {
+  missa: {
+    rotulo: 'Missa',
+    cores: 'bg-tag-missa-fundo text-tag-missa-texto',
+    ponto: 'bg-tag-missa-texto',
+  },
+  noite_louvor: {
+    rotulo: 'Noite de Louvor',
+    cores: 'bg-tag-louvor-fundo text-tag-louvor-texto',
+    ponto: 'bg-tag-louvor-texto',
+  },
+  intercessao: {
+    rotulo: 'Intercessão',
+    cores: 'bg-tag-intercessao-fundo text-tag-intercessao-texto',
+    ponto: 'bg-tag-intercessao-texto',
+  },
+  missao: {
+    rotulo: 'Missão',
+    cores: 'bg-tag-missao-fundo text-tag-missao-texto',
+    ponto: 'bg-tag-missao-texto',
+  },
+  ensaio: {
+    rotulo: 'Ensaio',
+    cores: 'bg-tag-ensaio-fundo text-tag-ensaio-texto',
+    ponto: 'bg-tag-ensaio-texto',
+  },
+  reuniao: {
+    rotulo: 'Reunião',
+    cores: 'bg-tag-reuniao-fundo text-tag-reuniao-texto',
+    ponto: 'bg-tag-reuniao-texto',
+  },
 };
 
 export function TagDeTipo({ tipo }: { tipo: TipoDeCompromisso }) {

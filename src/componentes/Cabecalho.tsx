@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { AlternadorDeTema } from './AlternadorDeTema';
 
 interface Item {
@@ -13,7 +14,7 @@ interface Props {
 }
 
 const BOTAO =
-  'toque flex h-8 shrink-0 items-center rounded-controle border border-topo-borda px-2.5 tipo-rotulo text-topo-texto lg:h-9 lg:px-3.5';
+  'toque transition-colors duration-200 hover:border-topo-texto flex h-8 shrink-0 items-center rounded-controle border border-topo-borda px-2.5 tipo-rotulo text-topo-texto lg:h-9 lg:px-3.5';
 
 export function Cabecalho({ conta, hrefDeEntrar }: Props) {
   return (
@@ -29,14 +30,14 @@ export function Cabecalho({ conta, hrefDeEntrar }: Props) {
           className="order-last flex w-full gap-5 lg:order-none lg:mr-8 lg:w-auto lg:gap-7"
         >
           {conta.menu.map(({ rotulo, href, ativo }) => (
-            <a
+            <Link
               key={href}
-              href={href}
+              to={href}
               aria-current={ativo ? 'page' : undefined}
-              className="toque flex h-10 items-center border-b-3 border-transparent px-1 pt-[3px] tipo-rotulo text-topo-apoio hover:text-topo-texto aria-[current]:border-topo-realce aria-[current]:pt-0 aria-[current]:text-topo-texto lg:h-12"
+              className="toque transition-colors duration-200 flex h-10 items-center border-b-3 border-transparent px-1 pt-[3px] tipo-rotulo text-topo-apoio hover:text-topo-texto aria-[current]:border-topo-realce aria-[current]:pt-0 aria-[current]:text-topo-texto lg:h-12"
             >
               {rotulo}
-            </a>
+            </Link>
           ))}
         </nav>
       )}
@@ -59,9 +60,9 @@ export function Cabecalho({ conta, hrefDeEntrar }: Props) {
           </button>
         ) : (
           hrefDeEntrar && (
-            <a href={hrefDeEntrar} className={BOTAO}>
+            <Link to={hrefDeEntrar} className={BOTAO}>
               Entrar
-            </a>
+            </Link>
           )
         )}
       </div>

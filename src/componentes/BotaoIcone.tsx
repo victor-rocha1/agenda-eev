@@ -16,7 +16,7 @@ export function BotaoIcone({ rotulo, icone, carregando = false, ...atributos }: 
     <button
       {...atributosDeAcao({ ...atributos, carregando })}
       aria-label={rotulo}
-      className="toque inline-flex size-9 shrink-0 items-center justify-center rounded-controle text-texto-principal enabled:hover:bg-fundo-elevado disabled:cursor-not-allowed disabled:text-borda-controle aria-busy:cursor-progress lg:size-11"
+      className="toque inline-flex size-9 shrink-0 items-center justify-center rounded-controle text-texto-principal transition duration-200 not-disabled:not-aria-busy:active:scale-90 enabled:hover:bg-fundo-elevado disabled:cursor-not-allowed disabled:text-borda-controle aria-busy:cursor-progress lg:size-11"
     >
       {carregando ? <Girando className={tamanho} /> : <Icone nome={icone} className={tamanho} />}
     </button>

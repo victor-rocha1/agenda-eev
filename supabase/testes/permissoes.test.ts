@@ -34,6 +34,7 @@ beforeAll(async () => {
     ['Missa', 'missa', null],
     ['Louvor', 'noite_louvor', null],
     ['Missão', 'missao', null],
+    ['Intercessão', 'intercessao', null],
     ['Ensaio', 'ensaio', null],
     ['Reunião de todos', 'reuniao', 'todos'],
     ['Reunião da música', 'reuniao', 'musica'],
@@ -73,7 +74,7 @@ const titulos = async (pessoa: Pessoa, origem: string) =>
     (linha) => (linha as { titulo: string }).titulo,
   );
 
-const PUBLICOS = ['Louvor', 'Missa', 'Missão', 'Reunião de todos'];
+const PUBLICOS = ['Intercessão', 'Louvor', 'Missa', 'Missão', 'Reunião de todos'];
 const TODAS: Pessoa[] = ['visitante', 'comum', 'musica', 'admin'];
 const DA_MUSICA = ['escala', 'repertorios', 'blocos', 'musicas'];
 
@@ -167,7 +168,7 @@ describe('compromissos', () => {
   });
 
   it('o admin vê todos', async () => {
-    expect(await titulos('admin', 'compromissos')).toHaveLength(7);
+    expect(await titulos('admin', 'compromissos')).toHaveLength(8);
   });
 
   const INCLUIR = `insert into compromissos (titulo, tipo, data, hora_inicio, local)
@@ -181,8 +182,8 @@ describe('compromissos', () => {
 
   it('o admin cria, altera e exclui', async () => {
     expect(await mudou('admin', INCLUIR)).toBe(1);
-    expect(await mudou('admin', `update compromissos set titulo = 'x'`)).toBe(7);
-    expect(await mudou('admin', 'delete from compromissos')).toBe(7);
+    expect(await mudou('admin', `update compromissos set titulo = 'x'`)).toBe(8);
+    expect(await mudou('admin', 'delete from compromissos')).toBe(8);
   });
 });
 
@@ -276,6 +277,6 @@ describe('mudança de papel', () => {
     await banco.query('update usuarios set papel = null where id = $1', [pessoas.musica]);
     expect(await titulos('musica', 'compromissos')).toEqual([]);
     await banco.query(`update usuarios set papel = 'eev02' where id = $1`, [pessoas.musica]);
-    expect(await titulos('musica', 'compromissos')).toHaveLength(6);
+    expect(await titulos('musica', 'compromissos')).toHaveLength(7);
   });
 });

@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { aplicarTema, temaAtual } from '../tema/tema';
+import { flushSync } from 'react-dom';
+import { aplicarTema, comTransicaoDeTema, temaAtual } from '../tema/tema';
 import { Icone } from './Icone';
 
-const LADO = 'flex size-7 items-center justify-center rounded-controle lg:size-8';
+const LADO =
+  'transition duration-200 flex size-7 items-center justify-center rounded-controle lg:size-8';
 
 export function AlternadorDeTema() {
   const [tema, setTema] = useState(temaAtual);
 
   const trocar = () => {
     const novo = tema === 'escuro' ? 'claro' : 'escuro';
-    aplicarTema(novo);
-    setTema(novo);
+    comTransicaoDeTema(() => {
+      aplicarTema(novo);
+      flushSync(() => setTema(novo));
+    });
   };
 
   return (

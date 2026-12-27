@@ -194,7 +194,7 @@ Como admin, quero ver todos os compromissos e filtrar, para achar rápido o que 
 Como admin, quero cadastrar um compromisso uma única vez, para ele aparecer nos lugares certos sem repetir trabalho.
 - Título, tipo, data, início e local são obrigatórios.
 - Fim e descrição são opcionais e indicados assim.
-- Os tipos são Missa, Noite de Louvor, Missão, Ensaio e Reunião.
+- Os tipos são Missa, Noite de Louvor, Intercessão, Missão, Ensaio e Reunião. (Intercessão: pedido do Victor em 27/12/2026, ainda fora do Notion.)
 - Ao escolher o tipo, a tela explica quem vai ver.
 - Campo obrigatório vazio mostra o erro no próprio campo.
 - Data passada é aceita, com um aviso.

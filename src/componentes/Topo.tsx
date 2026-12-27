@@ -21,8 +21,8 @@ export function Topo({ cabecalho, children }: Props) {
 export function TituloDaAgenda() {
   return (
     <h1 className="flex items-baseline justify-center gap-2 lg:gap-5">
-      <span className="tipo-cartaz-italico">agenda do</span>{' '}
-      <span className="tipo-cartaz">MINISTÉRIO</span>
+      <span className="tipo-cartaz-italico">agenda</span>{' '}
+      <span className="tipo-cartaz">Espírito em Verdade</span>
     </h1>
   );
 }

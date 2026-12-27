@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { atributosDeAcao, type AtributosDeBotao } from './acao';
 import { Girando } from './Girando';
 import { Icone } from './Icone';
@@ -18,14 +19,20 @@ const TAMANHOS = {
 const DESLIGADO =
   'disabled:cursor-not-allowed disabled:border disabled:border-borda-sutil disabled:bg-fundo-elevado disabled:text-texto-secundario';
 
-interface Props extends AtributosDeBotao {
+interface Aparencia {
   children: ReactNode;
   variante?: keyof typeof VARIANTES;
   tamanho?: keyof typeof TAMANHOS;
   icone?: NomeDoIcone;
-  carregando?: boolean;
   larguraTotal?: boolean;
 }
+
+interface Props extends Aparencia, Omit<AtributosDeBotao, 'children'> {
+  carregando?: boolean;
+}
+
+const BASE =
+  'inline-flex items-center justify-center rounded-controle transition duration-200 not-disabled:not-aria-busy:active:scale-98';
 
 export function Botao({
   children,
@@ -40,7 +47,7 @@ export function Botao({
   return (
     <button
       {...atributosDeAcao({ ...atributos, carregando })}
-      className={`inline-flex items-center justify-center rounded-controle aria-busy:cursor-progress ${VARIANTES[variante]} ${TAMANHOS[tamanho]} ${DESLIGADO} ${larguraTotal ? 'w-full' : ''}`}
+      className={`${BASE} aria-busy:cursor-progress ${VARIANTES[variante]} ${TAMANHOS[tamanho]} ${DESLIGADO} ${larguraTotal ? 'w-full' : ''}`}
     >
       {carregando ? (
         <Girando className={tamanhoDoIcone} />
@@ -49,5 +56,25 @@ export function Botao({
       )}
       {children}
     </button>
+  );
+}
+
+/** Link com cara de botão, para quando a ação é ir a outra página. */
+export function LinkBotao({
+  children,
+  variante = 'principal',
+  tamanho = 'padrao',
+  icone,
+  larguraTotal = false,
+  para,
+}: Aparencia & { para: string }) {
+  return (
+    <Link
+      to={para}
+      className={`${BASE} ${VARIANTES[variante].replace('enabled:', '')} ${TAMANHOS[tamanho]} ${larguraTotal ? 'w-full' : ''}`}
+    >
+      {icone && <Icone nome={icone} />}
+      {children}
+    </Link>
   );
 }

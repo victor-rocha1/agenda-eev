@@ -2,6 +2,7 @@
 @import './fontes.css';
 @import './cores.css';
 @import './textos.css';
+@import './movimento.css';
 
 @theme {
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
@@ -62,6 +63,8 @@
   *,
   ::before,
   ::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
     transition-duration: 0s !important;
   }
 }

@@ -30,6 +30,7 @@ Os papéis são mudados só no banco. A pessoa vê as novas áreas ao recarregar
 |---|---|---|---|
 | Missa | Sim | Sim | Sim |
 | Noite de Louvor | Sim | Sim | Sim |
+| Intercessão (pedido do Victor em 27/12/2026) | Sim | A decidir | A decidir |
 | Missão | Sim | Sim | Sim |
 | Ensaio | Não | Sim | Não |
 | Reunião de todos os membros | Sim | Não | Não |
@@ -174,7 +175,7 @@ Cada pessoa altera só o próprio `nome`. `papel` fica bloqueada para o site. To
 ## Visão e funções
 | Nome | Para que serve |
 |---|---|
-| `agenda_publica` | Visão que o público lê. Só Missa, Noite de Louvor, Missão e Reunião de todos, sem `exige_preparo` |
+| `agenda_publica` | Visão que o público lê. Só Missa, Noite de Louvor, Intercessão, Missão e Reunião de todos, sem `exige_preparo` |
 | `eh_admin` e `eh_musico` | Conferem o papel de quem está logado. `eh_musico` vale para eev02 e eevadm. As regras de RLS usam as duas |
 | `criar_usuario` | Cria a linha em `usuarios` no primeiro login |
 | `proteger_ultimo_admin` | Impede trocar o papel ou apagar o último eevadm |

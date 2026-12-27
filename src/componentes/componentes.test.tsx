@@ -1,19 +1,20 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { Botao } from './Botao';
 import { BotaoGoogle } from './BotaoGoogle';
 import { Campo } from './Campo';
-import { CartaoCompromisso, type Compromisso } from './CartaoCompromisso';
+import { CartaoCompromisso } from './CartaoCompromisso';
 
-const missa: Compromisso = {
+const missa = {
   titulo: 'Missa da Juventude',
-  tipo: 'missa',
+  tipo: 'missa' as const,
   data: '2025-12-28',
   hora_inicio: '19:00',
   hora_fim: null,
   local: 'Matriz',
-  status: 'ativo',
+  status: 'ativo' as const,
 };
 
 describe('Botao', () => {
@@ -66,7 +67,7 @@ describe('Campo', () => {
 
 describe('CartaoCompromisso', () => {
   it('mostra data, horário, local e tipo, sem inventar horário de fim', () => {
-    render(<CartaoCompromisso href="/x" compromisso={missa} />);
+    render(<CartaoCompromisso para="/x" compromisso={missa} />, { wrapper: MemoryRouter });
     const texto = screen.getByRole('link').textContent;
     for (const parte of ['Dom', '28/12', 'Missa da Juventude', '19h00', 'Matriz', 'Missa'])
       expect(texto).toContain(parte);
@@ -76,13 +77,17 @@ describe('CartaoCompromisso', () => {
   });
 
   it('escreve [CANCELADO], sem depender só do risco', () => {
-    render(<CartaoCompromisso href="/x" compromisso={{ ...missa, status: 'cancelado' }} />);
+    render(<CartaoCompromisso para="/x" compromisso={{ ...missa, status: 'cancelado' }} />, {
+      wrapper: MemoryRouter,
+    });
     expect(screen.getByText('[CANCELADO]')).toBeDefined();
     expect(screen.getByText('Missa da Juventude').className).toContain('line-through');
   });
 
   it('mostra "Exige preparo" só quando a tela pede', () => {
-    render(<CartaoCompromisso href="/x" compromisso={missa} exigePreparo />);
+    render(<CartaoCompromisso para="/x" compromisso={missa} exigePreparo />, {
+      wrapper: MemoryRouter,
+    });
     expect(screen.getByText('Exige preparo')).toBeDefined();
   });
 });

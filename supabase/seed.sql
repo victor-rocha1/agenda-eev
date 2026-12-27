@@ -20,6 +20,7 @@ from hoje, (values
   ('Missa da Juventude', 'missa', null, 2, '19:00', '20:30', 'Matriz',
     'Missa animada pelo ministério. Convide sua família e seus amigos.', true, 'ativo', null),
   ('Ensaio Geral', 'ensaio', null, 4, '20:00', '22:00', 'Salão Paroquial', null, false, 'ativo', null),
+  ('Noite de Intercessão', 'intercessao', null, 5, '20:00', '21:30', 'Capela', null, false, 'ativo', null),
   ('Noite de Louvor', 'noite_louvor', null, 8, '19:30', '22:00', 'Quadra da Paróquia', null, true, 'ativo', null),
   ('Reunião de Coordenadores', 'reuniao', 'administracao', 10, '20:00', '21:30', 'Sala da coordenação', null, false, 'ativo', null),
   ('Reunião da Equipe de Música', 'reuniao', 'musica', 11, '20:00', null, 'Salão Paroquial', null, false, 'ativo', null),

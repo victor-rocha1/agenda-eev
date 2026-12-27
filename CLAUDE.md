@@ -31,6 +31,18 @@ Responda e escreva em português do Brasil, em frases simples.
 - Controle com menos de 44px leva a classe `toque`, que mantém a área de toque.
 - Estado sem desenho no Figma (foco, desligado, carregando, vazio, sem internet) usa as cores e os componentes que já existem.
 - As datas do Figma são do calendário de 2025. Para comparar telas, use o relógio em 26/12/2025.
+- Texto para o WhatsApp só sai de `src/whatsapp/textos.ts`. O resumo lê só a agenda pública, também na administração.
+- A página da agenda fica montada atrás de `/compromisso/:id`, para o detalhe fechar sem perder a rolagem.
+
+## Organização
+
+- `App.tsx` só liga endereço e página. Página só junta seções e janelas. Seção só mostra o que recebe.
+- Estado, busca e ações ficam em um controlador: `use...` em `controladores/`, sem nada de visual.
+- Regra sem tela fica em função pura, com teste, como em `regras.ts`.
+- Cada área tem a sua pasta, com as mesmas divisões de `src/agenda`. O que serve a mais de uma área vai para `src/componentes`.
+- Antes de criar uma peça, procure em `src/componentes`. Se um bloco de classes aparecer duas vezes, vira componente.
+- Endereço de página só em `src/enderecos.ts`. Janela com endereço próprio usa `LinkDeJanela`.
+- Movimento só pelas classes `animate-*` de `src/estilos/movimento.css`, que respeitam quem pede menos movimento.
 
 ## Banco
 
@@ -38,12 +50,13 @@ Responda e escreva em português do Brasil, em frases simples.
 - O Supabase libera tudo que nasce em `public`. Toda tabela, visão ou função nova começa com `revoke all ... from public, anon, authenticated`, e só o necessário volta com `grant`.
 - Toda permissão nova ganha teste em `supabase/testes/permissoes.test.ts` para visitante, usuário comum, música e admin.
 - Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
+- Intercessão é vermelha e pública, como a Missa. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
 - Função com `security definer` leva `set search_path = ''`.
 
 ## Trabalho
 
 - Uma etapa por vez, em branch própria. No fim, mostre o resultado e siga para a próxima.
-- Nenhum commit sem o ok do Victor, e no máximo um por história. Em português: `tipo(escopo): descrição`.
+- Nenhum commit sem o ok do Victor, e no máximo um por história. Em português: `tipo(escopo): descrição`, só com o nome dele, sem linha de coautor nem link.
 - Peça ok antes de fazer push, publicar, instalar programa no computador, mexer no Supabase de produção ou mudar o status das histórias no Notion.
 - Segredos só no `.env`. A chave de serviço do Supabase nunca vai para o navegador.
 - Confira cada tela no navegador em 390px e 1440px, nos dois temas, ao lado do Figma.
