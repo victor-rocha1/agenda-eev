@@ -7,7 +7,7 @@ import Modal, { UnsavedModal, useModal } from '../../components/Modal/Modal';
 import { OPCOES_DE_TIPO } from '../../components/Tag/Tag';
 import useFormulario from './useFormulario';
 import { criarCompromisso } from '../../../data/compromissos';
-import { explicarTipo, PARTICIPANTES } from '../../../utils/compromissos';
+import { explicarTipo, PARTICIPANTES, QUEM_VE_A_MISSA } from '../../../utils/compromissos';
 import { trocarTipo } from '../../../utils/formulario';
 
 export default function FormularioDeCompromisso({ inicial, aoSalvar, aoFechar }) {
@@ -105,6 +105,14 @@ function Campos({ controlador, rotuloDeSalvar }) {
         </p>
       </div>
 
+      {rascunho.tipo === 'missa' && (
+        <RadioGroup
+          rotulo="Quem vê"
+          opcoes={QUEM_VE_A_MISSA}
+          valor={rascunho.participantes}
+          aoMudar={(participantes) => mudar({ participantes })}
+        />
+      )}
       {rascunho.tipo === 'reuniao' && (
         <RadioGroup
           rotulo="Quem participa"

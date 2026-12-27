@@ -194,7 +194,7 @@ function BlocoPulado({ bloco, aoTrazer }) {
 const CORES = {
   Marianas: 'bg-tag-missa-fundo text-tag-missa-texto',
   Animadas: 'bg-tag-reuniao-fundo text-tag-reuniao-texto',
-  Oração: 'bg-tag-encontro-fundo text-tag-encontro-texto',
+  Oração: 'bg-tag-evento-fundo text-tag-evento-texto',
 };
 
 export function NomeDoBloco({ bloco: { nome, extra } }) {

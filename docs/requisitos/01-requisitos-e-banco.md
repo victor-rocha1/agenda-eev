@@ -28,7 +28,8 @@ Os papéis são mudados só no banco. A pessoa vê as novas áreas ao recarregar
 ## Tipos de compromisso
 | Tipo | Agenda pública | Tela de Música | Escala e repertório |
 |---|---|---|---|
-| Missa | Sim | Sim | Sim |
+| Missa da escala (pedido do Victor em 27/12/2026) | Não | Sim | Sim |
+| Missa de todos, como Páscoa e tríduos | Sim | Sim | Sim |
 | Noite de Louvor | Sim | Sim | Sim |
 | Intercessão (pedido do Victor em 27/12/2026) | Sim | Não | Não |
 | Missão | Sim | Sim | Sim |

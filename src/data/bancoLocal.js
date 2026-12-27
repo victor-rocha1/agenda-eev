@@ -6,7 +6,7 @@ import { calendarioDe2027 } from './calendario2027';
  * falam com ele, e são eles que passam para o Supabase na etapa do login.
  */
 
-const CHAVE = 'agenda-eev:2027';
+const CHAVE = 'agenda-eev:calendario-2027';
 
 export function lerBanco() {
   const guardado = localStorage.getItem(CHAVE);

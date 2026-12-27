@@ -57,6 +57,7 @@ Responda e escreva em português do Brasil, em frases simples.
 - Toda permissão nova ganha teste em `supabase/testes/permissoes.test.js` para visitante, usuário comum, música e liderança.
 - Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
 - Horário e local podem ficar vazios: a tela mostra "a confirmar". Nunca inventar o que falta.
+- A missa da escala é só da equipe de música (`participantes` = `musica`). A de todos, como Páscoa e tríduos, fica com o campo vazio e aparece na agenda pública. Pedido do Victor em 27/12/2026.
 - Evento (retiro, encontro, festa) é cinza e público, sem escala nem repertório. O calendário de 2027 está em `src/data/calendario2027.js`.
 - Intercessão é vermelha e pública, como a Missa. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
 - A Música só grava pela função `salvar_musica`, que salva tudo ou nada e recusa versão velha.

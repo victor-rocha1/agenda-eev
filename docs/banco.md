@@ -44,7 +44,7 @@ SELECT id,
     status,
     motivo_cancelamento
    FROM compromissos
-  WHERE (tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'intercessao'::tipo_de_compromisso, 'evento'::tipo_de_compromisso, 'missao'::tipo_de_compromisso])) OR tipo = 'reuniao'::tipo_de_compromisso AND participantes = 'todos'::participantes_da_reuniao;
+  WHERE (tipo = ANY (ARRAY['missa'::tipo_de_compromisso, 'noite_louvor'::tipo_de_compromisso, 'intercessao'::tipo_de_compromisso, 'evento'::tipo_de_compromisso, 'missao'::tipo_de_compromisso])) AND participantes IS NULL OR tipo = 'reuniao'::tipo_de_compromisso AND participantes = 'todos'::participantes_da_reuniao;
 ```
 
 ### blocos
@@ -97,33 +97,33 @@ Tudo que entra na agenda, público ou interno.
 
 **Colunas**
 
-| Coluna                | Tipo                     | Obrigatória | Padrão                           | Para que serve                                                                          |
-| --------------------- | ------------------------ | ----------- | -------------------------------- | --------------------------------------------------------------------------------------- |
-| `id`                  | uuid                     | Sim         | `gen_random_uuid()`              | Identificação do compromisso. Vai no link dele.                                         |
-| `titulo`              | text                     | Sim         |                                  | Nome que aparece na agenda.                                                             |
-| `tipo`                | tipo_de_compromisso      | Sim         |                                  | Missa, Noite de Louvor, Intercessão, Missão, Ensaio ou Reunião. Decide a cor e quem vê. |
-| `participantes`       | participantes_da_reuniao | Não         |                                  | Só em reunião: quem participa e, por isso, quem vê.                                     |
-| `data`                | date                     | Sim         |                                  | Data em Brasília.                                                                       |
-| `hora_inicio`         | time without time zone   | Não         |                                  | Hora de início em Brasília. Vazia: a confirmar.                                         |
-| `hora_fim`            | time without time zone   | Não         |                                  | Vazia: sem horário de fim. Menor que o início: termina no dia seguinte.                 |
-| `local`               | text                     | Não         |                                  | Onde acontece. Vazio: a confirmar.                                                      |
-| `descricao`           | text                     | Não         |                                  | Texto livre que aparece no detalhe.                                                     |
-| `exige_preparo`       | boolean                  | Sim         | `false`                          | Marca interna. O público nunca recebe.                                                  |
-| `status`              | status_do_compromisso    | Sim         | `'ativo'::status_do_compromisso` | O cancelado continua na agenda, riscado.                                                |
-| `motivo_cancelamento` | text                     | Não         |                                  | Aparece para todos. Só existe em cancelado.                                             |
-| `criado_em`           | timestamp with time zone | Sim         | `now()`                          | Quando foi cadastrado.                                                                  |
-| `atualizado_em`       | timestamp with time zone | Sim         | `now()`                          | Última mudança. O banco preenche sozinho.                                               |
+| Coluna                | Tipo                     | Obrigatória | Padrão                           | Para que serve                                                                                                                                        |
+| --------------------- | ------------------------ | ----------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                  | uuid                     | Sim         | `gen_random_uuid()`              | Identificação do compromisso. Vai no link dele.                                                                                                       |
+| `titulo`              | text                     | Sim         |                                  | Nome que aparece na agenda.                                                                                                                           |
+| `tipo`                | tipo_de_compromisso      | Sim         |                                  | Missa, Noite de Louvor, Intercessão, Missão, Ensaio ou Reunião. Decide a cor e quem vê.                                                               |
+| `participantes`       | participantes_da_reuniao | Não         |                                  | Quem participa e, por isso, quem vê. Em reunião é obrigatório. Em missa, vazio é para todos e musica é só para a equipe. Nos outros tipos fica vazio. |
+| `data`                | date                     | Sim         |                                  | Data em Brasília.                                                                                                                                     |
+| `hora_inicio`         | time without time zone   | Não         |                                  | Hora de início em Brasília. Vazia: a confirmar.                                                                                                       |
+| `hora_fim`            | time without time zone   | Não         |                                  | Vazia: sem horário de fim. Menor que o início: termina no dia seguinte.                                                                               |
+| `local`               | text                     | Não         |                                  | Onde acontece. Vazio: a confirmar.                                                                                                                    |
+| `descricao`           | text                     | Não         |                                  | Texto livre que aparece no detalhe.                                                                                                                   |
+| `exige_preparo`       | boolean                  | Sim         | `false`                          | Marca interna. O público nunca recebe.                                                                                                                |
+| `status`              | status_do_compromisso    | Sim         | `'ativo'::status_do_compromisso` | O cancelado continua na agenda, riscado.                                                                                                              |
+| `motivo_cancelamento` | text                     | Não         |                                  | Aparece para todos. Só existe em cancelado.                                                                                                           |
+| `criado_em`           | timestamp with time zone | Sim         | `now()`                          | Quando foi cadastrado.                                                                                                                                |
+| `atualizado_em`       | timestamp with time zone | Sim         | `now()`                          | Última mudança. O banco preenche sozinho.                                                                                                             |
 
 **Chaves e regras**
 
-| O que é        | Nome                          | Regra                                                                                |
-| -------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
-| Chave primária | `compromissos_pkey`           | `PRIMARY KEY (id)`                                                                   |
-| Conferência    | `fim_so_com_inicio`           | `CHECK (hora_fim IS NULL OR hora_inicio IS NOT NULL)`                                |
-| Conferência    | `local_preenchido`            | `CHECK (btrim(local) <> ''::text)`                                                   |
-| Conferência    | `motivo_so_em_cancelado`      | `CHECK (motivo_cancelamento IS NULL OR status = 'cancelado'::status_do_compromisso)` |
-| Conferência    | `participantes_so_em_reuniao` | `CHECK ((tipo = 'reuniao'::tipo_de_compromisso) = (participantes IS NOT NULL))`      |
-| Conferência    | `titulo_preenchido`           | `CHECK (btrim(titulo) <> ''::text)`                                                  |
+| O que é        | Nome                          | Regra                                                                                                                                                                                                                                     |
+| -------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chave primária | `compromissos_pkey`           | `PRIMARY KEY (id)`                                                                                                                                                                                                                        |
+| Conferência    | `fim_so_com_inicio`           | `CHECK (hora_fim IS NULL OR hora_inicio IS NOT NULL)`                                                                                                                                                                                     |
+| Conferência    | `local_preenchido`            | `CHECK (btrim(local) <> ''::text)`                                                                                                                                                                                                        |
+| Conferência    | `motivo_so_em_cancelado`      | `CHECK (motivo_cancelamento IS NULL OR status = 'cancelado'::status_do_compromisso)`                                                                                                                                                      |
+| Conferência    | `participantes_so_em_reuniao` | `CHECK ( CASE tipo WHEN 'reuniao'::tipo_de_compromisso THEN participantes IS NOT NULL WHEN 'missa'::tipo_de_compromisso THEN participantes IS NULL OR participantes = 'musica'::participantes_da_reuniao ELSE participantes IS NULL END)` |
+| Conferência    | `titulo_preenchido`           | `CHECK (btrim(titulo) <> ''::text)`                                                                                                                                                                                                       |
 
 **Índices**
 
@@ -398,3 +398,4 @@ Rodam nesta ordem, em um banco vazio.
 9. `20261227150000_descricoes.sql`
 10. `20261227160000_tipo_evento.sql`
 11. `20261227160100_horario_e_local_a_confirmar.sql`
+12. `20261227163000_missa_so_da_musica.sql`

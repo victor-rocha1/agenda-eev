@@ -24,6 +24,7 @@ beforeAll(async () => {
   }
   for (const [titulo, tipo, participantes] of [
     ['Missa', 'missa', null],
+    ['Missa da escala', 'missa', 'musica'],
     ['Louvor', 'noite_louvor', null],
     ['Missão', 'missao', null],
     ['Intercessão', 'intercessao', null],
@@ -159,12 +160,12 @@ describe('compromissos', () => {
 
   it('a música vê todos, menos a reunião da administração', async () => {
     expect(await titulos('musica', 'compromissos')).toEqual(
-      [...PUBLICOS, 'Ensaio', 'Reunião da música'].sort(),
+      [...PUBLICOS, 'Ensaio', 'Missa da escala', 'Reunião da música'].sort(),
     );
   });
 
   it('o admin vê todos', async () => {
-    expect(await titulos('admin', 'compromissos')).toHaveLength(9);
+    expect(await titulos('admin', 'compromissos')).toHaveLength(10);
   });
 
   const INCLUIR = `insert into compromissos (titulo, tipo, data, hora_inicio, local)
@@ -178,8 +179,8 @@ describe('compromissos', () => {
 
   it('o admin cria, altera e exclui', async () => {
     expect(await mudou('admin', INCLUIR)).toBe(1);
-    expect(await mudou('admin', `update compromissos set titulo = 'x'`)).toBe(9);
-    expect(await mudou('admin', 'delete from compromissos')).toBe(9);
+    expect(await mudou('admin', `update compromissos set titulo = 'x'`)).toBe(10);
+    expect(await mudou('admin', 'delete from compromissos')).toBe(10);
   });
 });
 
@@ -273,6 +274,6 @@ describe('mudança de papel', () => {
     await banco.query('update usuarios set papel = null where id = $1', [pessoas.musica]);
     expect(await titulos('musica', 'compromissos')).toEqual([]);
     await banco.query(`update usuarios set papel = 'eev02' where id = $1`, [pessoas.musica]);
-    expect(await titulos('musica', 'compromissos')).toHaveLength(8);
+    expect(await titulos('musica', 'compromissos')).toHaveLength(9);
   });
 });

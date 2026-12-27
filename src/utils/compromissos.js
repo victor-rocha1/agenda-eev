@@ -66,10 +66,10 @@ export function temRepertorio(tipo) {
   return tipo === 'missa' || tipo === 'noite_louvor' || tipo === 'missao';
 }
 
+/** A missa da escala é só da equipe de música. */
 export function ehPublico({ tipo, participantes }) {
-  return (
-    temRepertorio(tipo) || tipo === 'intercessao' || tipo === 'evento' || participantes === 'todos'
-  );
+  if (tipo === 'reuniao') return participantes === 'todos';
+  return tipo !== 'ensaio' && participantes !== 'musica';
 }
 
 export function ehDaMusica({ tipo, participantes }) {
@@ -83,6 +83,7 @@ export function quemVe(compromisso) {
 
 /** Frase do cadastro, que muda com o tipo escolhido. */
 export function explicarTipo(tipo) {
+  if (tipo === 'missa') return 'Tem escala e repertório. Escolha abaixo quem vê.';
   if (temRepertorio(tipo)) return 'Aparece para todos na agenda e para a equipe de música.';
   if (tipo === 'reuniao') return 'Quem vê depende de quem participa.';
   return tipo === 'ensaio'
@@ -102,6 +103,12 @@ export const PARTICIPANTES = [
     rotulo: 'Liderança',
     explicacao: 'Aparece só para a liderança.',
   },
+];
+
+/** Na missa, "todos" é o campo vazio. */
+export const QUEM_VE_A_MISSA = [
+  { valor: 'musica', rotulo: 'Equipe de música', explicacao: 'Missa da escala do ministério.' },
+  { valor: null, rotulo: 'Todos', explicacao: 'Aparece na agenda pública, como Páscoa e tríduos.' },
 ];
 
 export const SEM_FILTRO = { tipo: 'todos', status: 'todos', soComPreparo: false };

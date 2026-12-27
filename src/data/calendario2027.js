@@ -3,8 +3,8 @@ import { posicaoNaSemana, somarDias } from '../utils/datas';
 
 /*
  * Calendário de 2027 que o Victor mandou em 27/12/2026. Horário ou local vazio aparece como
- * "a confirmar". As datas que faltam confirmar ficaram de fora: Carnaval (17/02), Formação para
- * novos membros, Noite de Louvor de julho, retiro de fevereiro, tríduo e festa do Verbo Divino.
+ * "a confirmar". Ficaram de fora o Carnaval, a pedido dele, e o que ainda não tem data: retiro de
+ * fevereiro, tríduo e festa do Verbo Divino.
  */
 
 const IGREJA = 'Igreja Nossa Senhora da Conceição';
@@ -25,8 +25,6 @@ const DATAS_MARCADAS = [
     IGREJA,
     '14:00',
   ],
-  ['2027-02-06', 'evento', 'Carnaval'],
-  ['2027-02-07', 'evento', 'Carnaval'],
   ['2027-02-08', 'evento', 'Encontro de Carnaval (Em Espírito e em Verdade)', IGREJA, '09:00'],
   ['2027-02-27', 'noite_louvor', 'Noite de Louvor – Pós-Retiro', IGREJA],
   ['2027-03-20', 'noite_louvor', LOUVOR, IGREJA, '19:00'],
@@ -35,6 +33,7 @@ const DATAS_MARCADAS = [
   ['2027-03-26', 'missa', 'Paixão de Cristo', IGREJA],
   ['2027-03-27', 'missa', 'Vigília Pascal', IGREJA],
   ['2027-03-28', 'missa', 'Páscoa', IGREJA],
+  ['2027-04-10', 'evento', 'Formação para novos membros'],
   ['2027-04-24', 'noite_louvor', LOUVOR, IGREJA],
   ['2027-05-08', 'evento', 'Encontro das Mulheres'],
   ['2027-05-16', 'missa', 'Solenidade de Pentecostes'],
@@ -43,6 +42,7 @@ const DATAS_MARCADAS = [
   ['2027-05-23', 'missa', 'Solenidade da Santíssima Trindade'],
   ['2027-05-29', 'noite_louvor', LOUVOR, IGREJA],
   ['2027-06-26', 'noite_louvor', LOUVOR, IGREJA],
+  ['2027-07-17', 'noite_louvor', LOUVOR, IGREJA],
   ['2027-08-06', 'evento', RETIRO, CANA],
   ['2027-08-07', 'evento', RETIRO, CANA],
   ['2027-08-08', 'evento', RETIRO, CANA],
@@ -88,13 +88,13 @@ function intercessaoAntesDe({ data }) {
   });
 }
 
-/** Missas em que o ministério toca, no 2º e no 4º domingo, e a reunião do 2º domingo. */
+/** Missas da escala, que só a equipe de música vê, no 2º e no 4º domingo, e a reunião do 2º domingo. */
 function todoMes() {
   const meses = Array.from({ length: 12 }, (_, posicao) => mudarMes('2027-01', posicao));
-  return meses.flatMap((mes) => {
+  const compromissos = meses.flatMap((mes) => {
     const [segundo, quarto] = [domingoDoMes(mes, 2), domingoDoMes(mes, 4)];
     const missa = (data, hora_inicio) =>
-      criar({ data, hora_inicio, tipo: 'missa', titulo: 'Missa' });
+      criar({ data, hora_inicio, tipo: 'missa', titulo: 'Missa', participantes: 'musica' });
     return [
       missa(segundo, '07:00'),
       criar({
@@ -109,6 +109,8 @@ function todoMes() {
       missa(quarto, '10:30'),
     ];
   });
+  // Nesse domingo o foco é o retiro.
+  return compromissos.filter(({ data }) => data !== '2027-08-08');
 }
 
 function domingoDoMes(mes, qual) {

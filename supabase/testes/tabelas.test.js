@@ -96,6 +96,13 @@ describe('compromissos', () => {
     await expect(criarCompromisso('reuniao')).rejects.toThrow('participantes_so_em_reuniao');
   });
 
+  it('a missa pode ser de todos ou só da equipe de música', async () => {
+    await expect(criarCompromisso('missa', 'musica')).resolves.toBeTruthy();
+    await expect(criarCompromisso('missa', 'administracao')).rejects.toThrow(
+      'participantes_so_em_reuniao',
+    );
+  });
+
   it.each(['missa', 'noite_louvor', 'missao', 'intercessao', 'evento', 'ensaio'])(
     'recusa %s com participantes',
     async (tipo) => {

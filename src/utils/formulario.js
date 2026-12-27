@@ -7,7 +7,7 @@ export function rascunhoVazio(data = '') {
   return {
     titulo: '',
     tipo: 'missa',
-    participantes: null,
+    participantes: participantesDe('missa'),
     data,
     hora_inicio: '',
     hora_fim: '',
@@ -39,9 +39,16 @@ export function copiaDe(compromisso) {
   return { ...rascunhoDe(compromisso), data: '' };
 }
 
-/** Trocar o tipo limpa quem participa, que só existe em reunião. */
+/** A missa começa só para a equipe de música, e a pessoa abre para todos se quiser. */
+function participantesDe(tipo) {
+  return tipo === 'missa' ? 'musica' : null;
+}
+
+/** Trocar o tipo recomeça a escolha de quem participa. */
 export function trocarTipo(rascunho, tipo) {
-  return tipo === rascunho.tipo ? rascunho : { ...rascunho, tipo, participantes: null };
+  return tipo === rascunho.tipo
+    ? rascunho
+    : { ...rascunho, tipo, participantes: participantesDe(tipo) };
 }
 
 export function validar(rascunho) {

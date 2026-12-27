@@ -4,6 +4,7 @@ import { ehDaMusica, ehPublico, quemVe, temRepertorio } from '../utils/compromis
 describe('quem vê cada tipo', () => {
   it.each([
     ['missa', null, 'Todos', true, true],
+    ['missa', 'musica', 'Música e liderança', true, true],
     ['noite_louvor', null, 'Todos', true, true],
     ['missao', null, 'Todos', true, true],
     ['intercessao', null, 'Todos', false, false],

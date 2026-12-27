@@ -68,9 +68,14 @@ describe('avisos', () => {
   });
 });
 
+it('a missa nova começa só para a equipe de música', () => {
+  expect(rascunhoVazio()).toMatchObject({ tipo: 'missa', participantes: 'musica' });
+  expect(trocarTipo({ ...completo, tipo: 'ensaio' }, 'missa').participantes).toBe('musica');
+});
+
 it('trocar o tipo limpa quem participa', () => {
   const reuniao = { ...completo, tipo: 'reuniao', participantes: 'musica' };
-  expect(trocarTipo(reuniao, 'missa').participantes).toBeNull();
+  expect(trocarTipo(reuniao, 'evento').participantes).toBeNull();
   expect(trocarTipo(reuniao, 'reuniao').participantes).toBe('musica');
 });
 

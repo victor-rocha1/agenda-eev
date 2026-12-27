@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calendarioDe2027 } from '../data/calendario2027';
+import { ehPublico } from '../utils/compromissos';
 import { posicaoNaSemana, somarDias } from '../utils/datas';
 
 const DOMINGO = 0;
@@ -19,6 +20,7 @@ describe('calendário de 2027', () => {
       '2027-04-24',
       '2027-05-29',
       '2027-06-26',
+      '2027-07-17',
       '2027-08-28',
       '2027-11-27',
     ]);
@@ -31,19 +33,20 @@ describe('calendário de 2027', () => {
 
   it('tem as missas do 2º e do 4º domingo de cada mês, nos horários certos', () => {
     const missas = calendario.filter(({ titulo }) => titulo === 'Missa');
-    expect(missas).toHaveLength(48);
+    expect(missas).toHaveLength(46);
+    // São as missas da escala: só a equipe de música vê.
+    expect(missas.every((missa) => !ehPublico(missa))).toBe(true);
     const horarios = (data) => missas.filter((m) => m.data === data).map((m) => m.hora_inicio);
     expect(horarios('2027-01-10')).toEqual(['07:00', '19:00']);
     expect(horarios('2027-01-24')).toEqual(['07:00', '10:30']);
     // Agosto começa em um domingo.
-    expect(horarios('2027-08-08')).toEqual(['07:00', '19:00']);
     expect(horarios('2027-08-22')).toEqual(['07:00', '10:30']);
     expect(missas.every(({ data }) => posicaoNaSemana(data) === DOMINGO)).toBe(true);
   });
 
   it('tem a reunião do ministério no 2º domingo, às 8h30', () => {
     const reunioes = comTitulo('Reunião do Ministério');
-    expect(reunioes).toHaveLength(12);
+    expect(reunioes).toHaveLength(11);
     expect(reunioes[0]).toMatchObject({
       data: '2027-01-10',
       hora_inicio: '08:30',
@@ -55,7 +58,12 @@ describe('calendário de 2027', () => {
     expect(datas(comTitulo('Retiro'))).toEqual(['2027-08-06', '2027-08-07', '2027-08-08']);
     const triduos = comTitulo('Tríduo');
     expect(triduos).toHaveLength(11);
-    expect(triduos.every(({ tipo }) => tipo === 'missa')).toBe(true);
+    expect(triduos.every((triduo) => triduo.tipo === 'missa' && ehPublico(triduo))).toBe(true);
+  });
+
+  it('tem só o retiro no 2º domingo de agosto', () => {
+    const noDia = calendario.filter(({ data }) => data === '2027-08-08');
+    expect(noDia.map(({ titulo }) => titulo)).toEqual(['Retiro Em Espírito e em Verdade']);
   });
 
   it('deixa sem horário e sem local o que ainda não foi definido', () => {
@@ -65,11 +73,9 @@ describe('calendário de 2027', () => {
     expect(mulheres).toMatchObject({ data: '2027-05-08', hora_inicio: null, local: null });
   });
 
-  it('não inventa as datas que faltam confirmar', () => {
-    expect(comTitulo('Formação')).toEqual([]);
-    expect(
-      calendario.filter(({ data }) => data.startsWith('2027-07-1') && data > '2027-07-11'),
-    ).toEqual([]);
+  it('tem a Formação em 10/04, e deixa de fora o Carnaval e o que está sem data', () => {
+    expect(datas(comTitulo('Formação'))).toEqual(['2027-04-10']);
+    expect(comTitulo('Carnaval')).toEqual([]);
     expect(calendario.some(({ titulo }) => /Festa d[oe] Verbo Divino/.test(titulo))).toBe(false);
     expect(calendario.every(({ data }) => data.startsWith('2027-'))).toBe(true);
   });

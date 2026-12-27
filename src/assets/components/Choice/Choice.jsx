@@ -121,7 +121,7 @@ export function RadioGroup({ rotulo, opcoes, valor, erro, aoMudar }) {
         const marcada = opcao.valor === valor;
         return (
           <label
-            key={opcao.valor}
+            key={opcao.rotulo}
             className={`relative flex cursor-pointer gap-3 rounded-grupo border bg-fundo-base px-3.5 py-3 transition-colors duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-texto-principal ${marcada ? 'border-texto-principal' : erro ? 'border-estado-erro' : 'border-borda-controle'}`}
           >
             <input

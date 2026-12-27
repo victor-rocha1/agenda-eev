@@ -104,6 +104,26 @@ describe('cadastro', () => {
     expect(screen.getByText('Compromisso salvo.')).toBeTruthy();
   });
 
+  it('a missa nova só aparece para o público quando a pessoa escolhe', async () => {
+    const { usuario } = abrir('/lideranca', victor);
+    for (const [titulo, todos] of [
+      ['Missa da escala', false],
+      ['Missa de Páscoa', true],
+    ]) {
+      await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
+      const tela = within(await janela('Novo compromisso'));
+      await usuario.type(tela.getByLabelText('Título'), titulo);
+      await usuario.type(tela.getByLabelText('Data'), '2026-03-29');
+      expect(tela.getByRole('radio', { name: /Equipe de música/ })).toHaveProperty('checked', true);
+      if (todos) await usuario.click(tela.getByRole('radio', { name: /Todos/ }));
+      await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
+      await waitFor(() => expect(endereco()).toBe('/lideranca'));
+    }
+    const publicos = (await fonte.lerAgendaPublica()).map(({ titulo }) => titulo);
+    expect(publicos).toContain('Missa de Páscoa');
+    expect(publicos).not.toContain('Missa da escala');
+  });
+
   it('cadastra um evento só com a data, e a agenda mostra o que falta confirmar', async () => {
     const { usuario } = abrir('/lideranca', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
@@ -241,6 +261,7 @@ describe('dia do calendário', () => {
     const tela = within(await janela('Novo compromisso'));
     expect(tela.getByLabelText('Data')).toHaveProperty('value', '2025-12-30');
     await usuario.type(tela.getByLabelText('Título'), 'Missa Extra');
+    await usuario.click(tela.getByRole('radio', { name: /Todos/ }));
     await usuario.type(tela.getByLabelText('Início (opcional)'), '10:00');
     await usuario.type(tela.getByLabelText('Local (opcional)'), 'Matriz');
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
