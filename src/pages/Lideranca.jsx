@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useMatch, useSearchParams } from 'react-router';
+import Title from '../assets/components/Title/Title';
 import Button from '../assets/components/Button/Button';
 import { Checkbox, Filter } from '../assets/components/Choice/Choice';
 import { Toast, useToast } from '../assets/components/Message/Message';
@@ -19,19 +20,29 @@ import { copiaDe, rascunhoVazio } from '../utils/formulario';
 import { useAgora, useLeitura } from '../utils/hooks';
 
 export default function Lideranca() {
-  const admin = useLideranca();
-  const { leitura, cadastro, emEdicao, resumo } = admin;
-  if (admin.edicaoNaoEncontrada) return <Navigate to={ENDERECOS.admin} replace />;
+  const lideranca = useLideranca();
+  const { leitura, cadastro, emEdicao, resumo } = lideranca;
+  if (lideranca.edicaoNaoEncontrada) return <Navigate to={ENDERECOS.lideranca} replace />;
 
   return (
     <>
-      <Topo titulo="Administração">Cadastre e organize todos os compromissos.</Topo>
+      <Topo>
+        <Title leve="área da" forte="Liderança">
+          Cadastre e organize todos os compromissos.
+        </Title>
+      </Topo>
 
       <Page>
         <Acoes aoAbrirResumo={resumo.abrir} desligadas={leitura.situacao !== 'pronta'} />
-        <Filtros filtros={admin.filtros} aoMudar={admin.mudarFiltros} />
-        <Carregamento leitura={leitura} oQue="os compromissos" aoTentarDeNovo={admin.tentarDeNovo}>
-          {() => <TabelaDeCompromissos futuros={admin.futuros} anteriores={admin.anteriores} />}
+        <Filtros filtros={lideranca.filtros} aoMudar={lideranca.mudarFiltros} />
+        <Carregamento
+          leitura={leitura}
+          oQue="os compromissos"
+          aoTentarDeNovo={lideranca.tentarDeNovo}
+        >
+          {() => (
+            <TabelaDeCompromissos futuros={lideranca.futuros} anteriores={lideranca.anteriores} />
+          )}
         </Carregamento>
       </Page>
 
@@ -39,26 +50,26 @@ export default function Lideranca() {
         <FormularioDeCompromisso
           key={cadastro.chave}
           inicial={cadastro.inicial}
-          aoSalvar={admin.aoSalvar}
-          aoFechar={admin.fecharJanela}
+          aoSalvar={lideranca.aoSalvar}
+          aoFechar={lideranca.fecharJanela}
         />
       )}
       {emEdicao && (
         <EdicaoDeCompromisso
           key={emEdicao.id}
           compromisso={emEdicao}
-          aoSalvar={admin.aoSalvar}
-          aoFechar={admin.fecharJanela}
+          aoSalvar={lideranca.aoSalvar}
+          aoFechar={lideranca.fecharJanela}
         />
       )}
       {resumo.aberto && leitura.dados && (
         <ResumoParaWhatsApp
           compromissos={leitura.dados.publicos}
-          agora={admin.agora}
+          agora={lideranca.agora}
           aoFechar={resumo.fechar}
         />
       )}
-      <Toast {...admin.mensagem} />
+      <Toast {...lideranca.mensagem} />
     </>
   );
 }
@@ -120,14 +131,14 @@ async function lerTudo() {
   return { compromissos, publicos };
 }
 
-/** Lista, filtros e janelas da Administração. */
+/** Lista, filtros e janelas da Liderança. */
 function useLideranca() {
   const agora = useAgora();
   const { leitura, atualizar, tentarDeNovo } = useLeitura(lerTudo);
   const [filtros, setFiltros] = useState(SEM_FILTRO);
   const [resumoAberto, setResumoAberto] = useState(false);
   const { mensagem, avisar } = useToast();
-  const fecharJanela = useCloseModal(ENDERECOS.admin);
+  const fecharJanela = useCloseModal(ENDERECOS.lideranca);
   const [busca] = useSearchParams();
   const idEmEdicao = useMatch(ENDERECOS.edicao)?.params.id;
   const cadastroAberto = useMatch(ENDERECOS.novo) !== null;

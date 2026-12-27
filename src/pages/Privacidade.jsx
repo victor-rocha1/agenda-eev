@@ -1,3 +1,4 @@
+import Title from '../assets/components/Title/Title';
 import { ButtonLink } from '../assets/components/Button/Button';
 import Page, { CenterCard, TextBlock } from '../assets/components/Page/Page';
 import Topo from '../assets/sections/Topo/Topo';
@@ -16,7 +17,7 @@ const PARTES = [
   {
     titulo: 'Para que serve',
     texto:
-      'Para saber quem é da equipe de música ou da administração, e para montar as escalas. Nada é usado para outro fim.',
+      'Para saber quem é da equipe de música ou da liderança, e para montar as escalas. Nada é usado para outro fim.',
   },
   {
     titulo: 'Como apagar',
@@ -28,7 +29,11 @@ const PARTES = [
 export default function Privacidade() {
   return (
     <>
-      <Topo titulo="Privacidade">O que o sistema guarda e como apagar.</Topo>
+      <Topo>
+        <Title leve="sua" forte="Privacidade">
+          O que o sistema guarda e como apagar.
+        </Title>
+      </Topo>
       <Page>
         <CenterCard>
           {PARTES.map((parte) => (

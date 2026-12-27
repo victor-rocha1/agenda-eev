@@ -1,4 +1,5 @@
 import { useMatch, useSearchParams } from 'react-router';
+import Title from '../assets/components/Title/Title';
 import { Filter } from '../assets/components/Choice/Choice';
 import Message from '../assets/components/Message/Message';
 import { useCloseModal } from '../assets/components/Modal/Modal';
@@ -22,10 +23,12 @@ export default function Musica() {
 
   return (
     <>
-      <Topo titulo="Equipe de Música">
-        {filtros.periodo === 'anteriores'
-          ? 'Compromissos que já passaram, do mais recente ao mais antigo.'
-          : 'Escala e repertório dos próximos compromissos.'}
+      <Topo>
+        <Title leve="equipe de" forte="Música">
+          {filtros.periodo === 'anteriores'
+            ? 'Compromissos que já passaram, do mais recente ao mais antigo.'
+            : 'Escala e repertório dos próximos compromissos.'}
+        </Title>
       </Topo>
 
       <Page>

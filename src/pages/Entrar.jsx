@@ -1,4 +1,5 @@
 import { Link, Navigate, useSearchParams } from 'react-router';
+import Title from '../assets/components/Title/Title';
 import { ErrorText } from '../assets/components/Message/Message';
 import { atributosDeAcao, ButtonLink } from '../assets/components/Button/Button';
 import { Spinner } from '../assets/components/Icon/Icon';
@@ -24,7 +25,11 @@ export default function Entrar() {
 
   return (
     <>
-      <Topo titulo="Entrar">A agenda é aberta para todos. Entre só se você é da equipe.</Topo>
+      <Topo>
+        <Title leve="entrar na" forte="Agenda">
+          A agenda é aberta para todos. Entre só se você é da equipe.
+        </Title>
+      </Topo>
       <Page>
         <CenterCard>
           {recado && <ErrorText>{recado}</ErrorText>}

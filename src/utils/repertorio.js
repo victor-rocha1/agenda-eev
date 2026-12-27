@@ -1,6 +1,7 @@
-/* O que vai e volta do banco. A ordem das listas é a ordem da tela e do texto copiado. */
-
-/* O que a pessoa edita. Cada item ganha um id, que só vale nesta tela. */
+/*
+ * A ordem das listas é a ordem da tela e do texto copiado. Enquanto a pessoa edita, cada item tem um
+ * id, que só vale nesta tela e não vai para o banco.
+ */
 
 export const MODELOS = {
   missa: {

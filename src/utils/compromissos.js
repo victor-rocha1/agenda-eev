@@ -68,7 +68,7 @@ export function ehDaMusica({ tipo, participantes }) {
 
 export function quemVe(compromisso) {
   if (ehPublico(compromisso)) return 'Todos';
-  return ehDaMusica(compromisso) ? 'Música e administração' : 'Só administração';
+  return ehDaMusica(compromisso) ? 'Música e liderança' : 'Só liderança';
 }
 
 /** Frase do cadastro, que muda com o tipo escolhido. */
@@ -76,7 +76,7 @@ export function explicarTipo(tipo) {
   if (temRepertorio(tipo)) return 'Aparece para todos na agenda e para a equipe de música.';
   if (tipo === 'reuniao') return 'Quem vê depende de quem participa.';
   return tipo === 'ensaio'
-    ? 'Aparece para músicos e administradores.'
+    ? 'Aparece para a equipe de música e a liderança.'
     : 'Aparece para todos na agenda.';
 }
 
@@ -85,12 +85,12 @@ export const PARTICIPANTES = [
   {
     valor: 'musica',
     rotulo: 'Equipe de música',
-    explicacao: 'Aparece para músicos e administradores.',
+    explicacao: 'Aparece para a equipe de música e a liderança.',
   },
   {
     valor: 'administracao',
-    rotulo: 'Administração',
-    explicacao: 'Aparece só para administradores.',
+    rotulo: 'Liderança',
+    explicacao: 'Aparece só para a liderança.',
   },
 ];
 

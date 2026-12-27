@@ -3,7 +3,7 @@ import { ehPublico } from '../utils/compromissos';
 
 /**
  * Lê a agenda pública. No Supabase, lê a visão agenda_publica, e nunca a tabela compromissos, para
- * que nem o admin copie algo que não é público.
+ * que nem a liderança copie algo que não é público.
  */
 export async function lerAgendaPublica() {
   return lerBanco()
@@ -29,7 +29,7 @@ export async function lerQuaisExigemPreparo() {
     .map(({ id }) => id);
 }
 
-/** Todos os compromissos, de todos os tipos. No Supabase, só o admin recebe tudo. */
+/** Todos os compromissos, de todos os tipos. No Supabase, só a liderança recebe tudo. */
 export async function lerCompromissos() {
   return lerBanco().compromissos;
 }

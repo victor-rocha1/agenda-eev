@@ -16,7 +16,7 @@ export default function App() {
       <Route element={<Agenda />}>
         <Route path={ENDERECOS.agenda} element={null} />
         <Route path={ENDERECOS.compromisso} element={null} />
-        <Route element={<AreaRestrita area="admin" />}>
+        <Route element={<AreaRestrita area="lideranca" />}>
           <Route path={ENDERECOS.novoNaAgenda} element={null} />
         </Route>
       </Route>
@@ -33,9 +33,9 @@ export default function App() {
         </Route>
         <Route path={ENDERECOS.repertorio} element={<RepertorioDoCompromisso />} />
       </Route>
-      <Route element={<AreaRestrita area="admin" />}>
+      <Route element={<AreaRestrita area="lideranca" />}>
         <Route element={<Lideranca />}>
-          <Route path={ENDERECOS.admin} element={null} />
+          <Route path={ENDERECOS.lideranca} element={null} />
           <Route path={ENDERECOS.novo} element={null} />
           <Route path={ENDERECOS.edicao} element={null} />
         </Route>

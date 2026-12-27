@@ -1,7 +1,7 @@
 import { temRepertorio } from './compromissos';
 import { hojeEmBrasilia } from './datas';
 
-/** O que está nos campos do cadastro. Campo vazio é texto vazio, como na tela. */
+/* O rascunho é o que está nos campos do cadastro. Campo vazio é texto vazio, como na tela. */
 
 export function rascunhoVazio(data = '') {
   return {

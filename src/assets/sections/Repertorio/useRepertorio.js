@@ -11,8 +11,6 @@ import {
   trocarModelo,
 } from '../../../utils/repertorio';
 
-/** Janelas da tela. Só uma fica aberta por vez. */
-
 /** Escala, link e repertório em edição, com o salvamento de tudo de uma vez. */
 export default function useRepertorio({ compromisso, salva }) {
   const [versao, setVersao] = useState(salva?.versao ?? 0);

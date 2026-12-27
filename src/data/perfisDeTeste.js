@@ -10,13 +10,13 @@ const PESSOAS = {
   Visitante: null,
   Membro: { nome: 'João', email: 'joao@exemplo.com', papel: null },
   Músico: { nome: 'Ana', email: 'ana@exemplo.com', papel: 'eev02' },
-  Admin: { nome: 'Victor', email: 'victor@exemplo.com', papel: 'eevadm' },
+  Liderança: { nome: 'Victor', email: 'victor@exemplo.com', papel: 'eevadm' },
 };
 
 export const PERFIS = Object.keys(PESSOAS);
 
 export function lerPerfil() {
-  return PERFIS.find((perfil) => perfil === sessionStorage.getItem(CHAVE)) ?? 'Admin';
+  return PERFIS.find((perfil) => perfil === sessionStorage.getItem(CHAVE)) ?? 'Liderança';
 }
 
 export function guardarPerfil(perfil) {

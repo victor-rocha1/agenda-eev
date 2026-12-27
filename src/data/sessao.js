@@ -21,11 +21,10 @@ export function usePodeAbrir(area) {
   return podeAbrir(area, useSessao().pessoa);
 }
 
-/** Vazio é usuário comum. Só muda direto no banco. */
-
-/** "conta" abre para qualquer pessoa que entrou. */
-
-/** O admin abre tudo, inclusive a Música. */
+/**
+ * O papel vazio é usuário comum. "conta" abre para qualquer pessoa que entrou, e a liderança abre
+ * tudo, inclusive a Música.
+ */
 export function podeAbrir(area, pessoa) {
   if (pessoa === null) return false;
   if (area === 'conta' || pessoa.papel === 'eevadm') return true;
@@ -34,6 +33,6 @@ export function podeAbrir(area, pessoa) {
 
 /** Nome do acesso na tela. Os códigos do banco nunca aparecem. */
 export function nomeDoPapel(papel) {
-  if (papel === 'eevadm') return 'Admin';
+  if (papel === 'eevadm') return 'Liderança';
   return papel === 'eev02' ? 'Músico' : 'Membro';
 }

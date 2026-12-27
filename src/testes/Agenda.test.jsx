@@ -119,7 +119,7 @@ describe('detalhe', () => {
 
   it('avisa quando o compromisso não existe e leva à agenda', async () => {
     const { usuario } = abrir('/compromisso/nao-existe');
-    await screen.findByRole('heading', { name: 'Compromisso não encontrado' });
+    await screen.findByRole('heading', { name: 'compromisso não encontrado' });
     await usuario.click(screen.getByRole('link', { name: 'Ver a agenda' }));
     expect(await screen.findByText('Reunião do Grupo')).toBeTruthy();
   });

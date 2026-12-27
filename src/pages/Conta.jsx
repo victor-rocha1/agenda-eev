@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Title from '../assets/components/Title/Title';
 import Button from '../assets/components/Button/Button';
 import Field from '../assets/components/Field/Field';
 import { ErrorText, Toast, useToast } from '../assets/components/Message/Message';
@@ -18,7 +19,11 @@ function DadosDaConta({ pessoa }) {
   const conta = useConta(pessoa);
   return (
     <>
-      <Topo titulo="Minha conta">Seus dados e seu acesso.</Topo>
+      <Topo>
+        <Title leve="minha" forte="Conta">
+          Seus dados e seu acesso.
+        </Title>
+      </Topo>
       <Page>
         <CenterCard>
           <SecaoDosDados pessoa={pessoa} controlador={conta} />
@@ -33,7 +38,7 @@ function DadosDaConta({ pessoa }) {
           aoFechar={conta.fecharJanela}
         />
       )}
-      {conta.janela === 'unico-admin' && <JanelaDoUnicoAdmin aoFechar={conta.fecharJanela} />}
+      {conta.janela === 'unico-lider' && <JanelaDoUnicoLider aoFechar={conta.fecharJanela} />}
       <Toast {...conta.mensagem} />
     </>
   );
@@ -72,7 +77,7 @@ function useConta(pessoa) {
     /** Quando dá certo a pessoa vira visitante, e o endereço da conta leva para a agenda. */
     excluir: () =>
       exclusao.executar(async () => {
-        if ((await excluirConta()) === 'unico-admin') setJanela('unico-admin');
+        if ((await excluirConta()) === 'unico-lider') setJanela('unico-lider');
       }),
     excluindo: exclusao.executando,
     erroAoExcluir: exclusao.erro,
@@ -97,7 +102,7 @@ function SecaoDosDados({ pessoa, controlador }) {
         <Informacao titulo="E-mail" explicacao="Vem da sua conta Google.">
           <p className="break-words">{pessoa.email}</p>
         </Informacao>
-        <Informacao titulo="Acesso" explicacao="Definido pela liderança.">
+        <Informacao titulo="Acesso">
           <p className="my-1 w-fit rounded-tag bg-texto-principal px-2 py-1 tipo-badge text-texto-invertido">
             {nomeDoPapel(pessoa.papel)}
           </p>
@@ -121,7 +126,7 @@ function Informacao({ titulo, explicacao, children }) {
     <div className="flex flex-col gap-1">
       <h2 className="tipo-rotulo">{titulo}</h2>
       {children}
-      <p className="tipo-apoio text-texto-secundario">{explicacao}</p>
+      {explicacao && <p className="tipo-apoio text-texto-secundario">{explicacao}</p>}
     </div>
   );
 }
@@ -130,7 +135,7 @@ function JanelaDeExclusao({ erro, excluindo, aoExcluir, aoFechar }) {
   return (
     <ConfirmModal
       titulo="Excluir sua conta?"
-      texto="Seu nome e seu e-mail saem do sistema, e você perde o acesso à Música e à Administração."
+      texto="Seu nome e seu e-mail saem do sistema, e você perde o acesso à Música e à Liderança."
       destaque="Seu nome continua nas escalas antigas."
       erro={erro}
       aoFechar={aoFechar}
@@ -148,12 +153,12 @@ function JanelaDeExclusao({ erro, excluindo, aoExcluir, aoFechar }) {
 }
 
 /** O banco recusou, porque a agenda ficaria sem ninguém para cuidar dela. */
-function JanelaDoUnicoAdmin({ aoFechar }) {
+function JanelaDoUnicoLider({ aoFechar }) {
   return (
     <ConfirmModal
-      titulo="Você é o único admin"
-      texto="Antes de excluir sua conta, marque outra pessoa como admin no banco de dados."
-      destaque="Sem um admin, ninguém consegue cadastrar compromissos."
+      titulo="Só você está na liderança"
+      texto="Antes de excluir sua conta, dê o acesso de Liderança a outra pessoa."
+      destaque="Sem ninguém na liderança, a agenda fica sem quem cuide dela."
       aoFechar={aoFechar}
       acoes={
         <Button variante="secundario" larguraTotal onClick={aoFechar}>

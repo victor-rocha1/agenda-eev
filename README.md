@@ -1,6 +1,6 @@
 # Agenda do Ministério Em Espírito e em Verdade
 
-Agenda pública do ministério, área da equipe de música e administração.
+Agenda pública do ministério, área da equipe de música e área da liderança.
 
 Feito com React, JavaScript, Vite, Tailwind e Supabase. A ligação do site com o Supabase entra nas próximas etapas.
 
@@ -19,7 +19,7 @@ O site abre em http://localhost:5173.
 
 Por enquanto o site usa os dados de exemplo de `src/data/exemplos.js`, contados a partir de hoje. O que você cadastra fica guardado só no seu navegador, e "Recomeçar os exemplos", no rodapé, volta ao começo.
 
-No mesmo rodapé, "Ver como" troca de pessoa sem senha: Visitante, Membro, Músico ou Admin. O site abre como Admin, com tudo liberado. Cada aba guarda a sua pessoa, então duas abas servem para testar duas pessoas ao mesmo tempo. "Entrar com Google" ainda não fala com o Google: entra como Membro. O rodapé não existe na versão publicada.
+No mesmo rodapé, "Ver como" troca de pessoa sem senha: Visitante, Membro, Músico ou Liderança. O site abre como Liderança, com tudo liberado. Cada aba guarda a sua pessoa, então duas abas servem para testar duas pessoas ao mesmo tempo. "Entrar com Google" ainda não fala com o Google: entra como Membro. O rodapé não existe na versão publicada.
 
 ## Comandos
 
@@ -49,10 +49,10 @@ As migrações ficam em `supabase/migrations` e rodam em ordem, em um banco vazi
 
 1. A pessoa entra no site uma vez com o Google.
 2. No painel do Supabase, abra a tabela `usuarios` e ache a linha pelo e-mail.
-3. Preencha `papel`: `eev02` para música, `eevadm` para admin, ou vazio para tirar o acesso.
+3. Preencha `papel`: `eev02` para música, `eevadm` para liderança, ou vazio para tirar o acesso.
 4. A pessoa recarrega a página.
 
-O primeiro admin é liberado do mesmo jeito. O banco recusa trocar o papel ou apagar o último admin.
+A primeira pessoa da liderança é liberada do mesmo jeito. O banco recusa tirar o papel ou apagar a última.
 
 ## Publicar, voltar e fazer backup
 

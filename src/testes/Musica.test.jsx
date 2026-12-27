@@ -47,7 +47,7 @@ describe('acesso', () => {
 
   it.each([ana, victor])('abre para $nome', async (pessoa) => {
     abrir('/musica', pessoa);
-    expect(await screen.findByRole('heading', { name: 'Equipe de Música' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'equipe de Música' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Música' })).toBeTruthy();
   });
 });
@@ -95,7 +95,9 @@ describe('lista', () => {
   it('não abre repertório de ensaio nem de compromisso que não existe', async () => {
     for (const id of ['ensaio-geral', 'intercessao', 'nada']) {
       const { fechar } = abrir(`/musica/repertorio/${id}`, ana);
-      expect(await screen.findByText('Compromisso não encontrado')).toBeTruthy();
+      expect(
+        await screen.findByRole('heading', { name: 'compromisso não encontrado' }),
+      ).toBeTruthy();
       fechar();
     }
   });

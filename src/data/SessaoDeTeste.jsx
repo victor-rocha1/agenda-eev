@@ -12,7 +12,7 @@ import { ContextoDaSessao } from './sessao';
 
 /*
  * Só existe no ambiente local, enquanto o login com Google não entra. Troca de pessoa sem senha,
- * para dar para usar a Música e a Administração. Não vai para a versão publicada.
+ * para dar para usar a Música e a Liderança. Não vai para a versão publicada.
  */
 export function SessaoDeTeste({ children }) {
   const [perfil, setPerfil] = useState(lerPerfil);
@@ -38,7 +38,7 @@ export function SessaoDeTeste({ children }) {
       setPessoa(lerPessoa());
     },
     excluirConta: async () => {
-      if (perfil === 'Admin') return 'unico-admin';
+      if (perfil === 'Liderança') return 'unico-lider';
       trocar('Visitante');
       return 'excluida';
     },

@@ -19,11 +19,16 @@ const cartoes = () => screen.getAllByRole('listitem').map((item) => item.textCon
 
 describe('acesso', () => {
   it.each([null, joao, ana])('devolve %o para a agenda', async (pessoa) => {
-    for (const inicio of ['/admin', '/admin/novo', '/admin/compromisso/missa', '/novo']) {
+    for (const inicio of [
+      '/lideranca',
+      '/lideranca/novo',
+      '/lideranca/compromisso/missa',
+      '/novo',
+    ]) {
       const { fechar } = abrir(inicio, pessoa);
       await screen.findAllByText('Reunião do Grupo');
       expect(endereco()).toBe('/');
-      expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Liderança' })).toBeNull();
       fechar();
     }
   });
@@ -31,18 +36,18 @@ describe('acesso', () => {
 
 describe('lista', () => {
   it('mostra todos os tipos, com status em cada item, e deixa os anteriores no fim', async () => {
-    abrir('/admin', victor);
+    abrir('/lideranca', victor);
     await screen.findAllByText('Reunião de Coordenadores');
     const itens = cartoes();
     expect(itens[0]).toContain('Missa 27/12');
     expect(itens.at(-1)).toContain('Missa 29/11');
     expect(itens.every((item) => /Ativo|\[CANCELADO\]/.test(item))).toBe(true);
     const linha = screen.getByRole('row', { name: /Reunião de Coordenadores/ });
-    expect(within(linha).getByText('Só administração')).toBeTruthy();
+    expect(within(linha).getByText('Só liderança')).toBeTruthy();
   });
 
   it('filtra por tipo, status e preparo, e avisa quando não sobra nada', async () => {
-    const { usuario } = abrir('/admin', victor);
+    const { usuario } = abrir('/lideranca', victor);
     await screen.findAllByText('Vigília Jovem');
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'noite_louvor');
     expect(cartoes()).toHaveLength(2);
@@ -55,18 +60,18 @@ describe('lista', () => {
 
 describe('cadastro', () => {
   it('mostra os erros nos campos, leva ao primeiro e não salva', async () => {
-    const { usuario } = abrir('/admin', victor);
+    const { usuario } = abrir('/lideranca', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
     await janela('Novo compromisso');
     await usuario.click(screen.getByRole('button', { name: 'Salvar compromisso' }));
     expect(screen.getByLabelText('Título').getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(screen.getByLabelText('Título'));
     expect(screen.getByText('Preencha a data.')).toBeTruthy();
-    expect(endereco()).toBe('/admin/novo');
+    expect(endereco()).toBe('/lideranca/novo');
   });
 
   it('cadastra uma reunião só depois de dizer quem participa', async () => {
-    const { usuario } = abrir('/admin', victor);
+    const { usuario } = abrir('/lideranca', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Novo compromisso' }));
     const tela = within(await janela('Novo compromisso'));
     await usuario.type(tela.getByLabelText('Título'), 'Reunião de Planejamento');
@@ -80,10 +85,10 @@ describe('cadastro', () => {
     expect(tela.getByText('Termina no dia seguinte.')).toBeTruthy();
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
     expect(tela.getByText('Escolha quem participa.')).toBeTruthy();
-    await usuario.click(tela.getByRole('radio', { name: /Administração/ }));
+    await usuario.click(tela.getByRole('radio', { name: /Liderança/ }));
     await usuario.click(tela.getByRole('button', { name: 'Salvar compromisso' }));
 
-    await waitFor(() => expect(endereco()).toBe('/admin'));
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(noBanco('Reunião de Planejamento')).toMatchObject({
       tipo: 'reuniao',
@@ -99,7 +104,7 @@ describe('cadastro', () => {
 
   it('mantém o que foi digitado quando o banco não responde', async () => {
     vi.spyOn(fonte, 'alterarCompromisso').mockRejectedValue(new Error('sem internet'));
-    const { usuario } = abrir('/admin/compromisso/missa', victor);
+    const { usuario } = abrir('/lideranca/compromisso/missa', victor);
     await usuario.type(await screen.findByLabelText('Título'), ' Solene');
     await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Não foi possível salvar.');
@@ -109,7 +114,7 @@ describe('cadastro', () => {
 
 describe('edição', () => {
   it('abre com os dados atuais e muda na agenda pública', async () => {
-    const { usuario } = abrir('/admin/compromisso/noite-de-louvor', victor);
+    const { usuario } = abrir('/lideranca/compromisso/noite-de-louvor', victor);
     const tela = within(await janela('Editar compromisso'));
     expect(tela.getByLabelText('Data')).toHaveProperty('value', '2026-01-03');
     expect(tela.getByLabelText('Início')).toHaveProperty('value', '19:30');
@@ -125,7 +130,7 @@ describe('edição', () => {
   });
 
   it('pergunta antes de fechar ou sair com mudanças não salvas', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', victor);
+    const { usuario } = abrir('/lideranca/compromisso/missa', victor);
     await usuario.type(await screen.findByLabelText('Título'), ' Solene');
     await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
     let pergunta = within(await janela('Sair sem salvar?'));
@@ -134,35 +139,35 @@ describe('edição', () => {
 
     await usuario.click(screen.getByRole('link', { name: 'Agenda' }));
     pergunta = within(await janela('Sair sem salvar?'));
-    expect(endereco()).toBe('/admin/compromisso/missa');
+    expect(endereco()).toBe('/lideranca/compromisso/missa');
     await usuario.click(pergunta.getByRole('button', { name: 'Sair sem salvar' }));
     await waitFor(() => expect(endereco()).toBe('/'));
     expect(noBanco('Missa 27/12')).toBeTruthy();
   });
 
   it('salva e sai', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', victor);
+    const { usuario } = abrir('/lideranca/compromisso/missa', victor);
     await usuario.type(await screen.findByLabelText('Título'), ' Solene');
     await usuario.click(screen.getByRole('button', { name: 'Fechar' }));
     await usuario.click(await screen.findByRole('button', { name: 'Salvar e sair' }));
-    await waitFor(() => expect(endereco()).toBe('/admin'));
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
     expect(noBanco('Missa 27/12 Solene')).toBeTruthy();
   });
 
   it('volta para a lista quando o compromisso não existe', async () => {
-    abrir('/admin/compromisso/nao-existe', victor);
-    await waitFor(() => expect(endereco()).toBe('/admin'));
+    abrir('/lideranca/compromisso/nao-existe', victor);
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
   });
 });
 
 describe('cancelar, reativar, excluir e duplicar', () => {
   it('cancela com motivo e depois reativa', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', victor);
+    const { usuario } = abrir('/lideranca/compromisso/missa', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar evento' }));
     const pergunta = within(await janela('Cancelar Missa 27/12?'));
     await usuario.type(pergunta.getByLabelText('Motivo (opcional)'), 'Chuva forte');
     await usuario.click(pergunta.getByRole('button', { name: 'Cancelar evento' }));
-    await waitFor(() => expect(endereco()).toBe('/admin'));
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
     expect(noBanco('Missa 27/12')).toMatchObject({
       status: 'cancelado',
       motivo_cancelamento: 'Chuva forte',
@@ -173,12 +178,12 @@ describe('cancelar, reativar, excluir e duplicar', () => {
     expect(await screen.findByText('Motivo: Chuva forte')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cancelar evento' })).toBeNull();
     await usuario.click(screen.getByRole('button', { name: 'Reativar evento' }));
-    await waitFor(() => expect(endereco()).toBe('/admin'));
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
     expect(noBanco('Missa 27/12')).toMatchObject({ status: 'ativo', motivo_cancelamento: null });
   });
 
   it('exclui só depois de confirmar, com escala e repertório', async () => {
-    const { usuario } = abrir('/admin/compromisso/missa', victor);
+    const { usuario } = abrir('/lideranca/compromisso/missa', victor);
     const excluir = { name: 'Excluir definitivamente' };
     await usuario.click(await screen.findByRole('button', excluir));
     await usuario.click(
@@ -187,14 +192,14 @@ describe('cancelar, reativar, excluir e duplicar', () => {
     expect(noBanco('Missa 27/12')).toBeTruthy();
     await usuario.click(screen.getByRole('button', excluir));
     await usuario.click(within(await janela('Excluir Missa 27/12?')).getByRole('button', excluir));
-    await waitFor(() => expect(endereco()).toBe('/admin'));
+    await waitFor(() => expect(endereco()).toBe('/lideranca'));
     expect(noBanco('Missa 27/12')).toBeUndefined();
     expect(lerBanco().musica.missa).toBeUndefined();
   });
 
   it('duplica sem a data, ativo, e só cria ao salvar', async () => {
     const total = lerBanco().compromissos.length;
-    const { usuario } = abrir('/admin/compromisso/vigilia-jovem', victor);
+    const { usuario } = abrir('/lideranca/compromisso/vigilia-jovem', victor);
     await usuario.click(await screen.findByRole('button', { name: 'Duplicar compromisso' }));
     const tela = within(await janela('Novo compromisso'));
     expect(tela.getByLabelText('Título')).toHaveProperty('value', 'Vigília Jovem');

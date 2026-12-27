@@ -20,7 +20,7 @@ export default function useAgenda() {
   const [resumoAberto, setResumoAberto] = useState(false);
   const idAberto = useMatch(ENDERECOS.compromisso)?.params.id;
   const cadastroAberto = useMatch(ENDERECOS.novoNaAgenda) !== null;
-  const podeCadastrar = usePodeAbrir('admin');
+  const podeCadastrar = usePodeAbrir('lideranca');
   const [busca] = useSearchParams();
   const { mensagem, avisar } = useToast();
   const fecharJanela = useCloseModal(ENDERECOS.agenda);

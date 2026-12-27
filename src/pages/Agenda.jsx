@@ -1,19 +1,17 @@
 import { Outlet } from 'react-router';
 import Button from '../assets/components/Button/Button';
 import { Options } from '../assets/components/Choice/Choice';
-import Icon from '../assets/components/Icon/Icon';
 import Message, { Toast } from '../assets/components/Message/Message';
 import Page from '../assets/components/Page/Page';
+import Title from '../assets/components/Title/Title';
 import Calendario from '../assets/sections/Calendario/Calendario';
 import DetalheDoCompromisso from '../assets/sections/DetalheDoCompromisso/DetalheDoCompromisso';
 import FormularioDeCompromisso from '../assets/sections/FormularioDeCompromisso/FormularioDeCompromisso';
 import ListaDeCompromissos, {
   Carregamento,
 } from '../assets/sections/ListaDeCompromissos/ListaDeCompromissos';
-import NavBar from '../assets/sections/NavBar/NavBar';
 import ResumoParaWhatsApp from '../assets/sections/ResumoParaWhatsApp/ResumoParaWhatsApp';
-import { ApoioDoTopo, FundoDoTopo, TituloDaAgenda } from '../assets/sections/Topo/Topo';
-import { useSessao } from '../data/sessao';
+import Topo from '../assets/sections/Topo/Topo';
 import NaoEncontrado from './NaoEncontrado';
 import useAgenda from './useAgenda';
 import { diaDaSemana, diaEMes, formatarHora, nomeDoDia } from '../utils/datas';
@@ -26,10 +24,13 @@ export default function Agenda() {
 
   return (
     <>
-      <TopoDaAgenda proximo={agenda.proximo} />
+      <Topo>
+        <Title leve="agenda" forte="Espírito em Verdade">
+          <ProximoCompromisso compromisso={agenda.proximo} />
+        </Title>
+      </Topo>
 
       <Page>
-        <AvisoDeAcesso />
         <Acoes
           visualizacao={visualizacao}
           aoMudarVisualizacao={agenda.mudarVisualizacao}
@@ -113,38 +114,6 @@ function Lista({ compromissos }) {
       compromissos={compromissos}
       endereco={({ id }) => enderecoDe('compromisso', id)}
     />
-  );
-}
-
-function TopoDaAgenda({ proximo }) {
-  return (
-    <FundoDoTopo cabecalho={<NavBar />}>
-      <TituloDaAgenda />
-      <ApoioDoTopo>
-        <ProximoCompromisso compromisso={proximo} />
-      </ApoioDoTopo>
-    </FundoDoTopo>
-  );
-}
-
-/** Só para quem entrou e ainda não tem papel. */
-function AvisoDeAcesso() {
-  const { pessoa } = useSessao();
-  if (!pessoa || pessoa.papel !== null) return null;
-  return (
-    <aside
-      aria-label="Seu acesso"
-      className="flex gap-3 rounded-card border border-borda-sutil bg-fundo-elevado px-4 py-3.5 lg:px-6 lg:py-4.5"
-    >
-      <Icon nome="relogio" className="size-5" />
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="tipo-forte">Você está vendo a agenda pública</p>
-        <p className="tipo-apoio break-words text-texto-secundario">
-          Você entrou com {pessoa.email}. Se é da equipe de música ou da administração, peça a
-          liberação à liderança.
-        </p>
-      </div>
-    </aside>
   );
 }
 

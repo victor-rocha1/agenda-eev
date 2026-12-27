@@ -15,14 +15,15 @@ Responda e escreva em português do Brasil, em frases simples.
 
 ## Regras do produto
 
-- `papel` aceita só vazio (usuário comum), `eev02` (música) ou `eevadm` (admin). O admin abre tudo. Só muda direto no banco, e o último `eevadm` é protegido.
-- Na tela, os nomes do acesso são Membro, Músico e Admin.
-- Esconder o menu não basta: a permissão vale no banco (RLS), com teste para visitante, usuário comum, música e admin.
+- `papel` aceita só vazio (usuário comum), `eev02` (música) ou `eevadm` (liderança). A liderança abre tudo. Só muda direto no banco, e o último `eevadm` é protegido.
+- Na tela, os nomes do acesso são Membro, Músico e Liderança. Nenhum texto manda a pessoa pedir acesso.
+- Esconder o menu não basta: a permissão vale no banco (RLS), com teste para visitante, usuário comum, música e liderança.
 - O público lê só a visão `agenda_publica`, que nunca traz `exige_preparo`.
 - Toda conta com data ou hora passa por `src/utils/datas.js`. Não use `new Date()` com o fuso do aparelho.
 - HU19: o status aparece em cada item também no celular, mesmo que o Figma marque só os cancelados.
+- Toda página usa `Title`, com a parte leve em itálico e a forte em negrito, como na agenda.
 - Texto do próximo compromisso no computador: "às 19h00, Salão Paroquial", sem "no" ou "na".
-- Por enquanto não há login (Victor, 27/12/2026: "podemos construir tudo e depois separar os acessos"). O ambiente local abre como Admin e troca de perfil no rodapé (`src/data/SessaoDeTeste.jsx`). As telas usam só `useSessao`, então ligar o Google é trocar quem preenche essa sessão.
+- Por enquanto não há login (Victor, 27/12/2026: "podemos construir tudo e depois separar os acessos"). O ambiente local abre como Liderança e troca de perfil no rodapé (`src/data/SessaoDeTeste.jsx`). As telas usam só `useSessao`, então ligar o Google é trocar quem preenche essa sessão.
 
 ## Regras do código
 
@@ -33,7 +34,7 @@ Responda e escreva em português do Brasil, em frases simples.
 - Controle com menos de 44px leva a classe `toque`, que mantém a área de toque.
 - Estado sem desenho no Figma (foco, desligado, carregando, vazio, sem internet) usa as cores e os componentes que já existem.
 - As datas do Figma são do calendário de 2025. Para comparar telas, use o relógio em 26/12/2025.
-- Texto para o WhatsApp só sai de `src/utils/whatsapp.js`. O resumo lê só a agenda pública, também na administração.
+- Texto para o WhatsApp só sai de `src/utils/whatsapp.js`. O resumo lê só a agenda pública, também na Liderança.
 - A página da agenda fica montada atrás de `/compromisso/:id`, para o detalhe fechar sem perder a rolagem.
 
 ## Organização
@@ -53,7 +54,7 @@ Responda e escreva em português do Brasil, em frases simples.
 
 - Mudança no banco é sempre uma migração nova em `supabase/migrations`. Ela diz com `comment on` para que serve cada tabela, coluna e função nova. Depois dela, rode `npm run banco`, que refaz `docs/banco.md`.
 - O Supabase libera tudo que nasce em `public`. Toda tabela, visão ou função nova começa com `revoke all ... from public, anon, authenticated`, e só o necessário volta com `grant`.
-- Toda permissão nova ganha teste em `supabase/testes/permissoes.test.js` para visitante, usuário comum, música e admin.
+- Toda permissão nova ganha teste em `supabase/testes/permissoes.test.js` para visitante, usuário comum, música e liderança.
 - Escala e repertório só valem em Missa, Noite de Louvor e Missão. Se o tipo mudar, ficam guardados e escondidos.
 - Intercessão é vermelha e pública, como a Missa. Pedido do Victor em 27/12/2026, além do Notion e do Figma.
 - A Música só grava pela função `salvar_musica`, que salva tudo ou nada e recusa versão velha.

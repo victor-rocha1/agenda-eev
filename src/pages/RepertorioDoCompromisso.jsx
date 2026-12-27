@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect } from 'react';
 import { useParams } from 'react-router';
+import Title from '../assets/components/Title/Title';
 import Button from '../assets/components/Button/Button';
 import { Toast } from '../assets/components/Message/Message';
 import { useCloseModal } from '../assets/components/Modal/Modal';
@@ -32,7 +33,11 @@ export default function RepertorioDoCompromisso() {
   }
   return (
     <>
-      <Topo titulo="Escala e repertório">{null}</Topo>
+      <Topo>
+        <Title leve="escala e" forte="repertório" tamanho="menor">
+          {null}
+        </Title>
+      </Topo>
       <Page>
         <Carregamento
           leitura={leitura}
@@ -56,8 +61,10 @@ function Conteudo({ dados }) {
 
   return (
     <>
-      <Topo titulo={titulo} riscado={cancelado}>
-        {formatarData(data)}, {formatarPeriodo(hora_inicio, hora_fim)}, {local}
+      <Topo>
+        <Title leve="repertório" forte={titulo} tamanho="menor" riscado={cancelado}>
+          {formatarData(data)}, {formatarPeriodo(hora_inicio, hora_fim)}, {local}
+        </Title>
       </Topo>
 
       <Page>

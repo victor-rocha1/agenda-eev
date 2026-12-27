@@ -45,19 +45,12 @@ describe('entrar', () => {
   });
 });
 
-describe('aviso de acesso', () => {
-  it('aparece só para quem entrou e não tem papel', async () => {
-    for (const [pessoa, aparece] of [
-      [null, false],
-      [joao, true],
-      [ana, false],
-      [victor, false],
-    ]) {
-      const { fechar } = abrir('/', pessoa);
-      await screen.findAllByText('Reunião do Grupo');
-      const aviso = screen.queryByText('Você está vendo a agenda pública');
-      expect(aviso !== null).toBe(aparece);
-      if (aparece) expect(screen.getByText(/Você entrou com joao@exemplo.com/)).toBeTruthy();
+describe('acesso', () => {
+  it('nenhuma tela manda pedir acesso a alguém', async () => {
+    for (const inicio of ['/', '/conta', '/entrar', '/privacidade']) {
+      const { fechar } = abrir(inicio, inicio === '/entrar' ? null : joao);
+      await screen.findByRole('main');
+      expect(document.body.textContent).not.toMatch(/peça|liberação|definido pela/i);
       fechar();
     }
   });
@@ -72,7 +65,7 @@ describe('minha conta', () => {
   it.each([
     [joao, 'Membro'],
     [ana, 'Músico'],
-    [victor, 'Admin'],
+    [victor, 'Liderança'],
   ])('tocar no nome mostra os dados de %o', async (pessoa, acesso) => {
     const { usuario } = abrir('/', pessoa);
     await usuario.click(screen.getByRole('link', { name: `${pessoa.nome}, minha conta` }));
@@ -111,16 +104,16 @@ describe('minha conta', () => {
     expect(await screen.findByRole('link', { name: 'Entrar' })).toBeTruthy();
   });
 
-  it('o único admin vê o motivo e continua com a conta', async () => {
+  it('a única pessoa da liderança vê o motivo e continua com a conta', async () => {
     const { usuario } = abrir('/conta', victor, {
-      excluirConta: () => Promise.resolve('unico-admin'),
+      excluirConta: () => Promise.resolve('unico-lider'),
     });
     await usuario.click(screen.getByRole('button', { name: 'Excluir minha conta' }));
     await usuario.click(
       (await janela('Excluir sua conta?')).getByRole('button', { name: 'Excluir minha conta' }),
     );
     await usuario.click(
-      (await janela('Você é o único admin')).getByRole('button', { name: 'Voltar' }),
+      (await janela('Só você está na liderança')).getByRole('button', { name: 'Voltar' }),
     );
     expect(endereco()).toBe('/conta');
   });

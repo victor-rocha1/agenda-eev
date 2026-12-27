@@ -17,7 +17,7 @@ export default function NavBar() {
   const areas = [
     { rotulo: 'Agenda', href: ENDERECOS.agenda, aberta: true },
     { rotulo: 'Música', href: ENDERECOS.musica, aberta: podeAbrir('musica', pessoa) },
-    { rotulo: 'Admin', href: ENDERECOS.admin, aberta: podeAbrir('admin', pessoa) },
+    { rotulo: 'Liderança', href: ENDERECOS.lideranca, aberta: podeAbrir('lideranca', pessoa) },
   ];
   // O começo do endereço diz a área. O que não é de nenhuma outra é da agenda.
   const daArea =

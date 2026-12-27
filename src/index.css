@@ -275,12 +275,23 @@
   }
 }
 
-@utility tipo-pagina {
-  font: 900 24px/30px var(--font-sans);
-  letter-spacing: -0.02em;
+/* As mesmas letras, para títulos que podem ser compridos. */
+@utility tipo-cartaz-menor {
+  font: 900 24px/28px var(--font-sans);
+  letter-spacing: -0.03em;
   @variant lg {
-    font-size: 32px;
-    line-height: 36px;
+    font-size: 48px;
+    letter-spacing: -0.035em;
+    line-height: 54px;
+  }
+}
+
+@utility tipo-cartaz-menor-italico {
+  font: italic 400 24px/28px var(--font-cartaz);
+  letter-spacing: -0.01em;
+  @variant lg {
+    font-size: 46px;
+    line-height: 54px;
   }
 }
 

@@ -1,3 +1,4 @@
+import Title from '../assets/components/Title/Title';
 import { ButtonLink } from '../assets/components/Button/Button';
 import Page, { CenterCard } from '../assets/components/Page/Page';
 import Topo from '../assets/sections/Topo/Topo';
@@ -6,8 +7,10 @@ import { ENDERECOS } from '../utils/enderecos';
 export default function NaoEncontrado() {
   return (
     <>
-      <Topo titulo="Compromisso não encontrado">
-        Ele pode ter sido excluído, ou o link está incompleto.
+      <Topo>
+        <Title leve="compromisso" forte="não encontrado" tamanho="menor">
+          Ele pode ter sido excluído, ou o link está incompleto.
+        </Title>
       </Topo>
       <Page>
         <CenterCard>

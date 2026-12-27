@@ -2,7 +2,7 @@
 export const ENDERECOS = {
   agenda: '/',
   compromisso: '/compromisso/:id',
-  /** Cadastro por cima do calendário. Só o admin abre. */
+  /** Cadastro por cima do calendário. Só a liderança abre. */
   novoNaAgenda: '/novo',
   entrar: '/entrar',
   sair: '/sair',
@@ -11,9 +11,9 @@ export const ENDERECOS = {
   musica: '/musica',
   detalheDaMusica: '/musica/compromisso/:id',
   repertorio: '/musica/repertorio/:id',
-  admin: '/admin',
-  novo: '/admin/novo',
-  edicao: '/admin/compromisso/:id',
+  lideranca: '/lideranca',
+  novo: '/lideranca/novo',
+  edicao: '/lideranca/compromisso/:id',
 };
 
 /** Endereço de um compromisso em uma das telas que abrem um só. */
